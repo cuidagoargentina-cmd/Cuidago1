@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cuida Go - Iniciar Sesión</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --verde-logo: #1a535c; 
+            --rojo-logo: #b71c1c;  
+            --fondo-gris: #f4f7f6;
+            --blanco: #ffffff;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--fondo-gris);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .login-card {
+            background: var(--blanco);
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            border-bottom: 5px solid var(--verde-logo);
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+        }
+
+        .login-card img {
+            height: 55px; 
+            width: auto;  
+            max-width: 100%; 
+            object-fit: contain;
+            margin-bottom: 25px;
+        }
+
+        .login-card h2 { color: var(--verde-logo); margin-bottom: 10px; font-weight: 700; }
+        .login-card p { color: #666; font-size: 0.9rem; margin-bottom: 25px; }
+
+        .btn-social {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 15px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            background: white;
+            cursor: pointer;
+            font-weight: bold;
+            font-family: 'Inter', sans-serif;
+            transition: 0.3s;
+        }
+
+        .btn-social:hover { background: #f0f0f0; }
+        .btn-google { color: #4285F4; }
+        .btn-telefono { color: var(--verde-logo); }
+
+        .divisor { margin: 15px 0; color: #999; font-size: 0.8rem; }
+
+        .btn-entrar {
+            background: var(--verde-logo);
+            color: white;
+            border: none;
+            padding: 15px;
+            width: 100%;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .input-form {
+            width: 90%;
+            padding: 12px;
+            margin-bottom: 15px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            font-family: 'Inter', sans-serif;
+            font-size: 1rem;
+        }
+
+        #recaptcha-container {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 15px;
+        }
+
+        .links-extra { margin-top: 20px; font-size: 0.85rem; }
+        .links-extra a { color: var(--verde-logo); text-decoration: none; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+    <div class="login-card">
+        <img src="logo.png" alt="Logo Cuida Go">
+        <h2>Bienvenido</h2>
+        <p>Ingresa para gestionar tus servicios.</p>
+
+        <button id="btnGoogle" class="btn-social btn-google">
+            <i class="fa-brands fa-google"></i> Continuar con Google
+        </button>
+
+        <button id="btnTelefono" class="btn-social btn-telefono">
+            <i class="fa-solid fa-phone"></i> Usar mi Teléfono
+        </button>
+
+        <div class="divisor" id="divisor-mail">O</div>
+
+        <button id="btnMostrarCorreo" class="btn-entrar" style="background: var(--rojo-logo);">
+            <i class="fa-solid fa-envelope"></i> Iniciar Sesión
+        </button>
+
+        <div id="seccion-ingreso-telefono" style="display: none;">
+            <p style="font-size: 0.85rem; color: var(--verde-logo); font-weight: bold;">Ingresá tu número con el código de área (Ej: +54911...)</p>
+            <input type="tel" id="numeroTelefono" class="input-form" placeholder="+54 9 11 12345678">
+            <div id="recaptcha-container"></div>
+            <button id="btnEnviarSMS" class="btn-entrar">Enviar SMS</button>
+            <div id="seccion-codigo" style="display: none; margin-top: 20px;">
+                <input type="text" id="codigoSMS" class="input-form" placeholder="Código de 6 dígitos">
+                <button id="btnVerificarCodigo" class="btn-entrar" style="background-color: var(--rojo-logo);">Verificar Código</button>
+            </div>
+        </div>
+
+        <div id="seccion-ingreso-correo" style="display: none;">
+            <p style="font-size: 0.85rem; color: var(--rojo-logo); font-weight: bold;">Ingresá tus credenciales</p>
+            <form id="formLogin">
+                <input type="email" id="emailLogin" class="input-form" placeholder="Correo electrónico" required>
+                <input type="password" id="passLogin" class="input-form" placeholder="Contraseña" required>
+                <button type="submit" class="btn-entrar" style="background: var(--rojo-logo);">ENTRAR</button>
+            </form>
+        </div>
+
+        <div class="links-extra">
+            ¿No tienes una cuenta? <a href="registro.html">Regístrate aquí</a>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.11.0/firebase-app.js";
+        // Sumamos onAuthStateChanged para el "Observador de sesión"
+        import { getAuth, signInWithPopup, GoogleAuthProvider, RecaptchaVerifier, signInWithPhoneNumber, signInWithEmailAndPassword, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.11.0/firebase-auth.js";
+        // Agregamos Firestore para buscar si es paciente o enfermero
+        import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.11.0/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyCLq0tqrQIk2gyTzwvTm5PjagUnsInf67M",
+            authDomain: "cuida-go.firebaseapp.com",
+            projectId: "cuida-go",
+            storageBucket: "cuida-go.firebasestorage.app",
+            messagingSenderId: "375139093568",
+            appId: "1:375139093568:web:d78abb7e1ba9f0a74123a5",
+            measurementId: "G-KWETH246FF"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+        const provider = new GoogleAuthProvider();
+
+        // 0. EL OBSERVADOR DE SESIÓN (La magia que recuerda al usuario)
+        onAuthStateChanged(auth, async (user) => {
+            if (user) {
+                // Filtro de seguridad: Si entra con correo tradicional, revisamos si validó el enlace
+                const esCorreo = user.providerData.some(p => p.providerId === 'password');
+                if (esCorreo && !user.emailVerified) {
+                    return; // Frenamos la redirección automática acá. El error se muestra en el submit.
+                }
+
+                // 1) Buscamos en la tabla de pacientes
+                let docSnap = await getDoc(doc(db, "pacientes", user.uid));
+                if (docSnap.exists()) {
+                    window.location.href = "dashboard-paciente.html";
+                    return;
+                }
+
+                // 2) Si no es paciente, buscamos en la tabla de enfermeros
+                docSnap = await getDoc(doc(db, "enfermeros", user.uid));
+                if (docSnap.exists()) {
+                    window.location.href = "dashboard-enfermero.html";
+                    return;
+                }
+
+                // 3) Si no está en ninguna base, significa que su cuenta se creó pero le faltan los datos
+                window.location.href = "registro.html";
+            }
+        });
+
+        // 1. LÓGICA PARA MOSTRAR CORREO
+        document.getElementById('btnMostrarCorreo').addEventListener('click', () => {
+            document.getElementById('btnGoogle').style.display = 'none';
+            document.getElementById('btnTelefono').style.display = 'none';
+            document.getElementById('btnMostrarCorreo').style.display = 'none';
+            document.getElementById('divisor-mail').style.display = 'none';
+            document.getElementById('seccion-ingreso-correo').style.display = 'block';
+        });
+
+        // 2. LOGIN CON GOOGLE
+        document.getElementById('btnGoogle').addEventListener('click', () => {
+            signInWithPopup(auth, provider)
+                .then((result) => {
+                    const user = result.user;
+                    sessionStorage.setItem('googleNombre', user.displayName);
+                    sessionStorage.setItem('googleEmail', user.email);
+                    // No hace falta poner location.href acá, el observador arriba lo ataja y lo manda
+                }).catch((error) => console.error(error));
+        });
+
+        // 3. LOGIN CON TELÉFONO
+        document.getElementById('btnTelefono').addEventListener('click', () => {
+            document.getElementById('btnGoogle').style.display = 'none';
+            document.getElementById('btnTelefono').style.display = 'none';
+            document.getElementById('btnMostrarCorreo').style.display = 'none';
+            document.getElementById('divisor-mail').style.display = 'none';
+            document.getElementById('seccion-ingreso-telefono').style.display = 'block';
+            
+            window.recaptchaVerifier = new RecaptchaVerifier(auth, 'recaptcha-container', { 'size': 'normal' });
+            window.recaptchaVerifier.render();
+        });
+
+        document.getElementById('btnEnviarSMS').addEventListener('click', () => {
+            const phoneNumber = document.getElementById('numeroTelefono').value;
+            signInWithPhoneNumber(auth, phoneNumber, window.recaptchaVerifier)
+                .then((confirmationResult) => {
+                    window.confirmationResult = confirmationResult;
+                    document.getElementById('btnEnviarSMS').style.display = 'none';
+                    document.getElementById('recaptcha-container').style.display = 'none';
+                    document.getElementById('seccion-codigo').style.display = 'block';
+                    alert('Código enviado por SMS.');
+                }).catch((error) => alert('Error al enviar SMS. Verificá el formato (+549...)'));
+        });
+
+        document.getElementById('btnVerificarCodigo').addEventListener('click', () => {
+            const code = document.getElementById('codigoSMS').value;
+            window.confirmationResult.confirm(code)
+            .then(() => {
+                // El observador lo patea a su dashboard correspondiente
+            }).catch(() => alert('Código incorrecto.'));
+        });
+
+        // 4. LOGIN CON CORREO Y CONTRASEÑA
+        document.getElementById('formLogin').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const email = document.getElementById('emailLogin').value;
+            const pass = document.getElementById('passLogin').value;
+
+            signInWithEmailAndPassword(auth, email, pass)
+                .then((userCredential) => {
+                    // Verificamos de nuevo por seguridad
+                    if (!userCredential.user.emailVerified) {
+                        alert("Por favor, revisá tu correo y hacé clic en el enlace de validación antes de ingresar.");
+                        auth.signOut(); // Lo deslogueamos para que no quede "atrapado"
+                    }
+                    // Si está todo OK, el onAuthStateChanged (arriba de todo) lo lleva a su perfil.
+                })
+                .catch((error) => {
+                    alert('Error: Correo o contraseña incorrectos.');
+                });
+        });
+    </script>
+</body>
+</html>

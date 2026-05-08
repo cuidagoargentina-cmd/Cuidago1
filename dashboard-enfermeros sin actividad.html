@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Cuida Go - Dashboard Enfermero</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        /* RESET TOTAL */
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --verde-logo: #1a535c; 
+            --rojo-logo: #b71c1c;  
+            --fondo: #f8fafc;
+            --blanco: #ffffff;
+            --verde-online: #10b981;
+            --amarillo-alerta: #f59e0b;
+            --gris-texto: #64748b;
+            --texto: #0f172a;
+            --shadow-soft: 0 10px 25px -5px rgba(0, 0, 0, 0.04);
+        }
+
+        body, html { 
+            font-family: 'Plus Jakarta Sans', sans-serif; 
+            background-color: var(--fondo); 
+            color: var(--texto); 
+            height: 100%; width: 100%;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* --- MENÚ LATERAL DERECHO (SIDEBAR) --- */
+        .sidebar-right { 
+            position: fixed; top: 0; right: -100%; width: 300px; height: 100%; 
+            background: var(--blanco); z-index: 2000; transition: 0.4s cubic-bezier(0.4, 0, 0.2, 1); 
+            box-shadow: -10px 0 30px rgba(0,0,0,0.1); padding: 30px 25px; 
+            display: flex; flex-direction: column;
+        }
+        .sidebar-right.active { right: 0; }
+        
+        .overlay { 
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
+            background: rgba(0,0,0,0.4); z-index: 1999; display: none; backdrop-filter: blur(2px);
+        }
+        .overlay.active { display: block; }
+
+        .sidebar-header {
+            display: flex; align-items: center; gap: 15px; margin-bottom: 25px; 
+            padding-bottom: 20px; border-bottom: 1px solid #f1f5f9; position: relative;
+        }
+        .sidebar-avatar { width: 55px; height: 55px; border-radius: 16px; object-fit: cover; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+        .sidebar-user-info h3 { margin: 0; font-size: 1.1rem; font-weight: 800; color: var(--texto); }
+        .sidebar-user-info p { margin: 2px 0 0; font-size: 0.75rem; color: var(--verde-logo); font-weight: 700; }
+        .btn-close-sidebar {
+            position: absolute; top: -5px; right: -5px; background: transparent; border: none; 
+            font-size: 1.2rem; color: #cbd5e1; cursor: pointer; transition: 0.2s;
+        }
+
+        .side-section-title { font-size: 0.75rem; font-weight: 800; color: var(--gris-texto); text-transform: uppercase; margin-bottom: 5px; letter-spacing: 0.5px; margin-top: 25px; }
+
+        .side-menu-list { flex: 1; overflow-y: auto; }
+        .side-menu-item { 
+            padding: 14px 0; border-bottom: 1px solid #f8fafc; display: flex; 
+            align-items: center; justify-content: space-between; color: var(--texto); 
+            text-decoration: none; font-weight: 700; font-size: 0.95rem; transition: 0.2s;
+        }
+        .side-menu-item span { display: flex; align-items: center; gap: 12px; }
+        .side-menu-item span i { width: 20px; font-size: 1.1rem; text-align: center; }
+
+        /* --- HEADER UNIFICADO --- */
+        .header-minimal { 
+            padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; 
+            background: var(--blanco); box-shadow: 0 2px 10px rgba(0,0,0,0.02); position: sticky; top: 0; z-index: 100;
+        }
+        .brand-logo img { height: 45px; width: auto; }
+        
+        .user-info-group { 
+            display: flex; align-items: center; gap: 10px; cursor: pointer; padding: 5px;
+        }
+        .greeting-texts { text-align: right; }
+        .greeting-texts h1 { margin: 0; font-size: 1.05rem; font-weight: 800; color: var(--texto); }
+        .status-toggle { font-size: 0.7rem; font-weight: 700; transition: 0.3s; }
+
+        .profile-btn { 
+            width: 44px; height: 44px; border-radius: 14px; 
+            background: url('https://randomuser.me/api/portraits/men/32.jpg') center/cover; 
+            position: relative; border: 2px solid var(--blanco); box-shadow: var(--shadow-soft); 
+        }
+        .status-dot { position: absolute; bottom: -2px; right: -2px; width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--blanco); transition: 0.3s; }
+
+        /* --- CONTENIDO --- */
+        .content-scroll { padding: 0 20px 120px 20px; overflow-y: auto; height: calc(100% - 80px); }
+
+        .main-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin: 20px 0 25px 0; }
+        .card-stat { 
+            background: var(--blanco); padding: 22px 15px; border-radius: 24px; box-shadow: var(--shadow-soft); text-align: center; border-bottom: 4px solid var(--verde-logo); 
+        }
+        .card-stat i { font-size: 1.6rem; color: var(--rojo-logo); margin-bottom: 10px; display: block; }
+        .card-stat span { font-size: 0.7rem; color: var(--gris-texto); font-weight: 700; text-transform: uppercase; }
+        .card-stat strong { font-size: 1.5rem; display: block; margin-top: 5px; }
+
+        .performance-panel { background: var(--verde-logo); color: white; padding: 20px; border-radius: 28px; margin-bottom: 30px; display: flex; justify-content: space-around; }
+        .perf-item { text-align: center; flex: 1; }
+        .perf-item .label { font-size: 0.6rem; font-weight: 600; opacity: 0.8; text-transform: uppercase; margin-bottom: 5px; display: block; }
+        .perf-value { font-size: 1.4rem; font-weight: 800; display: flex; align-items: center; justify-content: center; gap: 5px; }
+
+        .section-title { font-size: 0.95rem; font-weight: 800; margin: 25px 0 15px; }
+
+        /* --- ESTADOS VACÍOS Y GAMIFICACIÓN --- */
+        .mission-card {
+            background: linear-gradient(135deg, var(--verde-logo) 0%, #2a7c88 100%);
+            border-radius: 24px;
+            padding: 30px 20px;
+            color: white;
+            text-align: center;
+            box-shadow: 0 15px 30px rgba(26, 83, 92, 0.25);
+            position: relative;
+            overflow: hidden;
+            transition: all 0.4s ease;
+        }
+
+        .mission-card::before {
+            content: ''; position: absolute; top: -30px; right: -30px; width: 120px; height: 120px;
+            background: rgba(255,255,255,0.05); border-radius: 50%;
+        }
+        .mission-card::after {
+            content: ''; position: absolute; bottom: -20px; left: -20px; width: 80px; height: 80px;
+            background: rgba(255,255,255,0.05); border-radius: 50%;
+        }
+
+        .mission-card.active-search {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            box-shadow: 0 15px 30px rgba(16, 185, 129, 0.25);
+        }
+
+        .mission-icon {
+            font-size: 3.5rem;
+            color: rgba(255, 255, 255, 0.9);
+            margin-bottom: 15px;
+            text-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            position: relative;
+            z-index: 2;
+        }
+
+        .mission-title {
+            font-size: 1.2rem;
+            font-weight: 800;
+            margin-bottom: 8px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .mission-text {
+            font-size: 0.85rem;
+            color: rgba(255, 255, 255, 0.85);
+            line-height: 1.5;
+            margin-bottom: 25px;
+            position: relative;
+            z-index: 2;
+        }
+        
+        .btn-mission {
+            background: var(--blanco);
+            color: var(--verde-logo);
+            border: none;
+            padding: 15px 30px;
+            border-radius: 14px;
+            font-weight: 800;
+            font-size: 0.9rem;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            transition: 0.3s;
+            width: 100%;
+            max-width: 250px;
+            position: relative;
+            z-index: 2;
+        }
+        
+        .btn-mission:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15); }
+        .btn-mission.searching { background: var(--rojo-logo); color: white; }
+
+        .empty-history {
+            background: var(--blanco);
+            border-radius: 20px;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            box-shadow: var(--shadow-soft);
+        }
+        .empty-history i { font-size: 1.8rem; color: #cbd5e1; }
+        .empty-history div h4 { margin:0; font-size: 0.9rem; color: var(--texto); font-weight: 800;}
+        .empty-history div p { margin: 3px 0 0; font-size: 0.75rem; color: var(--gris-texto); }
+
+        @keyframes fa-spin-slow {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(359deg); }
+        }
+        .spin-slow { animation: fa-spin-slow 3s infinite linear; }
+
+        /* --- NAV INFERIOR --- */
+        .bottom-nav { position: fixed; bottom: 25px; left: 20px; right: 20px; background: var(--verde-logo); height: 75px; border-radius: 24px; display: flex; justify-content: space-around; align-items: center; box-shadow: 0 10px 30px rgba(0,0,0,0.2); z-index: 1000; }
+        .nav-item { color: rgba(255,255,255,0.5); text-decoration: none; display: flex; flex-direction: column; align-items: center; transition: 0.3s;}
+        .nav-item.active { color: white; transform: translateY(-3px);}
+        .nav-item span { font-size: 0.6rem; font-weight: 700; margin-top: 5px; text-transform: uppercase; }
+        .nav-icon-wrapper { position: relative; display: inline-flex; }
+        .nav-badge { position: absolute; top: -6px; right: -8px; background-color: var(--rojo-logo); color: white; font-size: 0.6rem; font-weight: 800; width: 16px; height: 16px; border-radius: 50%; display: flex; justify-content: center; align-items: center; border: 2px solid var(--verde-logo); z-index: 2; }
+    </style>
+</head>
+<body>
+
+    <div class="overlay" id="overlay" onclick="toggleMenu()"></div>
+
+    <nav class="sidebar-right" id="sidebar">
+        <div class="sidebar-header">
+            <img src="https://randomuser.me/api/portraits/men/32.jpg" alt="Perfil" class="sidebar-avatar">
+            <div class="sidebar-user-info">
+                <h3>Alejo</h3>
+                <p><i class="fa-solid fa-certificate"></i> Enfermero Profesional</p>
+            </div>
+            <button class="btn-close-sidebar" onclick="toggleMenu()"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="side-menu-list">
+            <a href="dashboard-enfermero.html" class="side-menu-item">
+                <span><i class="fa-solid fa-house" style="color: var(--verde-logo);"></i> Inicio</span>
+                <i class="fa-solid fa-chevron-right" style="font-size:0.7rem; color:#ccc;"></i>
+            </a>
+            <a href="perfil-enfermero.html" class="side-menu-item">
+                <span><i class="fa-solid fa-circle-user" style="color: var(--verde-logo);"></i> Mi Perfil</span>
+                <i class="fa-solid fa-chevron-right" style="font-size:0.7rem; color:#ccc;"></i>
+            </a>
+            <a href="#" class="side-menu-item" onclick="switchEstado(true)">
+                <span><i id="side-toggle-icon" class="fa-solid fa-toggle-off" style="color: var(--rojo-logo);"></i> Cambiar Estado</span>
+                <div id="side-status-text" style="font-size: 0.75rem; color: var(--rojo-logo);">Offline</div>
+            </a>
+            <a href="notificaciones-enfermero.html" class="side-menu-item">
+                <span><i class="fa-solid fa-bell" style="color: var(--verde-logo);"></i> Notificaciones</span>
+                <i class="fa-solid fa-chevron-right" style="font-size:0.7rem; color:#ccc;"></i>
+            </a>
+            <div class="side-section-title" style="margin-top: 25px;">Soporte y Ayuda</div>
+            <a href="ayuda-enfermero.html" class="side-menu-item">
+                <span><i class="fa-regular fa-circle-question" style="color: var(--verde-logo);"></i> Centro de Ayuda</span>
+                <i class="fa-solid fa-chevron-right" style="font-size:0.7rem; color:#ccc;"></i>
+            </a>
+            <a href="terminos-enfermero.html" class="side-menu-item">
+                <span><i class="fa-solid fa-file-contract" style="color: var(--verde-logo);"></i> Términos y condiciones</span>
+                <i class="fa-solid fa-chevron-right" style="font-size:0.7rem; color:#ccc;"></i>
+            </a>
+            <a href="#" class="side-menu-item" style="margin-top: 30px; color: var(--rojo-logo);" onclick="alert('Cerrando Sesión...')">
+                <span><i class="fa-solid fa-arrow-right-from-bracket"></i> Cerrar Sesión</span>
+            </a>
+        </div>
+    </nav>
+
+    <header class="header-minimal">
+        <a href="dashboard-enfermero.html" class="brand-logo"><img src="logo.png" alt="Cuida Go"></a>
+        
+        <div class="user-info-group" onclick="toggleMenu()">
+            <div class="greeting-texts">
+                <h1>¡Hola, Alejo!</h1>
+                <div class="status-toggle" id="status-text" style="color: var(--rojo-logo);">Offline</div>
+            </div>
+            <div class="profile-btn">
+                <div class="status-dot" id="status-dot" style="background: var(--rojo-logo);"></div>
+            </div>
+            <i class="fa-solid fa-chevron-down arrow-trigger" style="font-size: 0.8rem; color: var(--gris-texto); margin-left: 5px;"></i>
+        </div>
+    </header>
+
+    <main class="content-scroll">
+        <section class="main-stats">
+            <div class="card-stat">
+                <i class="fa-solid fa-wallet"></i>
+                <span>Ganancias</span>
+                <strong>$0</strong>
+            </div>
+            <div class="card-stat">
+                <i class="fa-solid fa-calendar-check"></i>
+                <span>Completados</span>
+                <strong>0 Turnos</strong>
+            </div>
+        </section>
+
+        <section class="performance-panel">
+            <div class="perf-item">
+                <span class="label">Puntuación</span>
+                <div class="perf-value">- <i class="fa-solid fa-star" style="color:#fbbf24; margin-left:5px;"></i></div>
+            </div>
+            <div class="perf-item" style="border-left: 1px solid rgba(255,255,255,0.1);">
+                <span class="label">Nivel</span>
+                <div class="perf-value" style="font-size: 1rem;">NOVATO</div>
+            </div>
+        </section>
+
+        <div class="section-title">Solicitudes Activas</div>
+
+        <div class="mission-card" id="empty-state-card">
+            <i class="fa-solid fa-rocket mission-icon" id="empty-icon"></i>
+            <h3 class="mission-title" id="empty-title">Misión: Tu Primer Servicio</h3>
+            <p class="mission-text" id="empty-desc">Conéctate para empezar a sumar puntos en tu camino hacia el nivel Diamante. ¡Tu experiencia hace la diferencia!</p>
+            <button class="btn-mission" id="btn-conectar" onclick="switchEstado()">INICIAR TURNO</button>
+        </div>
+
+        <div class="section-title" style="margin-top: 30px;">Historial Reciente</div>
+
+        <div class="empty-history">
+            <i class="fa-solid fa-book-medical"></i>
+            <div>
+                <h4>Sin actividad reciente</h4>
+                <p>Aquí aparecerán los servicios que vayas completando.</p>
+            </div>
+        </div>
+
+    </main>
+
+    <nav class="bottom-nav">
+        <a href="dashboard-enfermero.html" class="nav-item active">
+            <div class="nav-icon-wrapper"><i class="fa-solid fa-house"></i><span class="nav-badge">1</span></div>
+            <span>Inicio</span>
+        </a>
+        <a href="servicios-enfermero.html" class="nav-item">
+            <i class="fa-solid fa-bell"></i><span>Servicios</span>
+        </a>
+        <a href="agenda-enfermero.html" class="nav-item">
+            <div class="nav-icon-wrapper"><i class="fa-solid fa-calendar-day"></i><span class="nav-badge">2</span></div>
+            <span>Agenda</span>
+        </a>
+        <a href="ingresos-enfermero.html" class="nav-item">
+            <i class="fa-solid fa-wallet"></i><span>Ingresos</span>
+        </a>
+    </nav>
+
+    <script>
+        function toggleMenu() {
+            document.getElementById('sidebar').classList.toggle('active');
+            document.getElementById('overlay').classList.toggle('active');
+        }
+
+        // El usuario inicia offline por defecto en esta pantalla
+        let estaOnline = false;
+
+        function switchEstado(fromMenu = false) {
+            estaOnline = !estaOnline;
+            
+            // Elementos de la UI
+            const dot = document.getElementById('status-dot');
+            const text = document.getElementById('status-text');
+            const sideIcon = document.getElementById('side-toggle-icon');
+            const sideText = document.getElementById('side-status-text');
+
+            const emptyCard = document.getElementById('empty-state-card');
+            const emptyIcon = document.getElementById('empty-icon');
+            const emptyTitle = document.getElementById('empty-title');
+            const emptyDesc = document.getElementById('empty-desc');
+            const btnConectar = document.getElementById('btn-conectar');
+
+            if (estaOnline) {
+                // Modo Online / Buscando
+                dot.style.background = "var(--verde-online)";
+                text.innerText = "Online";
+                text.style.color = "var(--verde-online)";
+                
+                if(sideIcon) {
+                    sideIcon.className = "fa-solid fa-toggle-on";
+                    sideIcon.style.color = "var(--verde-online)";
+                }
+                if(sideText) {
+                    sideText.innerText = "Online";
+                    sideText.style.color = "var(--verde-online)";
+                }
+
+                // Cambiar Tarjeta de Misión a Rastreando
+                emptyCard.classList.add('active-search');
+                emptyIcon.className = "fa-solid fa-radar mission-icon spin-slow";
+                emptyTitle.innerText = "Rastreando zona...";
+                emptyDesc.innerText = "Tu perfil está visible. Te avisaremos apenas ingrese un pedido cerca de tu ubicación.";
+                
+                btnConectar.innerText = "CANCELAR BÚSQUEDA";
+                btnConectar.classList.add('searching');
+                btnConectar.style.background = "var(--rojo-logo)";
+                btnConectar.style.color = "white";
+
+            } else {
+                // Modo Offline / Misión
+                dot.style.background = "var(--rojo-logo)";
+                text.innerText = "Offline";
+                text.style.color = "var(--rojo-logo)";
+                
+                if(sideIcon) {
+                    sideIcon.className = "fa-solid fa-toggle-off";
+                    sideIcon.style.color = "var(--rojo-logo)";
+                }
+                if(sideText) {
+                    sideText.innerText = "Offline";
+                    sideText.style.color = "var(--rojo-logo)";
+                }
+
+                // Restaurar Tarjeta de Misión Inicial
+                emptyCard.classList.remove('active-search');
+                emptyIcon.className = "fa-solid fa-rocket mission-icon";
+                emptyTitle.innerText = "Misión: Tu Primer Servicio";
+                emptyDesc.innerText = "Conéctate para empezar a sumar puntos en tu camino hacia el nivel Diamante. ¡Tu experiencia hace la diferencia!";
+                
+                btnConectar.innerText = "INICIAR TURNO";
+                btnConectar.classList.remove('searching');
+                btnConectar.style.background = "var(--blanco)";
+                btnConectar.style.color = "var(--verde-logo)";
+            }
+            
+            if (fromMenu) {
+                setTimeout(toggleMenu, 300);
+            }
+        }
+    </script>
+    
+    <!-- Inicialización de Firebase -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/12.12.1/firebase-app.js";
+        import { getAnalytics } from "https://www.gstatic.com/firebasejs/12.12.1/firebase-analytics.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyCLq0tqrQIk2gyTzwvTm5PjagUnsInf67M",
+            authDomain: "cuida-go.firebaseapp.com",
+            projectId: "cuida-go",
+            storageBucket: "cuida-go.firebasestorage.app",
+            messagingSenderId: "375139093568",
+            appId: "1:375139093568:web:d78abb7e1ba9f0a74123a5",
+            measurementId: "G-KWETH246FF"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const analytics = getAnalytics(app);
+    </script>
+</body>
+</html>

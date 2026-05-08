@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Cuida Go - Configurar Atención</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        :root {
+            --verde-logo: #1a535c; 
+            --rojo-logo: #b71c1c;  
+            --fondo: #f8fafc;
+            --blanco: #ffffff;
+            --texto: #0f172a;
+            --gris-texto: #64748b;
+            --borde: #e2e8f0;
+            --shadow-soft: 0 4px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        body, html { font-family: 'Plus Jakarta Sans', sans-serif; background-color: var(--fondo); color: var(--texto); padding-bottom: 120px; }
+
+        header { background-color: var(--blanco); padding: 20px; display: flex; align-items: center; box-shadow: 0 2px 10px rgba(0,0,0,0.05); position: sticky; top: 0; z-index: 100; }
+        .btn-back { color: var(--rojo-logo); font-size: 1.2rem; text-decoration: none; margin-right: 15px; background: none; border: none; cursor: pointer; }
+        header h2 { font-size: 1rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; }
+
+        main { padding: 20px; }
+
+        .section-card { background: var(--blanco); border-radius: 16px; padding: 20px; margin-bottom: 15px; box-shadow: var(--shadow-soft); }
+        .section-card h3 { font-size: 0.9rem; font-weight: 800; color: var(--verde-logo); margin-bottom: 15px; text-transform: uppercase; }
+        .card-desc { font-size: 0.8rem; color: var(--gris-texto); line-height: 1.4; margin-bottom: 15px; }
+
+        .time-selector, .material-selector { display: flex; gap: 10px; margin-bottom: 10px; width: 100%; }
+        .option-btn { 
+            flex: 1; padding: 15px 5px; border: 2px solid var(--borde); border-radius: 14px; 
+            text-align: center; cursor: pointer; font-weight: 800; font-size: 0.75rem; 
+            color: var(--gris-texto); transition: 0.3s; display: flex; flex-direction: column; 
+            align-items: center; gap: 8px; justify-content: center; min-height: 85px; 
+        }
+        .option-btn i { font-size: 1.3rem; }
+        .option-btn.active { border-color: var(--rojo-logo); background: #fef2f2; color: var(--rojo-logo); }
+
+        .datetime-inputs { display: none; margin-top: 15px; gap: 10px; }
+        .datetime-inputs input { flex: 1; padding: 12px; border: 2px solid var(--borde); border-radius: 10px; width: 100%; }
+
+        /* ACORDEONES */
+        .accordion-item { background: var(--blanco); border-radius: 16px; margin-bottom: 12px; border: 2px solid var(--borde); overflow: hidden; transition: 0.3s; }
+        .accordion-item.section-completed { border-color: var(--verde-logo); background: #f0f7f8; }
+        .accordion-header { padding: 15px 18px; display: flex; align-items: center; cursor: pointer; gap: 12px; }
+        .accordion-header h3 { font-size: 0.8rem; font-weight: 800; color: var(--verde-logo); text-transform: uppercase; flex: 1; }
+        .accordion-header i.fa-chevron-down { color: var(--rojo-logo); transition: 0.3s; font-size: 0.9rem; }
+        
+        .icon-box { width: 38px; height: 38px; border-radius: 10px; display: flex; align-items: center; justify-content: center; background: #f1f5f9; color: var(--verde-logo); font-size: 1rem; flex-shrink: 0; }
+        .section-completed .icon-box { background: var(--verde-logo); color: white; }
+
+        .accordion-content { display: none; padding: 0 20px 20px 20px; }
+        .accordion-item.active .accordion-content { display: block; }
+
+        .check-item { display: flex; justify-content: space-between; align-items: flex-start; padding: 15px 0; border-bottom: 1px solid #f1f5f9; cursor: pointer; }
+        .check-name { font-weight: 700; font-size: 0.9rem; color: var(--texto); }
+        .check-desc { font-size: 0.75rem; color: var(--gris-texto); margin-top: 3px; display: block; line-height: 1.3; }
+        input[type="checkbox"] { width: 22px; height: 22px; accent-color: var(--verde-logo); flex-shrink: 0; }
+
+        /* BOTÓN FLOTANTE ESTILO APP */
+        .bottom-checkout { position: fixed; bottom: 25px; left: 20px; right: 20px; background: transparent; z-index: 500; }
+        .btn-calc { width: 100%; background: var(--rojo-logo); color: white; border: none; padding: 18px; border-radius: 24px; font-weight: 800; cursor: pointer; font-size: 1rem; box-shadow: 0 10px 30px rgba(0,0,0,0.2); }
+
+        /* MODALES */
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(15, 23, 42, 0.75); backdrop-filter: blur(5px); display: none; justify-content: center; align-items: center; z-index: 2000; }
+        .summary-card, .modal-alerta { background: white; width: 90%; max-width: 400px; border-radius: 28px; padding: 25px; text-align: center; }
+        
+        .radar-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: var(--blanco); display: none; justify-content: center; align-items: center; z-index: 3000; text-align: center; padding: 30px; }
+        .radar-pulse { width: 100px; height: 100px; background: #fef2f2; border-radius: 50%; border: 2px solid var(--rojo-logo); animation: pulse 1.5s infinite; display: flex; align-items: center; justify-content: center; margin: 0 auto 25px; }
+        @keyframes pulse { 0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(183, 28, 28, 0.4); } 70% { transform: scale(1.1); box-shadow: 0 0 0 30px rgba(183, 28, 28, 0); } 100% { transform: scale(1); } }
+
+        /* ESTILOS DEL SELECTOR CUSTOMIZADO */
+        .custom-option { padding: 14px; cursor: pointer; display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 0.95rem; color: var(--texto); transition: 0.2s; border-bottom: 1px solid var(--borde); }
+        .custom-option:last-child { border-bottom: none; }
+        .custom-option:hover { background-color: #f1f5f9; }
+        .custom-option i { width: 20px; text-align: center; font-size: 1.1rem; }
+
+        /* ESTILOS AUTOCOMPLETE OSM */
+        .autocomplete-container { position: relative; margin-top: 10px; display: none; }
+        #resultados-osm {
+            position: absolute; top: 100%; left: 0; right: 0; background: white; z-index: 1000;
+            border: 2px solid var(--borde); border-radius: 12px; margin-top: 5px; max-height: 200px;
+            overflow-y: auto; box-shadow: var(--shadow-soft); display: none;
+        }
+        .osm-item { padding: 12px 15px; font-size: 0.85rem; border-bottom: 1px solid #f1f5f9; cursor: pointer; color: var(--texto); }
+        .osm-item:last-child { border-bottom: none; }
+        .osm-item:hover { background-color: #f1f5f9; }
+        .osm-item i { color: var(--gris-texto); margin-right: 8px; }
+        .loader-osm { padding: 12px; font-size: 0.85rem; color: var(--gris-texto); text-align: center; display: none; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <button class="btn-back" onclick="window.history.back()"><i class="fa-solid fa-arrow-left"></i></button>
+        <h2>Configurar Atención</h2>
+    </header>
+
+    <main>
+        <div class="section-card">
+            <h3>¿Cuándo y Dónde?</h3>
+            <div class="time-selector">
+                <div class="option-btn" id="opt-ahora" onclick="setMomento('ahora')"><i class="fa-solid fa-bolt"></i>Ahora mismo</div>
+                <div class="option-btn" id="opt-reserva" onclick="setMomento('reserva')"><i class="fa-solid fa-calendar"></i>Reservar fecha</div>
+            </div>
+            <div class="datetime-inputs" id="contenedor-reserva">
+                <input type="date" id="fecha-reserva">
+                <input type="time" id="hora-reserva">
+            </div>
+            
+            <div style="position: relative; margin-top: 10px;" id="custom-select-container">
+                <div id="custom-select-trigger" class="input-field" style="width: 100%; padding: 14px; border: 2px solid var(--borde); border-radius: 12px; font-weight: 600; color: var(--texto); cursor: pointer; display: flex; align-items: center; justify-content: space-between; background-color: var(--blanco); font-size: 0.95rem;">
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                        <i id="selected-icon" class="fa-solid fa-house" style="color: var(--verde-logo); font-size: 1.1rem;"></i>
+                        <span id="selected-text">Mi Casa - Av. Callao 1234</span>
+                    </div>
+                    <i class="fa-solid fa-chevron-down" style="color: var(--gris-texto);"></i>
+                </div>
+
+                <div id="custom-select-options" style="display: none; position: absolute; top: 100%; left: 0; width: 100%; background: var(--blanco); border: 2px solid var(--borde); border-radius: 12px; margin-top: 5px; z-index: 1000; overflow: hidden; box-shadow: var(--shadow-soft);">
+                    <div class="custom-option" data-value="Av. Callao 1234, Piso 5, Depto B, CABA" onclick="seleccionarOpcion('Mi Casa - Av. Callao 1234', 'fa-house', this.dataset.value)">
+                        <i class="fa-solid fa-house" style="color: var(--verde-logo);"></i> Mi Casa - Av. Callao 1234
+                    </div>
+                    <div class="custom-option" data-value="Las Heras 4021, PB, Palermo, CABA" onclick="seleccionarOpcion('Casa de Mamá - Las Heras 4021', 'fa-house-medical', this.dataset.value)">
+                        <i class="fa-solid fa-house-medical" style="color: var(--verde-logo);"></i> Casa de Mamá - Las Heras 4021
+                    </div>
+                    <div class="custom-option" data-value="nueva" onclick="seleccionarOpcion('Cargar nueva dirección...', 'fa-plus', this.dataset.value)">
+                        <i class="fa-solid fa-plus" style="color: var(--verde-logo);"></i> Cargar nueva dirección...
+                    </div>
+                </div>
+            </div>
+            
+            <div class="autocomplete-container" id="contenedor-busqueda">
+                <input type="text" id="direccion-input" style="width: 100%; padding: 14px; border: 2px solid var(--borde); border-radius: 12px; outline: none; font-family: inherit;" placeholder="Empezá a escribir tu dirección...">
+                
+                <div id="resultados-osm">
+                    <div class="loader-osm" id="osm-loader"><i class="fa-solid fa-spinner fa-spin"></i> Buscando direcciones...</div>
+                    <div id="lista-resultados"></div>
+                </div>
+            </div>
+            
+        </div>
+
+        <div class="accordion-item" onclick="toggleAccordion(this)">
+            <div class="accordion-header"><div class="icon-box"><i class="fa-solid fa-syringe"></i></div><h3>MEDICACIÓN, ADMINISTRACIÓN, SEGUIMIENTO, EDUCACIÓN</h3><i class="fa-solid fa-chevron-down"></i></div>
+            <div class="accordion-content">
+                <label class="check-item"><div style="flex:1;"><span class="check-name">Vía oral</span><span class="check-desc">(medicación)</span></div><input type="checkbox" class="service-check" data-name="Vía oral"></label>
+                <label class="check-item"><div style="flex:1;"><span class="check-name">Vía intramuscular</span><span class="check-desc">(medicación, jeringa, aguja, guantes, algodón, alcohol)</span></div><input type="checkbox" class="service-check" data-name="Vía intramuscular"></label>
+                <label class="check-item"><div style="flex:1;"><span class="check-name">Vía subcutánea</span><span class="check-desc">(medicación, jeringa, aguja, guantes, algodón, alcohol)</span></div><input type="checkbox" class="service-check" data-name="Vía subcutánea"></label>
+                <label class="check-item"><div style="flex:1;"><span class="check-name">Vía intravenosa</span><span class="check-desc">(medicación, jeringa, aguja, guantes, algodón, alcohol, abbocath, solución fisiológica suero, solución fisiológica ampollas, guia de suero)</span></div><input type="checkbox" class="service-check" data-name="Vía intravenosa"></label>
+                <label class="check-item"><div style="flex:1;"><span class="check-name">Vía tópica</span><span class="check-desc">(medicación, guantes)</span></div><input type="checkbox" class="service-check" data-name="Vía tópica"></label>
+                <label class="check-item"><div style="flex:1;"><span class="check-name">Vía oftálmica</span><span class="check-desc">(medicación, guantes, gasas, solución fisiológica)</span></div><input type="checkbox" class="service-check" data-name="Vía oftálmica"></label>
+                <label class="check-item"><div style="flex:1;"><span class="check-name">Vía ótica</span><span class="check-desc">(medicación, guantes, algodón)</span></div><input type="checkbox" class="service-check" data-name="Vía ótica"></label>
+                <label class="check-item"><div style="flex:1;"><span class="check-name">Preparación/educación/cálculo de dosis</span></div><input type="checkbox" class="service-check" data-name="Preparación/educación/cálculo de dosis"></label>
+                <label class="check-item"><div style="flex:1;"><span class="check-name">Manejo de insulina y otro tipo de medicación crónica, educación</span></div><input type="checkbox" class="service-check" data-name="Manejo de insulina y otro tipo de medicación crónica, educación"></label>
+            </div>
+        </div>
+
+        <div class="accordion-item" onclick="toggleAccordion(this)">
+            <div class="accordion-header"><div class="icon-box"><i class="fa-solid fa-band-aid"></i></div><h3>CURACIONES, CUIDADO Y SEGUIMIENTO DE HERIDAS</h3><i class="fa-solid fa-chevron-down"></i></div>
+            <div class="accordion-content">
+                <label class="check-item"><div style="flex:1;"><span class="check-name">Curacion simple</span><span class="check-desc">(guantes, alcohol, alcohol/vaselina, gasas, tijeras, cinta hipoalergénica, educación)</span></div><input type="checkbox" class="service-check" data-name="Curacion simple"></label>
+                <label class="check-item"><div style="flex:1;"><span class="check-name">Curación compleja (tamaño-profundidad-cantidad)</span><span class="check-desc">(guantes, alcohol, vaselina, gasas, tijeras, cinta hipoalergénica, vendas, educación)</span></div><input type="checkbox" class="service-check" data-name="Curación compleja"></label>
+                <label class="check-item"><div style="flex:1;"><span class="check-name">Curación de ostomías</span><span class="check-desc">(algodón, gasas, guantes, bolsa de ostomía, solución jabonosa, cremas para ostomía)</span></div><input type="checkbox" class="service-check" data-name="Curación de ostomías"></label>
+                <label class="check-item"><div style="flex:1;"><span class="check-name">Curación de traqueotomía</span><span class="check-desc">(gasas, guantes estériles, cinta hipoalergénica, alcohol)</span></div><input type="checkbox" class="service-check" data-name="Curación de traqueotomía"></label>
+                <label class="check-item"><div style="flex:1;"><span class="check-name">Curación de acceso venoso central/talla vesical/botón gástrico</span><span class="check-desc">(gasas, guantes estériles, cinta hipoalergénica, alcohol, solución fisiológica)</span></div><input type="checkbox" class="service-check" data-name="Curación de acceso venoso central"></label>
+                <label class="check-item"><div style="flex:1;"><span class="check-name">Curación de úlceras por presión (tamaño-profundidad-cantidad-zona)</span><span class="check-desc">(guantes, alcohol, vaselina, gasas, tijeras, cinta, vendas, azúcar)</span></div><input type="checkbox" class="service-check" data-name="Curación de úlceras por presión"></label>
+                <label class="check-item"><div style="flex:1;"><span class="check-name">Cuidado de heridas quirúrgicas</span><span class="check-desc">(guantes, alcohol, vaselina, gasas, tijeras, cinta)</span></div><input type="checkbox" class="service-check" data-name="Cuidado de heridas quirúrgicas"></label>
+                <label class="check-item"><div style="flex:1;"><span class="check-name">Retiro de puntos o grapas</span><span class="check-desc">(tijera, pinza, guantes, alcohol, gasas, cinta)</span></div><input type="checkbox" class="service-check" data-name="Retiro de puntos o grapas"></label>
+            </div>
+        </div>
+
+        <div class="accordion-item" onclick="toggleAccordion(this)">
+            <div class="accordion-header"><div class="icon-box"><i class="fa-solid fa-heart-pulse"></i></div><h3>CONTROL Y MONITOREO</h3><i class="fa-solid fa-chevron-down"></i></div>
+            <div class="accordion-content">
+                <label class="check-item"><div style="flex:1;"><span class="check-name">Toma de signos vitales</span><span class="check-desc">(tensiómetro, termómetro, reloj)</span></div><input type="checkbox" class="service-check" data-name="Toma de signos vitales"></label>
+                <label class="check-item"><div style="flex:1;"><span class="check-name">Control de glucemia capilar</span><span class="check-desc">(aparato HGT, tiras reactivas, lancetas/agujas, guantes)</span></div><input type="checkbox" class="service-check" data-name="Control de glucemia capilar"></label>
+                <label class="check-item"><div style="flex:1;"><span class="check-name">Evaluación del estado general/generación de plan de cuidados</span></div><input type="checkbox" class="service-check" data-name="Evaluación del estado general"></label>
+            </div>
+        </div>
+
+        <div class="accordion-item" onclick="toggleAccordion(this)">
+            <div class="accordion-header"><div class="icon-box"><i class="fa-solid fa-bed"></i></div><h3>HIGIENE Y CONFORT</h3><i class="fa-solid fa-chevron-down"></i></div>
+            <div class="accordion-content">
+                <label class="check-item"><div style="flex:1;"><span class="check-name">Baño en cama</span><span class="check-desc">(sábanas, algodón o toallitas higiénicas, guantes, pañales en caso de necesitar, elementos de higiene personal)</span></div><input type="checkbox" class="service-check" data-name="Baño en cama"></label>
+                <label class="check-item"><div style="flex:1;"><span class="check-name">Baño en baño asistido con uso de pañal</span><span class="check-desc">(guantes, algodón, pañales)</span></div><input type="checkbox" class="service-check" data-name="Baño en baño asistido con uso de pañal"></label>
+                <label class="check-item"><div style="flex:1;"><span class="check-name">Baño en baño asistido</span><span class="check-desc">(guantes, algodón)</span></div><input type="checkbox" class="service-check" data-name="Baño en baño asistido"></label>
+                <label class="check-item"><div style="flex:1;"><span class="check-name">Higiene y confort</span></div><input type="checkbox" class="service-check" data-name="Higiene y confort"></label>
+                <label class="check-item"><div style="flex:1;"><span class="check-name">Cambio de ropa de cama y personal</span><span class="check-desc">(ropa de cama y personal, guantes)</span></div><input type="checkbox" class="service-check" data-name="Cambio de ropa de cama y personal"></label>
+                <label class="check-item"><div style="flex:1;"><span class="check-name">Movilización y cambios posturales (rotación)</span></div><input type="checkbox" class="service-check" data-name="Movilización y cambios posturales"></label>
+                <label class="check-item"><div style="flex:1;"><span class="check-name">Prevención de escaras (evaluación/generación de plan de cuidados)</span></div><input type="checkbox" class="service-check" data-name="Prevención de escaras"></label>
+            </div>
+        </div>
+
+        <div class="accordion-item" onclick="toggleAccordion(this)">
+            <div class="accordion-header"><div class="icon-box"><i class="fa-solid fa-flask-vial"></i></div><h3>PROCEDIMIENTOS TÉCNICOS</h3><i class="fa-solid fa-chevron-down"></i></div>
+            <div class="accordion-content">
+                <label class="check-item"><div style="flex:1;"><span class="check-name">Colocación y manejo de sonda vesical</span><span class="check-desc">(sonda Foley, gasas, agua destilada, bolsa colectora, jeringas, guantes, guantes estériles, lidocaína en gel, pervinox)</span></div><input type="checkbox" class="service-check" data-name="Colocación y manejo de sonda vesical"></label>
+                <label class="check-item"><div style="flex:1;"><span class="check-name">Colocación y manejo de sonda vesical para lavado vesical</span><span class="check-desc">(sonda Foley, gasas, agua destilada, bolsa colectora, jeringas, guantes, guantes estériles, lidocaína en gel, pervinox, agua destilada para lavado)</span></div><input type="checkbox" class="service-check" data-name="Colocación y manejo de sonda vesical para lavado vesical"></label>
+                <label class="check-item"><div style="flex:1;"><span class="check-name">Colocación y manejo de sonda nasogástrica</span><span class="check-desc">(sonda ej. K32, gasas, bolsa colectora, jeringas, guantes, estetoscopio lidocaína en gel, cinta hipoalergénica)</span></div><input type="checkbox" class="service-check" data-name="Colocación y manejo de sonda nasogástrica"></label>
+                <label class="check-item"><div style="flex:1;"><span class="check-name">Canalización de vías periféricas</span><span class="check-desc">(guantes, abbocath, algodón, alcohol, cinta hipoalergénica, llave de 3 vías, tegaderm, prolongador)</span></div><input type="checkbox" class="service-check" data-name="Canalización de vías periféricas"></label>
+                <label class="check-item"><div style="flex:1;"><span class="check-name">Canalización de vías periféricas e infusión de medicación</span><span class="check-desc">(guantes, abbocath, algodón, alcohol, cinta hipoalergénica, llave de 3 vías, tegaderm, guia de suero, suero y medicamento a indundir)</span></div><input type="checkbox" class="service-check" data-name="Canalización de vías periféricas e infusión"></label>
+                <label class="check-item"><div style="flex:1;"><span class="check-name">Aspiración de secreciones</span><span class="check-desc">(guantes estériles, solución fisiológica, lidocaína gel, panel de aspiración o aspirador portátil, cánula para aspirar ej. K30)</span></div><input type="checkbox" class="service-check" data-name="Aspiración de secreciones"></label>
+            </div>
+        </div>
+
+        <div class="accordion-item" onclick="toggleAccordion(this)">
+            <div class="accordion-header"><div class="icon-box"><i class="fa-solid fa-lungs"></i></div><h3>CUIDADOS RESPIRATORIOS</h3><i class="fa-solid fa-chevron-down"></i></div>
+            <div class="accordion-content">
+                <label class="check-item"><div style="flex:1;"><span class="check-name">Administración de oxígeno</span><span class="check-desc">(cánula o máscara de oxígeno, tubuladura, oxígeno, guantes)</span></div><input type="checkbox" class="service-check" data-name="Administración de oxígeno"></label>
+                <label class="check-item"><div style="flex:1;"><span class="check-name">Manejo de dispositivos CPAP/BiPAP</span><span class="check-desc">(dispositivo, guantes estériles, gasas)</span></div><input type="checkbox" class="service-check" data-name="Manejo de dispositivos CPAP/BiPAP"></label>
+                <label class="check-item"><div style="flex:1;"><span class="check-name">Nebulizaciones</span><span class="check-desc">(nebulizador, guantes, solución fisiológica, solución medicamentosa para nebulización)</span></div><input type="checkbox" class="service-check" data-name="Nebulizaciones"></label>
+                <label class="check-item"><div style="flex:1;"><span class="check-name">Ejercicios respiratorios</span></div><input type="checkbox" class="service-check" data-name="Ejercicios respiratorios"></label>
+            </div>
+        </div>
+
+        <div class="accordion-item" onclick="toggleAccordion(this)">
+            <div class="accordion-header"><div class="icon-box"><i class="fa-solid fa-utensils"></i></div><h3>ALIMENTACIÓN Y CUIDADOS ESPECIALES</h3><i class="fa-solid fa-chevron-down"></i></div>
+            <div class="accordion-content">
+                <label class="check-item"><div style="flex:1;"><span class="check-name">Alimentación asistida</span></div><input type="checkbox" class="service-check" data-name="Alimentación asistida"></label>
+                <label class="check-item"><div style="flex:1;"><span class="check-name">Nutrición enteral: recambio de guía y alimentos, educación, programación</span></div><input type="checkbox" class="service-check" data-name="Nutrición enteral"></label>
+                <label class="check-item"><div style="flex:1;"><span class="check-name">Monitoreo y educación de bomba de alimentación</span></div><input type="checkbox" class="service-check" data-name="Monitoreo y educación de bomba"></label>
+            </div>
+        </div>
+
+        <div class="accordion-item" onclick="toggleAccordion(this)">
+            <div class="accordion-header"><div class="icon-box"><i class="fa-solid fa-clock"></i></div><h3>CUIDADOS Y ACOMPAÑAMIENTOS</h3><i class="fa-solid fa-chevron-down"></i></div>
+            <div class="accordion-content">
+                <p class="card-desc">(recordá ingresar todas las características que tiene el paciente, incluyendo prestaciones que tendrá que realizar dentro de este horario)</p>
+                <label class="check-item"><div style="flex:1;"><span class="check-name">Cuidado por hora</span></div><input type="checkbox" class="service-check" data-name="Cuidado por hora"></label>
+                <label class="check-item"><div style="flex:1;"><span class="check-name">Cuidado por 8 hs</span></div><input type="checkbox" class="service-check" data-name="Cuidado por 8 hs"></label>
+                <label class="check-item"><div style="flex:1;"><span class="check-name">Cuidado por 12 hs</span></div><input type="checkbox" class="service-check" data-name="Cuidado por 12 hs"></label>
+                <label class="check-item"><div style="flex:1;"><span class="check-name">Cuidado programado</span></div><input type="checkbox" class="service-check" data-name="Cuidado programado"></label>
+                <label class="check-item"><div style="flex:1;"><span class="check-name">Acompañamiento por hora</span></div><input type="checkbox" class="service-check" data-name="Acompañamiento por hora"></label>
+                <label class="check-item"><div style="flex:1;"><span class="check-name">Acompañamiento por 8 hs</span></div><input type="checkbox" class="service-check" data-name="Acompañamiento por 8 hs"></label>
+                <label class="check-item"><div style="flex:1;"><span class="check-name">Acompañamiento por 12 hs</span></div><input type="checkbox" class="service-check" data-name="Acompañamiento por 12 hs"></label>
+                <label class="check-item"><div style="flex:1;"><span class="check-name">Acompañamiento programado</span></div><input type="checkbox" class="service-check" data-name="Acompañamiento programado"></label>
+            </div>
+        </div>
+
+        <div class="accordion-item" onclick="toggleAccordion(this)">
+            <div class="accordion-header"><div class="icon-box"><i class="fa-solid fa-users"></i></div><h3>EDUCACIÓN Y ASISTENCIA AL PACIENTE Y A LA FAMILIA</h3><i class="fa-solid fa-chevron-down"></i></div>
+            <div class="accordion-content">
+                <label class="check-item"><div style="flex:1;"><span class="check-name">Educación sobre medicación</span></div><input type="checkbox" class="service-check" data-name="Educación sobre medicación"></label>
+                <label class="check-item"><div style="flex:1;"><span class="check-name">Prevención de complicaciones</span></div><input type="checkbox" class="service-check" data-name="Prevención de complicaciones"></label>
+                <label class="check-item"><div style="flex:1;"><span class="check-name">Acompañamiento familiar</span></div><input type="checkbox" class="service-check" data-name="Acompañamiento familiar"></label>
+            </div>
+        </div>
+
+        <div class="accordion-item" onclick="toggleAccordion(this)">
+            <div class="accordion-header"><div class="icon-box"><i class="fa-solid fa-truck-medical"></i></div><h3>ATENCIÓN EN URGENCIAS</h3><i class="fa-solid fa-chevron-down"></i></div>
+            <div class="accordion-content">
+                <label class="check-item"><div style="flex:1;"><span class="check-name">Manejo inicial de emergencias</span></div><input type="checkbox" class="service-check" data-name="Manejo inicial de emergencias"></label>
+                <label class="check-item"><div style="flex:1;"><span class="check-name">Activación de sistemas de emergencia</span></div><input type="checkbox" class="service-check" data-name="Activación de sistemas de emergencia"></label>
+            </div>
+        </div>
+
+        <div class="section-card">
+            <h3>Materiales e Insumos</h3>
+            <div class="material-selector">
+                <div class="option-btn" id="mat-tengo" onclick="setMaterial('tengo')"><i class="fa-solid fa-box-open"></i>Cuento con todo</div>
+                <div class="option-btn" id="mat-necesito" onclick="setMaterial('necesito')"><i class="fa-solid fa-truck-medical"></i>Que traiga el profesional</div>
+            </div>
+            
+            <div id="detalle-materiales-container" style="display: none; margin-top: 15px; background: #f1f5f9; padding: 15px; border-radius: 12px;">
+                <p style="font-size: 0.85rem; font-weight: 700; color: var(--verde-logo); margin-bottom: 8px;">Insumos requeridos para esta atención:</p>
+                <ul id="lista-insumos-ui" style="font-size: 0.8rem; color: var(--gris-texto); padding-left: 20px; line-height: 1.5; margin: 0;"></ul>
+            </div>
+        </div>
+
+        <div class="section-card">
+            <h3>Notas para el Profesional</h3>
+            <textarea id="descripcion" style="height: 80px; width: 100%; border: none; outline: none; font-family: inherit; font-size: 0.9rem;" placeholder=""></textarea>
+        </div>
+    </main>
+    
+    <div class="bottom-checkout">
+        <button class="btn-calc" onclick="abrirResumen()">ENVIAR SOLICITUD</button>
+    </div>
+
+    <div class="modal-overlay" id="modal-error-material">
+        <div class="modal-alerta">
+            <i class="fa-solid fa-circle-exclamation" style="color: var(--rojo-logo); font-size: 3.5rem; margin-bottom: 20px;"></i>
+            <h3 style="color: var(--verde-logo); margin-bottom: 10px;">¡Atención!</h3>
+            <p style="color: var(--gris-texto); font-size: 0.95rem;">Por favor, indicá si contás con los materiales o si debe traerlos el profesional.</p>
+            <button onclick="cerrarError('modal-error-material')" style="margin-top: 25px; background: var(--verde-logo); color: white; padding: 16px; border: none; border-radius: 14px; width: 100%; font-weight: 800; cursor: pointer;">Entendido</button>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="modal-error">
+        <div class="modal-alerta">
+            <i class="fa-solid fa-circle-exclamation" style="color: var(--rojo-logo); font-size: 3.5rem; margin-bottom: 20px;"></i>
+            <h3 style="color: var(--verde-logo); margin-bottom: 10px;">¡Atención!</h3>
+            <p style="color: var(--gris-texto); font-size: 0.95rem;">Por favor, seleccioná al menos un servicio para poder continuar.</p>
+            <button onclick="cerrarError('modal-error')" style="margin-top: 25px; background: var(--verde-logo); color: white; padding: 16px; border: none; border-radius: 14px; width: 100%; font-weight: 800; cursor: pointer;">Entendido</button>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="modal-resumen">
+        <div class="summary-card">
+            <h3 style="color: var(--verde-logo); font-weight: 700; font-size: 1.2rem; margin-bottom: 20px;">Resumen de Atención</h3>
+            
+            <div id="resumen-servicios" style="background: #f8fafc; border-radius: 12px; padding: 15px; text-align: left; margin-bottom: 15px; max-height: 150px; overflow-y: auto; font-size: 0.85rem;"></div>
+            
+            <div id="resumen-insumos" style="font-size: 0.85rem; font-weight: 700; color: var(--gris-texto); margin-bottom: 5px; text-align: left;"></div>
+            
+            <ul id="resumen-lista-insumos" style="font-size: 0.8rem; color: var(--gris-texto); padding-left: 20px; text-align: left; margin-bottom: 20px; line-height: 1.4; max-height: 100px; overflow-y: auto;"></ul>
+
+            <div style="display: flex; gap: 10px;">
+                <button style="flex:1; padding:12px; border-radius:12px; border:2px solid #f1f5f9; background:white; font-weight:700; font-size: 0.95rem; color: var(--texto); cursor: pointer;" onclick="cerrarResumen()">Editar</button>
+                <button style="flex:1; padding:12px; border-radius:12px; border:none; background:var(--rojo-logo); color:white; font-weight:700; font-size: 0.95rem; cursor: pointer;" onclick="confirmarPedido()">Confirmar</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="radar-overlay" id="radar-search">
+        <div>
+            <div class="radar-pulse"><i class="fa-solid fa-satellite-dish" style="color:var(--rojo-logo); font-size:2.8rem;"></i></div>
+            <h3 style="color:var(--verde-logo); font-size:1.6rem; font-weight:800; margin-bottom:12px;">¡Solicitud enviada!</h3>
+            <p style="color:var(--gris-texto); font-size:1.1rem; font-weight:500;">Estamos enviando su solicitud.<br>En breve se comunicarán con usted.</p>
+        </div>
+    </div>
+
+    <script>
+        const mapaInsumosPro = {
+            "Vía oral": ["medicación"],
+            "Vía intramuscular": ["medicación", "jeringa", "aguja", "guantes", "algodón", "alcohol"],
+            "Vía subcutánea": ["medicación", "jeringa", "aguja", "guantes", "algodón", "alcohol"],
+            "Vía intravenosa": ["medicación", "jeringa", "aguja", "guantes", "algodón", "alcohol", "abbocath", "solución fisiológica suero", "solución fisiológica ampollas", "guia de suero"],
+            "Vía tópica": ["medicación", "guantes"],
+            "Vía oftálmica": ["medicación", "guantes", "gasas", "solución fisiológica"],
+            "Vía ótica": ["medicación", "guantes", "algodón"],
+            "Preparación/educación/cálculo de dosis": [],
+            "Manejo de insulina y otro tipo de medicación crónica, educación": [],
+
+            "Curacion simple": ["guantes", "alcohol", "alcohol/vaselina", "gasas", "tijeras", "cinta hipoalergénica", "educación"],
+            "Curación compleja": ["guantes", "alcohol", "vaselina", "gasas", "tijeras", "cinta hipoalergénica", "vendas", "educación"],
+            "Curación de ostomías": ["algodón", "gasas", "guantes", "bolsa de ostomía", "solución jabonosa", "cremas para ostomía"],
+            "Curación de traqueotomía": ["gasas", "guantes estériles", "cinta hipoalergénica", "alcohol"],
+            "Curación de acceso venoso central": ["gasas", "guantes estériles", "cinta hipoalergénica", "alcohol", "solución fisiológica"],
+            "Curación de úlceras por presión": ["guantes", "alcohol", "vaselina", "gasas", "tijeras", "cinta", "vendas", "azúcar"],
+            "Cuidado de heridas quirúrgicas": ["guantes", "alcohol", "vaselina", "gasas", "tijeras", "cinta"],
+            "Retiro de puntos o grapas": ["tijera", "pinza", "guantes", "alcohol", "gasas", "cinta"],
+
+            "Toma de signos vitales": ["tensiómetro", "termómetro", "reloj"],
+            "Control de glucemia capilar": ["aparato HGT", "tiras reactivas", "lancetas/agujas", "guantes"],
+            "Evaluación del estado general": [],
+
+            "Baño en cama": ["sábanas", "algodón o toallitas higiénicas", "guantes", "pañales en caso de necesitar", "elementos de higiene personal"],
+            "Baño en baño asistido con uso de pañal": ["guantes", "algodón", "pañales"],
+            "Baño en baño asistido": ["guantes", "algodón"],
+            "Higiene y confort": [],
+            "Cambio de ropa de cama y personal": ["ropa de cama y personal", "guantes"],
+            "Movilización y cambios posturales": [],
+            "Prevención de escaras": [],
+
+            "Colocación y manejo de sonda vesical": ["sonda Foley", "gasas", "agua destilada", "bolsa colectora", "jeringas", "guantes", "guantes estériles", "lidocaína en gel", "pervinox"],
+            "Colocación y manejo de sonda vesical para lavado vesical": ["sonda Foley", "gasas", "agua destilada", "bolsa colectora", "jeringas", "guantes", "guantes estériles", "lidocaína en gel", "pervinox", "agua destilada para lavado"],
+            "Colocación y manejo de sonda nasogástrica": ["sonda ej. K32", "gasas", "bolsa colectora", "jeringas", "guantes", "estetoscopio lidocaína en gel", "cinta hipoalergénica"],
+            "Canalización de vías periféricas": ["guantes", "abbocath", "algodón", "alcohol", "cinta hipoalergénica", "llave de 3 vías", "tegaderm", "prolongador"],
+            "Canalización de vías periféricas e infusión": ["guantes", "abbocath", "algodón", "alcohol", "cinta hipoalergénica", "llave de 3 vías", "tegaderm", "guia de suero", "suero y medicamento a indundir"],
+            "Aspiración de secreciones": ["guantes estériles", "solución fisiológica", "lidocaína gel", "panel de aspiración o aspirador portátil", "cánula para aspirar ej. K30"],
+
+            "Administración de oxígeno": ["cánula o máscara de oxígeno", "tubuladura", "oxígeno", "guantes"],
+            "Manejo de dispositivos CPAP/BiPAP": ["dispositivo", "guantes estériles", "gasas"],
+            "Nebulizaciones": ["nebulizador", "guantes", "solución fisiológica", "solución medicamentosa para nebulización"],
+            "Ejercicios respiratorios": [],
+
+            "Alimentación asistida": [],
+            "Nutrición enteral": [],
+            "Monitoreo y educación de bomba": [],
+
+            "Cuidado por hora": [],
+            "Cuidado por 8 hs": [],
+            "Cuidado por 12 hs": [],
+            "Cuidado programado": [],
+            "Acompañamiento por hora": [],
+            "Acompañamiento por 8 hs": [],
+            "Acompañamiento por 12 hs": [],
+            "Acompañamiento programado": [],
+
+            "Educación sobre medicación": [],
+            "Prevención de complicaciones": [],
+            "Acompañamiento familiar": [],
+
+            "Manejo inicial de emergencias": [],
+            "Activación de sistemas de emergencia": []
+        };
+
+        const mapaPrecios = {
+            "Vía oral": 3000,
+            "Vía intramuscular": 10000,
+            "Vía subcutánea": 5000,
+            "Vía intravenosa": 10000,
+            "Vía tópica": 3000,
+            "Vía oftálmica": 3000,
+            "Vía ótica": 3000,
+            "Preparación/educación/cálculo de dosis": 5000,
+            "Manejo de insulina y otro tipo de medicación crónica, educación": 10000,
+            "Curacion simple": 10000,
+            "Curación compleja": 30000,
+            "Curación de ostomías": 20000,
+            "Curación de traqueotomía": 20000,
+            "Curación de acceso venoso central": 15000,
+            "Curación de úlceras por presión": 25000,
+            "Cuidado de heridas quirúrgicas": 10000,
+            "Retiro de puntos o grapas": 10000,
+            "Toma de signos vitales": 5000,
+            "Control de glucemia capilar": 5000,
+            "Evaluación del estado general": 3000,
+            "Baño en cama": 35000,
+            "Baño en baño asistido con uso de pañal": 30000,
+            "Baño en baño asistido": 30000,
+            "Higiene y confort": 20000,
+            "Cambio de ropa de cama y personal": 10000,
+            "Movilización y cambios posturales": 10000,
+            "Prevención de escaras": 5000,
+            "Colocación y manejo de sonda vesical": 15000,
+            "Colocación y manejo de sonda vesical para lavado vesical": 15000,
+            "Colocación y manejo de sonda nasogástrica": 15000,
+            "Canalización de vías periféricas": 20000,
+            "Canalización de vías periféricas e infusión": 30000,
+            "Aspiración de secreciones": 20000,
+            "Administración de oxígeno": 5000,
+            "Manejo de dispositivos CPAP/BiPAP": 10000,
+            "Nebulizaciones": 5000,
+            "Ejercicios respiratorios": 3000,
+            "Alimentación asistida": 3000,
+            "Nutrición enteral": 10000,
+            "Monitoreo y educación de bomba": 20000,
+            "Cuidado por hora": 15000,
+            "Cuidado por 8 hs": 110000,
+            "Cuidado por 12 hs": 160000,
+            "Cuidado programado": 15000,
+            "Acompañamiento por hora": 13000,
+            "Acompañamiento por 8 hs": 95000,
+            "Acompañamiento por 12 hs": 140000,
+            "Acompañamiento programado": 13000,
+            "Educación sobre medicación": 3000,
+            "Prevención de complicaciones": 3000,
+            "Acompañamiento familiar": 3000,
+            "Manejo inicial de emergencias": 25000,
+            "Activación de sistemas de emergencia": 5000
+        };
+
+        let estadoMaterial = null;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const urlParams = new URLSearchParams(window.location.search);
+            const estadoOnline = urlParams.get('online');
+
+            if (estadoOnline === 'false') {
+                setMomento('reserva');
+            } else {
+                setMomento('ahora');
+            }
+        });
+
+        function toggleAccordion(el) { el.classList.toggle('active'); }
+        
+        function setMomento(tipo) {
+            document.getElementById('opt-ahora').classList.remove('active');
+            document.getElementById('opt-reserva').classList.remove('active');
+            document.getElementById('opt-' + tipo).classList.add('active');
+            document.getElementById('contenedor-reserva').style.display = (tipo === 'reserva' ? 'flex' : 'none');
+        }
+        
+        function actualizarListaInsumos() {
+            const checks = document.querySelectorAll('.service-check:checked');
+            let insumosSet = new Set();
+            
+            checks.forEach(c => {
+                const srv = c.getAttribute('data-name');
+                if(mapaInsumosPro[srv]) {
+                    mapaInsumosPro[srv].forEach(ins => insumosSet.add(ins));
+                }
+            });
+
+            const contenedor = document.getElementById('detalle-materiales-container');
+            const listaUI = document.getElementById('lista-insumos-ui');
+            
+            if (insumosSet.size > 0 && estadoMaterial !== null) {
+                contenedor.style.display = 'block';
+                listaUI.innerHTML = '';
+                insumosSet.forEach(ins => {
+                    let textoLimpio = ins.charAt(0).toUpperCase() + ins.slice(1);
+                    listaUI.innerHTML += `<li>${textoLimpio}</li>`;
+                });
+            } else {
+                contenedor.style.display = 'none';
+            }
+        }
+
+        function setMaterial(tipo) {
+            estadoMaterial = tipo;
+            document.getElementById('mat-tengo').classList.remove('active');
+            document.getElementById('mat-necesito').classList.remove('active');
+            document.getElementById('mat-' + tipo).classList.add('active');
+            
+            actualizarListaInsumos();
+        }
+        
+        document.querySelectorAll('.service-check').forEach(c => {
+            c.addEventListener('click', (e) => e.stopPropagation());
+            c.addEventListener('change', function() {
+                const item = this.closest('.accordion-item');
+                item.classList.toggle('section-completed', item.querySelectorAll('.service-check:checked').length > 0);
+                
+                actualizarListaInsumos();
+            });
+        });
+
+        const selectTrigger = document.getElementById('custom-select-trigger');
+        const selectOptions = document.getElementById('custom-select-options');
+        const contenedorBusqueda = document.getElementById('contenedor-busqueda');
+        const inputNueva = document.getElementById('direccion-input');
+
+        selectTrigger.addEventListener('click', (e) => {
+            e.stopPropagation();
+            selectOptions.style.display = selectOptions.style.display === 'block' ? 'none' : 'block';
+        });
+
+        document.addEventListener('click', (e) => {
+            if (!selectTrigger.contains(e.target) && !selectOptions.contains(e.target)) {
+                selectOptions.style.display = 'none';
+            }
+        });
+
+        function seleccionarOpcion(texto, iconClass, valor) {
+            document.getElementById('selected-text').innerText = texto;
+            document.getElementById('selected-icon').className = `fa-solid ${iconClass}`;
+            selectOptions.style.display = 'none';
+            
+            if(valor === 'nueva') {
+                contenedorBusqueda.style.display = 'block';
+                inputNueva.focus();
+            } else {
+                contenedorBusqueda.style.display = 'none';
+                inputNueva.value = ''; 
+                document.getElementById('resultados-osm').style.display = 'none';
+            }
+        }
+
+        const inputBuscador = document.getElementById('direccion-input');
+        const contenedorResultados = document.getElementById('resultados-osm');
+        const listaResultados = document.getElementById('lista-resultados');
+        const loader = document.getElementById('osm-loader');
+        
+        let timeoutBusqueda;
+
+        inputBuscador.addEventListener('input', function() {
+            clearTimeout(timeoutBusqueda); 
+            const texto = this.value.trim();
+
+            if (texto.length < 4) {
+                contenedorResultados.style.display = 'none';
+                return;
+            }
+
+            contenedorResultados.style.display = 'block';
+            listaResultados.innerHTML = '';
+            loader.style.display = 'block';
+
+            timeoutBusqueda = setTimeout(() => {
+                buscarDireccionOSM(texto);
+            }, 800);
+        });
+
+        async function buscarDireccionOSM(query) {
+            const url = `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(query)}&format=json&addressdetails=1&countrycodes=ar&limit=5`;
+
+            try {
+                const respuesta = await fetch(url);
+                const datos = await respuesta.json();
+
+                loader.style.display = 'none';
+                listaResultados.innerHTML = '';
+
+                if (datos.length === 0) {
+                    listaResultados.innerHTML = '<div class="osm-item" style="color:var(--gris-texto);">No se encontraron resultados. Escribí tu dirección manual.</div>';
+                    return;
+                }
+
+                datos.forEach(lugar => {
+                    const direccionCorta = `${lugar.address.road || ''} ${lugar.address.house_number || ''}, ${lugar.address.city || lugar.address.town || lugar.address.state || ''}`.replace(/^[,\s]+|[,\s]+$/g, '').replace(/,\s*,/g, ',');
+
+                    const itemDiv = document.createElement('div');
+                    itemDiv.className = 'osm-item';
+                    itemDiv.innerHTML = `<i class="fa-solid fa-location-dot"></i> ${direccionCorta || lugar.display_name}`;
+                    
+                    itemDiv.addEventListener('click', () => {
+                        inputBuscador.value = direccionCorta || lugar.display_name;
+                        contenedorResultados.style.display = 'none';
+                    });
+
+                    listaResultados.appendChild(itemDiv);
+                });
+
+            } catch (error) {
+                loader.style.display = 'none';
+                listaResultados.innerHTML = '<div class="osm-item" style="color:var(--rojo-logo);">Error de conexión. Escribí tu dirección manual.</div>';
+            }
+        }
+
+        document.addEventListener('click', (e) => {
+            if (!contenedorBusqueda.contains(e.target)) {
+                contenedorResultados.style.display = 'none';
+            }
+        });
+        
+        function cerrarError(id) { document.getElementById(id).style.display = 'none'; }
+        function cerrarResumen() { document.getElementById('modal-resumen').style.display = 'none'; }
+        
+        function abrirResumen() {
+            const checks = document.querySelectorAll('.service-check:checked');
+            
+            if(checks.length === 0) return document.getElementById('modal-error').style.display = 'flex';
+            if(!estadoMaterial) return document.getElementById('modal-error-material').style.display = 'flex';
+            
+            const list = document.getElementById('resumen-servicios');
+            list.innerHTML = '';
+            
+            let insumosAcumulados = new Set();
+            let costoTotal = 20000;
+            
+            list.innerHTML += `
+                <p style="margin-bottom:12px; display:flex; color: var(--verde-logo); font-weight: 800; border-bottom: 1px solid #e2e8f0; padding-bottom: 8px;">
+                    <span>• Visita Domiciliaria Profesional</span> 
+                </p>
+            `;
+
+            checks.forEach(c => {
+                const nombreSrv = c.getAttribute('data-name');
+                const precio = mapaPrecios[nombreSrv] || 0;
+                
+                costoTotal += precio;
+
+                list.innerHTML += `
+                    <p style="margin-bottom:8px; display:flex; color: var(--texto); font-weight: 500;">
+                        <span style="flex:1; padding-right:10px;">• ${nombreSrv}</span> 
+                    </p>
+                `;
+                
+                if(mapaInsumosPro[nombreSrv]) {
+                    mapaInsumosPro[nombreSrv].forEach(ins => insumosAcumulados.add(ins));
+                }
+            });
+            
+            let comisionCuidaGo = costoTotal * 0.18;
+            let pagoNetoEnfermero = costoTotal - comisionCuidaGo;
+            
+            localStorage.setItem('insumos_pedido', JSON.stringify([...insumosAcumulados]));
+            localStorage.setItem('estado_materiales', estadoMaterial);
+            localStorage.setItem('total_paciente', costoTotal);
+            localStorage.setItem('pago_enfermero', pagoNetoEnfermero);
+
+            const insumosText = document.getElementById('resumen-insumos');
+            if (estadoMaterial === 'tengo') {
+                insumosText.innerHTML = '<i class="fa-solid fa-box-open"></i> Insumos (Contás con todo):';
+                insumosText.style.color = "var(--gris-texto)";
+            } else {
+                insumosText.innerHTML = '<i class="fa-solid fa-truck-medical"></i> Insumos (Lleva el profesional):';
+                insumosText.style.color = "var(--verde-logo)";
+            }
+
+            const listaInsumosModal = document.getElementById('resumen-lista-insumos');
+            listaInsumosModal.innerHTML = '';
+            if (insumosAcumulados.size > 0) {
+                insumosAcumulados.forEach(ins => {
+                    let textoLimpio = ins.charAt(0).toUpperCase() + ins.slice(1);
+                    listaInsumosModal.innerHTML += `<li>${textoLimpio}</li>`;
+                });
+            } else {
+                listaInsumosModal.innerHTML = '<li style="list-style: none; font-style: italic;">No se requieren insumos especiales.</li>';
+            }
+
+            document.getElementById('modal-resumen').style.display = 'flex';
+        }
+
+        function confirmarPedido() {
+            document.getElementById('modal-resumen').style.display = 'none';
+            document.getElementById('radar-search').style.display = 'flex';
+            setTimeout(() => { 
+                window.location.href = "turnos-paciente.html"; 
+            }, 4500);
+        }
+    </script>
+    
+    <!-- Inicialización de Firebase -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/12.12.1/firebase-app.js";
+        import { getAnalytics } from "https://www.gstatic.com/firebasejs/12.12.1/firebase-analytics.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyCLq0tqrQIk2gyTzwvTm5PjagUnsInf67M",
+            authDomain: "cuida-go.firebaseapp.com",
+            projectId: "cuida-go",
+            storageBucket: "cuida-go.firebasestorage.app",
+            messagingSenderId: "375139093568",
+            appId: "1:375139093568:web:d78abb7e1ba9f0a74123a5",
+            measurementId: "G-KWETH246FF"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const analytics = getAnalytics(app);
+    </script>
+</body>
+</html>

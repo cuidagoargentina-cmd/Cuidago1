@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Cuida Go - Mis Direcciones</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        :root {
+            --verde-logo: #1a535c; 
+            --rojo-logo: #b71c1c;  
+            --fondo: #f8fafc;
+            --blanco: #ffffff;
+            --texto: #0f172a;
+            --gris-texto: #64748b;
+            --borde: #e2e8f0;
+            --shadow-soft: 0 10px 25px -5px rgba(0, 0, 0, 0.04);
+        }
+        body, html { font-family: 'Plus Jakarta Sans', sans-serif; background-color: var(--fondo); color: var(--texto); height: 100%; width: 100%; overflow-x: hidden; }
+
+        /* --- SIDEBAR --- */
+        .sidebar-right { position: fixed; top: 0; right: -100%; width: 300px; height: 100%; background: var(--blanco); z-index: 3000; transition: 0.4s cubic-bezier(0.4, 0, 0.2, 1); box-shadow: -10px 0 30px rgba(0,0,0,0.1); padding: 30px 25px; display: flex; flex-direction: column; }
+        .sidebar-right.active { right: 0; }
+        .overlay-sidebar { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.4); z-index: 2999; display: none; backdrop-filter: blur(2px); }
+        .overlay-sidebar.active { display: block; }
+        .sidebar-header { display: flex; align-items: center; gap: 15px; margin-bottom: 25px; padding-bottom: 20px; border-bottom: 1px solid #f1f5f9; position: relative; }
+        .sidebar-avatar { width: 55px; height: 55px; border-radius: 16px; object-fit: cover; }
+        .sidebar-user-info h3 { margin: 0; font-size: 1.1rem; font-weight: 800; }
+        .sidebar-user-info p { margin: 2px 0 0; font-size: 0.75rem; color: var(--verde-logo); font-weight: 700; }
+        .btn-close-sidebar { position: absolute; top: -5px; right: -5px; background: transparent; border: none; font-size: 1.2rem; color: #cbd5e1; cursor: pointer; }
+        .side-section-title { font-size: 0.75rem; font-weight: 800; color: var(--gris-texto); text-transform: uppercase; margin-bottom: 5px; letter-spacing: 0.5px; margin-top: 25px; }
+        .side-menu-item { padding: 14px 0; border-bottom: 1px solid #f8fafc; display: flex; align-items: center; justify-content: space-between; color: var(--texto); text-decoration: none; font-weight: 700; font-size: 0.95rem; }
+        .side-menu-item span { display: flex; align-items: center; gap: 12px; }
+
+        /* --- HEADER UNIFICADO --- */
+        .header-minimal { padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; background: var(--blanco); position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 10px rgba(0,0,0,0.02); }
+        .brand-group { display: flex; align-items: center; gap: 15px; }
+        .btn-back { background: #f1f5f9; border: none; width: 40px; height: 40px; border-radius: 12px; font-size: 1.1rem; color: var(--texto); cursor: pointer; transition: 0.2s; display: flex; justify-content: center; align-items: center; }
+        .btn-back:active { transform: scale(0.9); }
+        .page-title { margin: 0; font-size: 1.1rem; font-weight: 800; color: var(--texto); }
+        .user-info-group { display: flex; align-items: center; gap: 12px; cursor: pointer; }
+        .profile-btn { width: 44px; height: 44px; border-radius: 14px; background: url('https://randomuser.me/api/portraits/men/46.jpg') center/cover; border: 2px solid var(--blanco); box-shadow: var(--shadow-soft); }
+
+        /* --- CONTENIDO --- */
+        .content-scroll { padding: 20px 20px 120px 20px; }
+        .info-banner { background: #f1f5f9; border-left: 4px solid var(--verde-logo); padding: 15px; border-radius: 12px; display: flex; gap: 12px; align-items: flex-start; margin-bottom: 25px; }
+        .info-banner i { color: var(--verde-logo); font-size: 1.2rem; margin-top: 2px; }
+        .info-banner p { font-size: 0.8rem; color: var(--texto); margin: 0; line-height: 1.4; font-weight: 600; }
+
+        /* Tarjetas de Direcciones */
+        .address-list { display: flex; flex-direction: column; gap: 15px; }
+        .address-card { background: var(--blanco); border-radius: 20px; padding: 20px; display: flex; align-items: flex-start; gap: 15px; box-shadow: var(--shadow-soft); border: 2px solid transparent; transition: 0.2s; position: relative; }
+        .address-card.default { border-color: var(--verde-logo); background: #f0f7f8; }
+        .address-icon { width: 45px; height: 45px; border-radius: 14px; background: #f1f5f9; display: flex; justify-content: center; align-items: center; font-size: 1.2rem; color: var(--gris-texto); flex-shrink: 0; }
+        .address-card.default .address-icon { background: var(--verde-logo); color: white; }
+        .address-details { flex-grow: 1; padding-right: 25px; }
+        .address-header { display: flex; align-items: center; gap: 10px; margin-bottom: 5px; }
+        .address-header h4 { font-size: 1rem; font-weight: 800; color: var(--texto); margin: 0; }
+        .badge-default { background: var(--verde-logo); color: white; font-size: 0.65rem; font-weight: 800; padding: 3px 8px; border-radius: 6px; text-transform: uppercase; }
+        .address-details p { font-size: 0.85rem; color: var(--texto); font-weight: 600; margin: 0 0 3px 0; line-height: 1.3; }
+        .address-sub { font-size: 0.75rem !important; color: var(--gris-texto) !important; }
+        .btn-options { position: absolute; top: 20px; right: 15px; background: transparent; border: none; color: var(--gris-texto); font-size: 1.2rem; cursor: pointer; padding: 5px; }
+
+        /* Botón Agregar */
+        .btn-add-address { margin-top: 25px; width: 100%; padding: 18px; background: var(--blanco); border: 2px dashed #cbd5e1; border-radius: 20px; color: var(--gris-texto); font-size: 0.95rem; font-weight: 800; cursor: pointer; display: flex; justify-content: center; align-items: center; gap: 10px; transition: 0.2s; }
+        .btn-add-address:active { background: #f1f5f9; transform: scale(0.98); }
+
+        /* --- MODAL --- */
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(15, 23, 42, 0.6); backdrop-filter: blur(2px); display: none; z-index: 2000; opacity: 0; transition: opacity 0.3s ease; }
+        .modal-overlay.active { display: block; opacity: 1; }
+        .bottom-sheet { position: fixed; bottom: 0; left: 0; right: 0; background: var(--blanco); border-radius: 30px 30px 0 0; padding: 25px 20px 40px 20px; z-index: 2001; transform: translateY(100%); transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1); max-height: 90vh; overflow-y: auto; }
+        .bottom-sheet.active { transform: translateY(0); }
+        .sheet-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .sheet-header h3 { font-size: 1.2rem; font-weight: 800; color: var(--texto); margin: 0; }
+        .btn-close { background: #f1f5f9; border: none; width: 35px; height: 35px; border-radius: 50%; font-size: 1rem; color: var(--texto); cursor: pointer; }
+        .map-placeholder { width: 100%; height: 120px; background: #e2e8f0; border-radius: 16px; margin-bottom: 20px; display: flex; flex-direction: column; justify-content: center; align-items: center; color: var(--gris-texto); border: 2px dashed #cbd5e1; cursor: pointer; }
+        .map-placeholder i { font-size: 1.8rem; margin-bottom: 5px; color: var(--verde-logo); }
+        .form-group { margin-bottom: 15px; }
+        .form-label { display: block; font-size: 0.8rem; font-weight: 800; color: var(--texto); margin-bottom: 8px; }
+        .form-input { width: 100%; padding: 14px 16px; border: 2px solid var(--borde); border-radius: 14px; font-family: inherit; font-size: 0.95rem; font-weight: 600; color: var(--texto); outline: none; transition: 0.3s; }
+        .form-input:focus { border-color: var(--verde-logo); }
+        .form-row { display: flex; gap: 15px; }
+        .form-row .form-group { flex: 1; }
+        .btn-save-address { width: 100%; padding: 18px; background: var(--verde-logo); color: white; border: none; border-radius: 16px; font-size: 1rem; font-weight: 800; cursor: pointer; margin-top: 10px; }
+
+        /* --- NAV INFERIOR ESTANDARIZADA --- */
+        .bottom-nav { position: fixed; bottom: 25px; left: 20px; right: 20px; background: var(--verde-logo); height: 75px; border-radius: 24px; display: flex; justify-content: space-around; align-items: center; z-index: 1000; box-shadow: 0 10px 30px rgba(0,0,0,0.2); }
+        .nav-item { color: rgba(255,255,255,0.5); text-decoration: none; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; flex: 1; transition: 0.3s; }
+        .nav-item.active { color: white; transform: translateY(-2px); }
+        .nav-item span { font-size: 0.6rem; font-weight: 700; margin-top: 5px; text-transform: uppercase; }
+        .nav-icon-wrapper { position: relative; display: inline-flex; justify-content: center; align-items: center; }
+        .nav-badge-icon { position: absolute; top: -6px; right: -8px; background-color: var(--rojo-logo); color: white; font-size: 0.6rem; font-weight: 800; width: 16px; height: 16px; border-radius: 50%; display: flex; justify-content: center; align-items: center; border: 2px solid var(--verde-logo); box-shadow: 0 2px 4px rgba(0,0,0,0.2); z-index: 2; }
+    </style>
+</head>
+<body>
+
+    <div class="overlay-sidebar" id="overlay-sidebar" onclick="toggleSidebar()"></div>
+    <nav class="sidebar-right" id="sidebar">
+        <div class="sidebar-header">
+            <img src="https://randomuser.me/api/portraits/men/46.jpg" class="sidebar-avatar" id="sidebar-img">
+            <div class="sidebar-user-info">
+                <h3 id="sidebar-name">Cargando...</h3>
+                <p style="margin:2px 0; font-size:0.7rem; color:var(--verde-logo); font-weight:700;"><i class="fa-solid fa-circle-check"></i> Paciente Verificado</p>
+            </div>
+            <button class="btn-close-sidebar" onclick="toggleSidebar()"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="side-menu-list">
+            <a href="perfil-paciente.html" class="side-menu-item"><span><i class="fa-solid fa-circle-user" style="color: var(--verde-logo);"></i> Mi Perfil</span><i class="fa-solid fa-chevron-right"></i></a>
+            <a href="ficha-medica-paciente.html" class="side-menu-item"><span><i class="fa-solid fa-file-medical" style="color: var(--verde-logo);"></i> Mi Ficha Médica</span><i class="fa-solid fa-chevron-right"></i></a>
+            <a href="notificaciones-paciente.html" class="side-menu-item"><span><i class="fa-solid fa-bell" style="color: var(--verde-logo);"></i> Centro de Notificaciones</span><i class="fa-solid fa-chevron-right"></i></a>
+            <div class="side-section-title">Soporte y Ayuda</div>
+            <a href="ayuda-paciente.html" class="side-menu-item"><span><i class="fa-regular fa-circle-question" style="color: var(--verde-logo);"></i> Centro de Ayuda</span><i class="fa-solid fa-chevron-right"></i></a>
+            <a href="terminos-paciente.html" class="side-menu-item"><span><i class="fa-solid fa-file-contract" style="color: var(--verde-logo);"></i> Términos y Condiciones</span><i class="fa-solid fa-chevron-right"></i></a>
+            <a href="#" class="side-menu-item" id="btn-cerrar-sesion" style="margin-top: 30px; color: var(--rojo-logo); border:none;"><span><i class="fa-solid fa-arrow-right-from-bracket"></i> Cerrar Sesión</span></a>
+        </div>
+    </nav>
+
+    <header class="header-minimal">
+        <div class="brand-group">
+            <button class="btn-back" onclick="window.history.back()"><i class="fa-solid fa-arrow-left"></i></button>
+            <h1 class="page-title">Mis Direcciones</h1>
+        </div>
+        <div class="user-info-group" onclick="toggleSidebar()">
+            <div style="text-align: right;">
+                <h1 style="margin:0; font-size:1rem; font-weight: 800;" id="header-greeting">¡Hola!</h1>
+                <span style="font-size:0.7rem; color:var(--gris-texto);" id="header-location">Cargando...</span>
+            </div>
+            <div class="profile-btn" id="header-profile-btn"></div>
+            <i class="fa-solid fa-chevron-down" style="font-size: 0.8rem; color: var(--gris-texto); margin-left: 5px;"></i>
+        </div>
+    </header>
+
+    <main class="content-scroll">
+        <div class="info-banner">
+            <i class="fa-solid fa-location-dot"></i>
+            <p>Gestioná las direcciones donde necesitás recibir atención profesional.</p>
+        </div>
+
+        <div class="address-list" id="contenedor-direcciones">
+            <div class="address-card">
+                <div class="address-icon"><i class="fa-solid fa-spinner fa-spin"></i></div>
+                <div class="address-details">
+                    <div class="address-header"><h4>Sincronizando...</h4></div>
+                    <p>Buscando tus direcciones...</p>
+                </div>
+            </div>
+        </div>
+
+        <button class="btn-add-address" onclick="abrirModal()">
+            <i class="fa-solid fa-plus"></i> Agregar nueva dirección
+        </button>
+    </main>
+
+    <div class="modal-overlay" id="overlay" onclick="cerrarModal()"></div>
+    <div class="bottom-sheet" id="sheet">
+        <div class="sheet-header">
+            <h3>Nueva Dirección</h3>
+            <button class="btn-close" onclick="cerrarModal()"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="map-placeholder" onclick="alert('Funcionalidad de mapa en desarrollo...')">
+            <i class="fa-solid fa-map-location-dot"></i>
+            <span style="font-size: 0.85rem; font-weight: 700;">Tocar para fijar en el mapa</span>
+        </div>
+        <div class="form-group"><label class="form-label">Nombre del lugar</label><input type="text" class="form-input" id="input-nombre-lugar" placeholder="Ej: Mi Casa, Trabajo..."></div>
+        <div class="form-group"><label class="form-label">Dirección exacta</label><input type="text" class="form-input" id="input-calle" placeholder="Calle y altura"></div>
+        <div class="form-row">
+            <div class="form-group"><label class="form-label">Piso</label><input type="text" class="form-input" id="input-piso" placeholder="Opcional"></div>
+            <div class="form-group"><label class="form-label">Depto</label><input type="text" class="form-input" id="input-depto" placeholder="Opcional"></div>
+        </div>
+        <div class="form-group"><label class="form-label">Indicaciones</label><input type="text" class="form-input" id="input-indicaciones" placeholder="Ej: Tocar timbre fuerte..."></div>
+        <button class="btn-save-address" id="btn-guardar-direccion">Guardar Dirección</button>
+    </div>
+
+    <nav class="bottom-nav">
+        <a href="dashboard-paciente.html" class="nav-item"><div class="nav-icon-wrapper"><i class="fa-solid fa-compass"></i></div><span>Explorar</span></a>
+        <a href="turnos-paciente.html" class="nav-item"><div class="nav-icon-wrapper"><i class="fa-solid fa-calendar-day"></i></div><span>Turnos</span></a>
+        <a href="historial-paciente.html" class="nav-item"><div class="nav-icon-wrapper"><i class="fa-solid fa-clock-rotate-left"></i></div><span>Historial</span></a>
+        <a href="chats-paciente.html" class="nav-item"><div class="nav-icon-wrapper"><i class="fa-solid fa-comments"></i><span class="nav-badge-icon">1</span></div><span>Mensajes</span></a>
+    </nav>
+
+    <script>
+        function toggleSidebar() { document.getElementById('sidebar').classList.toggle('active'); document.getElementById('overlay-sidebar').classList.toggle('active'); }
+        function abrirModal() { document.getElementById('overlay').classList.add('active'); setTimeout(() => { document.getElementById('sheet').classList.add('active'); }, 10); }
+        function cerrarModal() { document.getElementById('sheet').classList.remove('active'); setTimeout(() => { document.getElementById('overlay').classList.remove('active'); }, 400); }
+    </script>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/12.12.1/firebase-app.js";
+        import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/12.12.1/firebase-auth.js";
+        import { getFirestore, doc, getDoc, updateDoc, arrayUnion } from "https://www.gstatic.com/firebasejs/12.12.1/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyCLq0tqrQIk2gyTzwvTm5PjagUnsInf67M",
+            authDomain: "cuida-go.firebaseapp.com",
+            projectId: "cuida-go",
+            storageBucket: "cuida-go.firebasestorage.app",
+            messagingSenderId: "375139093568",
+            appId: "1:375139093568:web:d78abb7e1ba9f0a74123a5",
+            measurementId: "G-KWETH246FF"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        let uidActual = null;
+
+        // --- CARGA DESDE MEMORIA (UX RAPIDEZ) ---
+        const cache = localStorage.getItem('user_data_cache');
+        if (cache) {
+            const d = JSON.parse(cache);
+            document.getElementById('header-greeting').innerText = `¡Hola, ${d.nombre.split(' ')[0]}!`;
+            document.getElementById('header-location').innerText = d.localidad || 'Buenos Aires';
+            document.getElementById('header-profile-btn').style.backgroundImage = `url('${d.foto}')`;
+            document.getElementById('sidebar-name').innerText = d.nombre;
+            document.getElementById('sidebar-img').src = d.foto;
+        }
+
+        onAuthStateChanged(auth, async (user) => {
+            if (!user) { window.location.href = 'index.html'; return; }
+            uidActual = user.uid;
+            
+            const docRef = doc(db, "pacientes", user.uid);
+            const docSnap = await getDoc(docRef);
+
+            if (docSnap.exists()) {
+                const data = docSnap.data();
+                const infoCache = { nombre: data.nombre, foto: user.photoURL || 'https://randomuser.me/api/portraits/men/46.jpg', localidad: data.localidad };
+                localStorage.setItem('user_data_cache', JSON.stringify(infoCache));
+                
+                document.getElementById('header-greeting').innerText = `¡Hola, ${data.nombre.split(' ')[0]}!`;
+                document.getElementById('header-location').innerText = data.localidad || 'Buenos Aires';
+                document.getElementById('header-profile-btn').style.backgroundImage = `url('${infoCache.foto}')`;
+                document.getElementById('sidebar-name').innerText = data.nombre;
+                document.getElementById('sidebar-img').src = infoCache.foto;
+
+                // --- LÓGICA DE DIRECCIÓN POR DEFECTO + LISTA (CORREGIDA) ---
+                const listaFinal = [];
+                
+                // 1. Siempre mostramos la dirección del registro inicial primero
+                if (data.direccionRegistro) {
+                    listaFinal.push({
+                        nombre: "Mi Casa",
+                        calle: data.direccionRegistro,
+                        piso: data.pisoRegistro || "",
+                        depto: data.deptoRegistro || "",
+                        tipo: "Hogar"
+                    });
+                }
+                
+                // 2. Sumamos todas las direcciones extra que el usuario haya agregado
+                if (data.direcciones && data.direcciones.length > 0) {
+                    listaFinal.push(...data.direcciones);
+                }
+
+                renderizarDirecciones(listaFinal);
+            }
+        });
+
+        function renderizarDirecciones(lista) {
+            const contenedor = document.getElementById('contenedor-direcciones');
+            if (lista.length === 0) {
+                contenedor.innerHTML = '<p style="text-align:center; padding:30px; font-weight:700; color:var(--gris-texto);">No tenés direcciones. ¡Agregá una!</p>';
+                return;
+            }
+            contenedor.innerHTML = '';
+            lista.forEach((dir, index) => {
+                const esPrincipal = index === 0;
+                const card = `
+                    <div class="address-card ${esPrincipal ? 'default' : ''}">
+                        <div class="address-icon"><i class="fa-solid fa-location-dot"></i></div>
+                        <div class="address-details">
+                            <div class="address-header">
+                                <h4>${dir.nombre}</h4>
+                                ${esPrincipal ? '<span class="badge-default">Principal</span>' : ''}
+                            </div>
+                            <p>${dir.calle}${dir.piso ? ', Piso '+dir.piso : ''}${dir.depto ? ', Depto '+dir.depto : ''}</p>
+                            ${dir.indicaciones ? `<p class="address-sub" style="margin-top:5px; color:var(--rojo-logo)!important;"><i class="fa-solid fa-bell"></i> ${dir.indicaciones}</p>` : ''}
+                        </div>
+                        <button class="btn-options"><i class="fa-solid fa-ellipsis-vertical"></i></button>
+                    </div>`;
+                contenedor.insertAdjacentHTML('beforeend', card);
+            });
+        }
+
+        // --- FUNCION AGREGAR DIRECCIÓN ---
+        document.getElementById('btn-guardar-direccion').onclick = async () => {
+            const btn = document.getElementById('btn-guardar-direccion');
+            const nuevaDir = {
+                nombre: document.getElementById('input-nombre-lugar').value,
+                calle: document.getElementById('input-calle').value,
+                piso: document.getElementById('input-piso').value,
+                depto: document.getElementById('input-depto').value,
+                indicaciones: document.getElementById('input-indicaciones').value
+            };
+
+            if(!nuevaDir.nombre || !nuevaDir.calle) { alert("Completá el nombre y la dirección"); return; }
+
+            btn.disabled = true;
+            btn.innerText = "Guardando...";
+
+            try {
+                const userRef = doc(db, "pacientes", uidActual);
+                await updateDoc(userRef, { direcciones: arrayUnion(nuevaDir) });
+                cerrarModal();
+                location.reload(); 
+            } catch (e) {
+                alert("Error al guardar");
+                btn.disabled = false;
+                btn.innerText = "Guardar Dirección";
+            }
+        };
+
+        document.getElementById('btn-cerrar-sesion').onclick = () => {
+            localStorage.removeItem('user_data_cache');
+            signOut(auth).then(() => { window.location.href = 'index.html'; });
+        };
+    </script>
+</body>
+</html>

@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Cuida Go - Términos y Privacidad</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        :root {
+            --verde-logo: #1a535c; 
+            --rojo-logo: #b71c1c;
+            --fondo: #f8fafc;
+            --blanco: #ffffff;
+            --texto: #0f172a;
+            --gris-texto: #64748b;
+            --borde: #e2e8f0;
+            --shadow-soft: 0 10px 25px -5px rgba(0, 0, 0, 0.04);
+        }
+        body, html { font-family: 'Plus Jakarta Sans', sans-serif; background-color: var(--fondo); color: var(--texto); height: 100%; width: 100%; overflow-x: hidden; }
+
+        /* --- SIDEBAR --- */
+        .sidebar-right { position: fixed; top: 0; right: -100%; width: 300px; height: 100%; background: var(--blanco); z-index: 3000; transition: 0.4s cubic-bezier(0.4, 0, 0.2, 1); box-shadow: -10px 0 30px rgba(0,0,0,0.1); padding: 30px 25px; display: flex; flex-direction: column; }
+        .sidebar-right.active { right: 0; }
+        .overlay-sidebar { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.4); z-index: 2999; display: none; backdrop-filter: blur(2px); }
+        .overlay-sidebar.active { display: block; }
+        .sidebar-header { display: flex; align-items: center; gap: 15px; margin-bottom: 25px; padding-bottom: 20px; border-bottom: 1px solid #f1f5f9; position: relative; }
+        .sidebar-avatar { width: 55px; height: 55px; border-radius: 16px; object-fit: cover; }
+        .btn-close-sidebar { position: absolute; top: -5px; right: -5px; background: transparent; border: none; font-size: 1.2rem; color: #cbd5e1; cursor: pointer; }
+        .side-section-title { font-size: 0.75rem; font-weight: 800; color: var(--gris-texto); text-transform: uppercase; margin-bottom: 5px; letter-spacing: 0.5px; margin-top: 25px; }
+        .side-menu-item { padding: 14px 0; border-bottom: 1px solid #f8fafc; display: flex; align-items: center; justify-content: space-between; color: var(--texto); text-decoration: none; font-weight: 700; font-size: 0.95rem; }
+        .side-menu-item span { display: flex; align-items: center; gap: 12px; }
+
+        /* --- HEADER UNIFICADO --- */
+        .header-minimal { padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; background: var(--blanco); position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 10px rgba(0,0,0,0.02); }
+        .brand-group { display: flex; align-items: center; gap: 15px; }
+        .btn-back { background: #f1f5f9; border: none; width: 40px; height: 40px; border-radius: 12px; font-size: 1.1rem; color: var(--texto); cursor: pointer; transition: 0.2s; display: flex; justify-content: center; align-items: center; }
+        .btn-back:active { transform: scale(0.9); }
+        .page-title { margin: 0; font-size: 1.1rem; font-weight: 800; color: var(--texto); }
+        .user-info-group { display: flex; align-items: center; gap: 12px; cursor: pointer; }
+        .profile-btn { width: 44px; height: 44px; border-radius: 14px; background: url('https://randomuser.me/api/portraits/men/46.jpg') center/cover; border: 2px solid var(--blanco); box-shadow: var(--shadow-soft); }
+
+        .content-scroll { padding: 20px 20px 120px 20px; }
+
+        .intro-text { margin-bottom: 25px; padding: 0 5px; }
+        .intro-text h2 { font-size: 1.3rem; font-weight: 800; color: var(--verde-logo); margin-bottom: 10px; }
+        .intro-text p { font-size: 0.9rem; color: var(--gris-texto); line-height: 1.5; font-weight: 500; }
+
+        /* --- ACORDEÓN --- */
+        .legal-item {
+            background: var(--blanco); border-radius: 20px; margin-bottom: 12px;
+            box-shadow: var(--shadow-soft); border: 1px solid rgba(0,0,0,0.02);
+            overflow: hidden; transition: 0.3s;
+        }
+
+        .legal-header { padding: 20px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
+        .legal-header h3 { font-size: 0.95rem; font-weight: 800; color: var(--texto); }
+        .legal-header i { color: #cbd5e1; transition: 0.3s; }
+
+        .legal-content { padding: 0 20px 20px 20px; display: none; border-top: 1px solid #f8fafc; }
+        .legal-content p { font-size: 0.85rem; color: var(--gris-texto); line-height: 1.6; font-weight: 500; margin-top: 15px; }
+        .legal-content ul { margin-top: 10px; padding-left: 15px; }
+        .legal-content li { font-size: 0.85rem; color: var(--gris-texto); margin-bottom: 8px; line-height: 1.5; }
+
+        .legal-item.active .legal-content { display: block; }
+        .legal-item.active .legal-header i { transform: rotate(180deg); color: var(--verde-logo); }
+
+        .last-update { text-align: center; margin-top: 30px; font-size: 0.75rem; color: #cbd5e1; font-weight: 700; text-transform: uppercase; }
+
+        /* --- NAV INFERIOR ESTANDARIZADA --- */
+        .bottom-nav { position: fixed; bottom: 25px; left: 20px; right: 20px; background: var(--verde-logo); height: 75px; border-radius: 24px; display: flex; justify-content: space-around; align-items: center; z-index: 1000; box-shadow: 0 10px 30px rgba(0,0,0,0.2); }
+        .nav-item { color: rgba(255,255,255,0.5); text-decoration: none; display: flex; flex-direction: column; align-items: center; transition: 0.3s; }
+        .nav-item.active { color: white; }
+        .nav-item span { font-size: 0.6rem; font-weight: 700; margin-top: 5px; text-transform: uppercase; }
+        .nav-icon-wrapper { position: relative; display: inline-flex; justify-content: center; align-items: center; }
+        .nav-badge-icon { position: absolute; top: -6px; right: -8px; background-color: var(--rojo-logo); color: white; font-size: 0.6rem; font-weight: 800; width: 16px; height: 16px; border-radius: 50%; display: flex; justify-content: center; align-items: center; border: 2px solid var(--verde-logo); box-shadow: 0 2px 4px rgba(0,0,0,0.2); z-index: 2; }
+    </style>
+</head>
+<body>
+
+    <div class="overlay-sidebar" id="overlay-sidebar" onclick="toggleSidebar()"></div>
+    <nav class="sidebar-right" id="sidebar">
+        <div class="sidebar-header">
+            <img src="https://randomuser.me/api/portraits/men/46.jpg" class="sidebar-avatar" id="sidebar-img">
+            <div class="sidebar-user-info">
+                <h3 style="margin:0; font-size:1.1rem;" id="sidebar-name">Cargando...</h3>
+                <p style="margin:2px 0; font-size:0.7rem; color:var(--verde-logo); font-weight:700;">Paciente Verificado</p>
+            </div>
+            <button class="btn-close-sidebar" onclick="toggleSidebar()"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="side-menu-list">
+            <a href="perfil-paciente.html" class="side-menu-item"><span><i class="fa-solid fa-circle-user" style="color: var(--verde-logo);"></i> Mi Perfil</span><i class="fa-solid fa-chevron-right"></i></a>
+            <a href="ficha-medica-paciente.html" class="side-menu-item"><span><i class="fa-solid fa-file-medical" style="color: var(--verde-logo);"></i> Mi Ficha Médica</span><i class="fa-solid fa-chevron-right"></i></a>
+            <a href="notificaciones-paciente.html" class="side-menu-item"><span><i class="fa-solid fa-bell" style="color: var(--verde-logo);"></i> Centro de Notificaciones</span><i class="fa-solid fa-chevron-right"></i></a>
+            <div class="side-section-title">Soporte y Ayuda</div>
+            <a href="ayuda-paciente.html" class="side-menu-item"><span><i class="fa-regular fa-circle-question" style="color: var(--verde-logo);"></i> Centro de Ayuda</span><i class="fa-solid fa-chevron-right"></i></a>
+            <a href="terminos-paciente.html" class="side-menu-item"><span><i class="fa-solid fa-file-contract" style="color: var(--verde-logo);"></i> Términos y Condiciones</span><i class="fa-solid fa-chevron-right"></i></a>
+            <a href="#" class="side-menu-item" id="btn-cerrar-sesion" style="margin-top: 30px; color: var(--rojo-logo); border:none;"><span><i class="fa-solid fa-arrow-right-from-bracket"></i> Cerrar Sesión</span></a>
+        </div>
+    </nav>
+
+    <header class="header-minimal">
+        <div class="brand-group">
+            <button class="btn-back" onclick="window.history.back()"><i class="fa-solid fa-arrow-left"></i></button>
+            <h1 class="page-title">Legal</h1>
+        </div>
+        <div class="user-info-group" onclick="toggleSidebar()">
+            <div style="text-align: right;">
+                <h1 style="margin:0; font-size:1rem; font-weight: 800;" id="header-greeting">¡Hola!</h1>
+                <span style="font-size:0.7rem; color:var(--gris-texto);" id="header-location">Cargando...</span>
+            </div>
+            <div class="profile-btn" id="header-profile-btn"></div>
+            <i class="fa-solid fa-chevron-down" style="font-size: 0.8rem; color: var(--gris-texto); margin-left: 5px;"></i>
+        </div>
+    </header>
+
+    <main class="content-scroll">
+        <div class="intro-text">
+            <h2>Transparencia Cuida Go</h2>
+            <p>Tu privacidad y seguridad son nuestra prioridad. Aquí detallamos cómo protegemos tus datos y las reglas de nuestra comunidad.</p>
+        </div>
+
+        <div class="legal-item" onclick="toggleLegal(this)">
+            <div class="legal-header">
+                <h3>Términos del Servicio</h3>
+                <i class="fa-solid fa-chevron-down"></i>
+            </div>
+            <div class="legal-content">
+                <p>Al utilizar Cuida Go, aceptas que:</p>
+                <ul>
+                    <li>Cuida Go es una plataforma de intermediación entre pacientes y profesionales de salud independientes.</li>
+                    <li>La veracidad de la información en la ficha médica es responsabilidad exclusiva del usuario.</li>
+                    <li>Los pagos se procesan a través de proveedores externos autorizados.</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="legal-item" onclick="toggleLegal(this)">
+            <div class="legal-header">
+                <h3>Privacidad de Datos Médicos</h3>
+                <i class="fa-solid fa-chevron-down"></i>
+            </div>
+            <div class="legal-content">
+                <p>Tus datos de salud son sensibles y los tratamos con el máximo rigor:</p>
+                <ul>
+                    <li>Solo el profesional asignado a tu turno tiene acceso temporal a tu ficha médica básica.</li>
+                    <li>No vendemos ni compartimos tus antecedentes médicos con anunciantes o terceros.</li>
+                    <li>Puedes solicitar la eliminación total de tu historial de salud en cualquier momento desde el soporte.</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="legal-item" onclick="toggleLegal(this)">
+            <div class="legal-header">
+                <h3>Política de Cancelación</h3>
+                <i class="fa-solid fa-chevron-down"></i>
+            </div>
+            <div class="legal-content">
+                <p>Para proteger el tiempo de nuestros profesionales:</p>
+                <ul>
+                    <li>Las cancelaciones con menos de 2 horas de antelación pueden incurrir en un cargo administrativo.</li>
+                    <li>Si el profesional cancela, el reintegro de tu dinero es total e inmediato.</li>
+                </ul>
+            </div>
+        </div>
+
+        <p class="last-update">Última actualización: Abril 2026</p>
+    </main>
+
+    <nav class="bottom-nav">
+        <a href="dashboard-paciente.html" class="nav-item">
+            <div class="nav-icon-wrapper"><i class="fa-solid fa-compass"></i></div>
+            <span>Explorar</span>
+        </a>
+        <a href="turnos-paciente.html" class="nav-item">
+            <div class="nav-icon-wrapper"><i class="fa-solid fa-calendar-day"></i></div>
+            <span>Turnos</span>
+        </a>
+        <a href="historial-paciente.html" class="nav-item">
+            <div class="nav-icon-wrapper"><i class="fa-solid fa-clock-rotate-left"></i></div>
+            <span>Historial</span>
+        </a>
+        <a href="chats-paciente.html" class="nav-item">
+            <div class="nav-icon-wrapper">
+                <i class="fa-solid fa-comments"></i>
+                <span class="nav-badge-icon">1</span>
+            </div>
+            <span>Mensajes</span>
+        </a>
+    </nav>
+
+    <script>
+        function toggleSidebar() { document.getElementById('sidebar').classList.toggle('active'); document.getElementById('overlay-sidebar').classList.toggle('active'); }
+        function toggleLegal(element) { element.classList.toggle('active'); }
+    </script>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/12.12.1/firebase-app.js";
+        import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/12.12.1/firebase-auth.js";
+        import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/12.12.1/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyCLq0tqrQIk2gyTzwvTm5PjagUnsInf67M",
+            authDomain: "cuida-go.firebaseapp.com",
+            projectId: "cuida-go",
+            storageBucket: "cuida-go.firebasestorage.app",
+            messagingSenderId: "375139093568",
+            appId: "1:375139093568:web:d78abb7e1ba9f0a74123a5",
+            measurementId: "G-KWETH246FF"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        // 1. CARGA INMEDIATA DESDE MEMORIA (UX)
+        const cache = localStorage.getItem('user_data_cache');
+        if (cache) {
+            const d = JSON.parse(cache);
+            document.getElementById('header-greeting').innerText = `¡Hola, ${d.nombre.split(' ')[0]}!`;
+            document.getElementById('header-location').innerText = d.localidad || 'Buenos Aires';
+            document.getElementById('header-profile-btn').style.backgroundImage = `url('${d.foto}')`;
+            document.getElementById('sidebar-name').innerText = d.nombre;
+            document.getElementById('sidebar-img').src = d.foto;
+        }
+
+        onAuthStateChanged(auth, async (user) => {
+            if (!user) { window.location.href = 'index.html'; return; }
+            
+            const docRef = doc(db, "pacientes", user.uid);
+            const docSnap = await getDoc(docRef);
+
+            if (docSnap.exists()) {
+                const data = docSnap.data();
+                const infoCache = { nombre: data.nombre, foto: user.photoURL || 'https://randomuser.me/api/portraits/men/46.jpg', localidad: data.localidad };
+                localStorage.setItem('user_data_cache', JSON.stringify(infoCache));
+                
+                document.getElementById('header-greeting').innerText = `¡Hola, ${data.nombre.split(' ')[0]}!`;
+                document.getElementById('header-location').innerText = data.localidad || 'Buenos Aires';
+                document.getElementById('header-profile-btn').style.backgroundImage = `url('${infoCache.foto}')`;
+                document.getElementById('sidebar-name').innerText = data.nombre;
+                document.getElementById('sidebar-img').src = infoCache.foto;
+            }
+        });
+
+        document.getElementById('btn-cerrar-sesion').onclick = () => {
+            localStorage.removeItem('user_data_cache');
+            signOut(auth).then(() => { window.location.href = 'index.html'; });
+        };
+    </script>
+</body>
+</html>

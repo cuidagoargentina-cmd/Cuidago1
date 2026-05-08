@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Cuida Go - Dashboard Paciente</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <style>
+        :root {
+            --verde-logo: #1a535c; 
+            --rojo-logo: #b71c1c;  
+            --fondo: #f8fafc;
+            --blanco: #ffffff;
+            --verde-online: #10b981;
+            --gris-texto: #64748b;
+            --texto: #0f172a;
+            --shadow-soft: 0 10px 25px -5px rgba(0, 0, 0, 0.04);
+        }
+
+        body, html {
+            margin: 0; padding: 0;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--fondo);
+            color: var(--texto);
+            height: 100%;
+            overflow: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* --- PANTALLA DE CARGA (SUPERVELOCIDAD) --- */
+        #global-loader {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: var(--fondo); z-index: 9999;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            transition: opacity 0.4s ease, visibility 0.4s ease;
+        }
+        .spinner-loader {
+            width: 50px; height: 50px;
+            border: 5px solid #e2e8f0;
+            border-top: 5px solid var(--verde-logo);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 15px;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        #global-loader p { color: var(--gris-texto); font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 700; font-size: 0.9rem; }
+
+        /* --- SIDEBAR --- */
+        .sidebar-right { 
+            position: fixed; top: 0; right: -100%; width: 300px; height: 100%; 
+            background: var(--blanco); z-index: 3000; transition: 0.4s cubic-bezier(0.4, 0, 0.2, 1); 
+            box-shadow: -10px 0 30px rgba(0,0,0,0.1); padding: 30px 25px; 
+            display: flex; flex-direction: column;
+        }
+        .sidebar-right.active { right: 0; }
+        .overlay-sidebar { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.4); z-index: 2999; display: none; backdrop-filter: blur(2px); }
+        .overlay-sidebar.active { display: block; }
+
+        .sidebar-header { display: flex; align-items: center; gap: 15px; margin-bottom: 25px; padding-bottom: 20px; border-bottom: 1px solid #f1f5f9; position: relative; }
+        .sidebar-avatar { width: 55px; height: 55px; border-radius: 16px; object-fit: cover; }
+        .btn-close-sidebar { position: absolute; top: -5px; right: -5px; background: transparent; border: none; font-size: 1.2rem; color: #cbd5e1; cursor: pointer; }
+
+        .side-section-title { font-size: 0.75rem; font-weight: 800; color: var(--gris-texto); text-transform: uppercase; margin-bottom: 5px; letter-spacing: 0.5px; margin-top: 25px; }
+
+        .side-menu-item { padding: 14px 0; border-bottom: 1px solid #f8fafc; display: flex; align-items: center; justify-content: space-between; color: var(--texto); text-decoration: none; font-weight: 700; font-size: 0.95rem; }
+        .side-menu-item span { display: flex; align-items: center; gap: 12px; }
+
+        /* --- HEADER --- */
+        .header-minimal { 
+            padding: 15px 20px 10px; display: flex; justify-content: space-between; align-items: center; 
+            background: var(--blanco); box-shadow: 0 2px 10px rgba(0,0,0,0.02); position: sticky; top: 0; z-index: 100;
+        }
+        .brand-logo { display: flex; align-items: center; }
+        .brand-logo img { height: 40px; width: auto; }
+        
+        .user-info-group { display: flex; align-items: center; gap: 12px; cursor: pointer; }
+        .greeting-texts { text-align: right; }
+        .greeting-texts h1 { margin: 0; font-size: 1rem; font-weight: 800; }
+        .greeting-subtext { font-size: 0.7rem; color: var(--gris-texto); font-weight: 700; }
+        .profile-btn { width: 44px; height: 44px; border-radius: 14px; background: url('https://randomuser.me/api/portraits/men/46.jpg') center/cover; position: relative; border: 2px solid var(--blanco); box-shadow: var(--shadow-soft); }
+
+        /* --- CONTENIDO --- */
+        .content-scroll { padding: 20px 20px 120px 20px; height: calc(100vh - 85px); overflow-y: auto; scroll-behavior: smooth; }
+        
+        .search-box { background: var(--blanco); border-radius: 18px; padding: 12px 18px; display: flex; align-items: center; gap: 12px; box-shadow: var(--shadow-soft); margin-bottom: 15px; }
+        .search-box input { border: none; outline: none; flex: 1; font-weight: 500; font-family: inherit; }
+        
+        .pills-container { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 15px; scrollbar-width: none; }
+        .pills-container::-webkit-scrollbar { display: none; }
+        .pill { background: var(--blanco); padding: 10px 18px; border-radius: 50px; display: flex; align-items: center; gap: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.04); white-space: nowrap; cursor: pointer; border: 1px solid rgba(0,0,0,0.05); font-size: 0.85rem; font-weight: 700; }
+        .pill i { color: var(--rojo-logo); }
+        .pill.active { background: var(--verde-logo); color: white; border-color: var(--verde-logo); }
+        .pill.active i { color: white; }
+
+        /* MAPA Y POPUP COMPACTO */
+        #map-v8 { height: 260px; width: 100%; border-radius: 28px; box-shadow: var(--shadow-soft); margin-bottom: 25px; z-index: 1; }
+        
+        .custom-popup .leaflet-popup-content-wrapper { border-radius: 16px; padding: 0; overflow: hidden; }
+        .custom-popup .leaflet-popup-content { margin: 0; width: 230px !important; }
+        .popup-card { display: flex; flex-direction: column; background: var(--blanco); }
+        
+        .popup-header { display: flex; align-items: center; gap: 10px; padding: 12px; background: #f8fafc; border-bottom: 1px solid #e2e8f0; }
+        .popup-header img { width: 45px; height: 45px; border-radius: 12px; object-fit: cover; }
+        .popup-title-area { flex: 1; overflow: hidden;}
+        .popup-title-area h4 { margin: 0; font-size: 0.9rem; color: var(--verde-logo); font-weight: 800; }
+        .popup-title-area p { margin: 2px 0 0 0; font-size: 0.7rem; color: var(--gris-texto); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        
+        .popup-info { padding: 12px; }
+        .popup-status { font-size: 0.75rem; font-weight: 800; margin-bottom: 10px; display: flex; align-items: center; gap: 5px; }
+        
+        .popup-actions { display: flex; gap: 8px; }
+        .btn-resenas-mini { flex: 1; padding: 8px; background: #fffbeb; color: #b45309; border: 1px solid #fde68a; border-radius: 10px; font-size: 0.75rem; font-weight: 800; cursor: pointer; display: flex; justify-content: center; align-items: center; gap: 4px; transition: 0.2s; }
+        .btn-ver-mas-mini { flex: 1; padding: 8px; background: var(--verde-logo); color: white; border: none; border-radius: 10px; font-size: 0.75rem; font-weight: 800; cursor: pointer; text-align: center; transition: 0.2s; }
+
+        .btn-resenas-mapa { width: 100%; padding: 8px; background: #fffbeb; color: #b45309; border: 1px solid #fde68a; border-radius: 12px; font-size: 0.85rem; font-weight: 800; cursor: pointer; transition: 0.2s; display: flex; justify-content: center; align-items: center; gap: 6px; margin-bottom: 8px; }
+        .btn-resenas-mapa:hover { background: #fef3c7; }
+        .btn-ver-mas-mapa { width: 100%; padding: 8px; background: #f8fafc; color: var(--verde-logo); border: 1px solid var(--verde-logo); border-radius: 12px; font-size: 0.8rem; font-weight: 800; cursor: pointer; transition: 0.2s; }
+        .btn-ver-mas-mapa:hover { background: var(--verde-logo); color: white; }
+
+        /* ESTILO PARA EL MARCADOR DEL PACIENTE (GPS) */
+        .paciente-marker { display: flex; justify-content: center; align-items: center; }
+
+        /* MODAL DE RESEÑAS */
+        .modal-resenas { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%) scale(0.95); background: var(--blanco); width: 85%; max-width: 350px; border-radius: 24px; padding: 25px; z-index: 4000; opacity: 0; pointer-events: none; transition: 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); box-shadow: 0 20px 40px rgba(0,0,0,0.2); }
+        .modal-resenas.active { opacity: 1; pointer-events: auto; transform: translate(-50%, -50%) scale(1); }
+        .resena-item { border-bottom: 1px solid #f1f5f9; padding: 15px 0; }
+        .resena-item:last-child { border-bottom: none; padding-bottom: 0;}
+        .resena-user { font-size: 0.85rem; font-weight: 800; color: var(--texto); display:flex; justify-content:space-between; align-items: flex-start;}
+        .resena-date { font-size: 0.65rem; color: var(--gris-texto); font-weight: 600;}
+        .resena-text { font-size: 0.8rem; color: var(--gris-texto); margin-top: 8px; font-style: italic; line-height: 1.4;}
+
+        /* LISTA PROFESIONALES */
+        .section-title { font-size: 1.1rem; font-weight: 800; margin-bottom: 15px; color: var(--texto); }
+        .pro-card-v8 { background: var(--blanco); border-radius: 22px; padding: 15px; margin-bottom: 12px; display: flex; align-items: center; gap: 15px; box-shadow: var(--shadow-soft); border: 1px solid rgba(0,0,0,0.02); cursor: pointer; transition: transform 0.2s; }
+        .pro-card-v8:active { transform: scale(0.98); }
+        .img-wrapper { position: relative; width: 55px; height: 55px; flex-shrink: 0; }
+        .img-wrapper img { width: 100%; height: 100%; border-radius: 15px; object-fit: cover; }
+        .status-dot { position: absolute; bottom: -2px; right: -2px; width: 14px; height: 14px; border-radius: 50%; border: 3px solid var(--blanco); }
+        .dot-online { background: var(--verde-online); }
+        .dot-offline { background: var(--rojo-logo); }
+        .pro-details h4 { margin: 0; font-size: 1rem; }
+        .pro-details p { margin: 2px 0; font-size: 0.8rem; color: var(--gris-texto); font-weight: 500; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
+        .pro-rating { background: #fffbeb; color: #b45309; padding: 4px 8px; border-radius: 8px; font-size: 0.75rem; font-weight: 800; }
+
+        /* --- BOTTOM SHEET --- */
+        .overlay-sheet { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(15, 23, 42, 0.4); z-index: 2000; opacity: 0; pointer-events: none; transition: 0.3s; backdrop-filter: blur(4px); }
+        .overlay-sheet.active { opacity: 1; pointer-events: auto; }
+        .bottom-sheet { position: fixed; bottom: 0; left: 0; right: 0; background: var(--blanco); border-radius: 30px 30px 0 0; padding: 30px 25px; z-index: 2001; transform: translateY(100%); transition: 0.4s cubic-bezier(0.2, 0.8, 0.2, 1); box-shadow: 0 -10px 40px rgba(0,0,0,0.1); }
+        .bottom-sheet.active { transform: translateY(0); }
+        
+        .status-pill-sheet { display: inline-block; padding: 4px 10px; border-radius: 8px; font-size: 0.7rem; font-weight: 800; text-transform: uppercase; margin: 5px 0; }
+        .status-pill-online { background: #dcfce7; color: #15803d; }
+        .status-pill-offline { background: #fee2e2; color: #b71c1c; }
+        
+        .tag { background: #f1f5f9; color: var(--gris-texto); padding: 6px 12px; border-radius: 10px; font-size: 0.8rem; font-weight: 700; margin-right: 8px; margin-top: 8px; display: inline-block; }
+        .tag-destacada { background: var(--verde-logo); color: white; border: 1px solid var(--verde-logo); }
+
+        .btn-primary { width: 100%; padding: 18px; background: var(--verde-logo); color: var(--blanco); border: none; border-radius: 20px; font-size: 1.1rem; font-weight: 700; margin-top: 20px; cursor: pointer; }
+
+        /* --- NAV INFERIOR CORREGIDA (Centrado perfecto y distribución equitativa) --- */
+        .bottom-nav { position: fixed; bottom: 25px; left: 20px; right: 20px; background: var(--verde-logo); height: 75px; border-radius: 24px; display: flex; justify-content: space-around; align-items: center; z-index: 1000; box-shadow: 0 10px 30px rgba(0,0,0,0.2); }
+        .nav-item { color: rgba(255,255,255,0.5); text-decoration: none; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; flex: 1; transition: 0.3s; }
+        .nav-item.active { color: white; transform: translateY(-2px); }
+        .nav-item span { font-size: 0.6rem; font-weight: 700; margin-top: 5px; text-transform: uppercase; }
+        .nav-icon-wrapper { position: relative; display: inline-flex; justify-content: center; align-items: center; }
+        .nav-badge-icon { position: absolute; top: -6px; right: -8px; background-color: var(--rojo-logo); color: white; font-size: 0.6rem; font-weight: 800; width: 16px; height: 16px; border-radius: 50%; display: flex; justify-content: center; align-items: center; border: 2px solid var(--verde-logo); box-shadow: 0 2px 4px rgba(0,0,0,0.2); z-index: 2; }
+    </style>
+</head>
+<body>
+
+    <div id="global-loader">
+        <div class="spinner-loader"></div>
+        <p>Preparando tu dashboard...</p>
+    </div>
+
+    <div class="overlay-sidebar" id="overlay-sidebar" onclick="toggleSidebar()"></div>
+    <nav class="sidebar-right" id="sidebar">
+        <div class="sidebar-header">
+            <img src="" class="sidebar-avatar" id="sidebar-avatar">
+            <div class="sidebar-user-info">
+                <h3 style="margin:0; font-size:1.1rem;" id="sidebar-name">Cargando...</h3>
+                <p style="margin:2px 0; font-size:0.7rem; color:var(--verde-logo); font-weight:700;">Paciente Verificado</p>
+            </div>
+            <button class="btn-close-sidebar" onclick="toggleSidebar()"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="side-menu-list">
+            <a href="perfil-paciente.html" class="side-menu-item"><span><i class="fa-solid fa-circle-user" style="color: var(--verde-logo);"></i> Mi Perfil</span><i class="fa-solid fa-chevron-right"></i></a>
+            <a href="ficha-medica-paciente.html" class="side-menu-item"><span><i class="fa-solid fa-file-medical" style="color: var(--verde-logo);"></i> Mi Ficha Médica</span><i class="fa-solid fa-chevron-right"></i></a>
+            <a href="notificaciones-paciente.html" class="side-menu-item"><span><i class="fa-solid fa-bell" style="color: var(--verde-logo);"></i> Centro de Notificaciones</span><i class="fa-solid fa-chevron-right"></i></a>
+            
+            <div class="side-section-title">Soporte y Ayuda</div>
+            
+            <a href="ayuda-paciente.html" class="side-menu-item"><span><i class="fa-regular fa-circle-question" style="color: var(--verde-logo);"></i> Centro de Ayuda</span><i class="fa-solid fa-chevron-right"></i></a>
+            <a href="terminos-paciente.html" class="side-menu-item"><span><i class="fa-solid fa-file-contract" style="color: var(--verde-logo);"></i> Términos y Condiciones</span><i class="fa-solid fa-chevron-right"></i></a>
+            <a href="#" class="side-menu-item" style="margin-top: 30px; color: var(--rojo-logo); border:none;" onclick="cerrarSesion(event)"><span><i class="fa-solid fa-arrow-right-from-bracket"></i> Cerrar Sesión</span></a>
+        </div>
+    </nav>
+
+    <header class="header-minimal">
+        <div class="brand-logo"><img src="logo.png" alt="Cuida Go"></div>
+        <div class="user-info-group" onclick="toggleSidebar()">
+            <div class="greeting-texts">
+                <h1 id="header-greeting">Cargando...</h1>
+                <div class="greeting-subtext">Buscando tu ubicación...</div>
+            </div>
+            <div class="profile-btn" id="header-profile-btn"></div>
+            <i class="fa-solid fa-chevron-down" style="font-size: 0.8rem; color: var(--gris-texto); margin-left: 5px;"></i>
+        </div>
+    </header>
+
+    <main class="content-scroll">
+        
+        <div class="search-box">
+            <i class="fa-solid fa-magnifying-glass" style="color: var(--gris-texto);"></i>
+            <input type="text" id="input-buscador" placeholder="Profesional, servicio o dirección..." oninput="buscarUniversal()" onkeypress="buscarDireccionMapa(event)">
+        </div>
+
+        <div class="pills-container">
+            <div class="pill active" onclick="activarPill(this)"><i class="fa-solid fa-house-medical"></i><span>Todos</span></div>
+            <div class="pill" onclick="activarPill(this)"><i class="fa-solid fa-syringe"></i><span>Medicación</span></div>
+            <div class="pill" onclick="activarPill(this)"><i class="fa-solid fa-band-aid"></i><span>Curaciones</span></div>
+            <div class="pill" onclick="activarPill(this)"><i class="fa-solid fa-heart-pulse"></i><span>Monitoreo</span></div>
+            <div class="pill" onclick="activarPill(this)"><i class="fa-solid fa-bed"></i><span>Higiene</span></div>
+            <div class="pill" onclick="activarPill(this)"><i class="fa-solid fa-flask-vial"></i><span>Técnicos</span></div>
+            <div class="pill" onclick="activarPill(this)"><i class="fa-solid fa-lungs"></i><span>Respiratorio</span></div>
+            <div class="pill" onclick="activarPill(this)"><i class="fa-solid fa-utensils"></i><span>Alimentación</span></div>
+            <div class="pill" onclick="activarPill(this)"><i class="fa-solid fa-clock"></i><span>Acompañamiento</span></div>
+            <div class="pill" onclick="activarPill(this)"><i class="fa-solid fa-truck-medical"></i><span>Urgencias</span></div>
+        </div>
+
+        <div id="map-v8"></div>
+
+        <h3 class="section-title">Disponibles cerca de ti</h3>
+        
+        <div class="pro-card-v8" onclick="abrirFichaDesdeLista('Ana Martínez')">
+            <div class="img-wrapper">
+                <img src="https://randomuser.me/api/portraits/women/44.jpg">
+                <div class="status-dot dot-online"></div>
+            </div>
+            <div class="pro-details" style="flex:1">
+                <h4>Ana Martínez</h4>
+                <p>Enfermera pediátrica con 8 años de experiencia en cuidados infantiles.</p>
+                <span class="pro-rating"><i class="fa-solid fa-star"></i> 4.9 (120)</span>
+            </div>
+            <div style="text-align: right;"><div style="font-size: 0.8rem; font-weight: 800; color: var(--verde-logo);">10 min</div></div>
+        </div>
+
+        <div class="pro-card-v8" onclick="abrirFichaDesdeLista('Diego Fernández')">
+            <div class="img-wrapper">
+                <img src="https://randomuser.me/api/portraits/men/22.jpg">
+                <div class="status-dot dot-online"></div>
+            </div>
+            <div class="pro-details" style="flex:1">
+                <h4>Diego Fernández</h4>
+                <p>Especialista en rehabilitación motriz y kinesiología deportiva.</p>
+                <span class="pro-rating"><i class="fa-solid fa-star"></i> 4.8 (95)</span>
+            </div>
+            <div style="text-align: right;"><div style="font-size: 0.8rem; font-weight: 800; color: var(--verde-logo);">15 min</div></div>
+        </div>
+
+        <div class="pro-card-v8" onclick="abrirFichaDesdeLista('Carlos Gómez')">
+            <div class="img-wrapper">
+                <img src="https://randomuser.me/api/portraits/men/32.jpg">
+                <div class="status-dot dot-offline"></div>
+            </div>
+            <div class="pro-details" style="flex:1">
+                <h4>Carlos Gómez</h4>
+                <p>Profesional con amplia trayectoria en geriatría.</p>
+                <span class="pro-rating"><i class="fa-solid fa-star"></i> 4.7 (85)</span>
+            </div>
+            <div style="text-align: right;"><div style="font-size: 0.75rem; font-weight: 800; color: var(--gris-texto);">No disp.</div></div>
+        </div>
+
+        <div class="pro-card-v8" onclick="abrirFichaDesdeLista('Sofía Ramírez')">
+            <div class="img-wrapper">
+                <img src="https://randomuser.me/api/portraits/women/68.jpg">
+                <div class="status-dot dot-offline"></div>
+            </div>
+            <div class="pro-details" style="flex:1">
+                <h4>Sofía Ramírez</h4>
+                <p>Cuidados intensivos y monitoreo constante.</p>
+                <span class="pro-rating"><i class="fa-solid fa-star"></i> 4.9 (110)</span>
+            </div>
+            <div style="text-align: right;"><div style="font-size: 0.75rem; font-weight: 800; color: var(--gris-texto);">No disp.</div></div>
+        </div>
+
+        <div style="height: 120px; width: 100%;"></div>
+    </main>
+
+    <nav class="bottom-nav">
+        <a href="dashboard-paciente.html" class="nav-item active">
+            <div class="nav-icon-wrapper"><i class="fa-solid fa-compass"></i></div><span>Explorar</span>
+        </a>
+        <a href="turnos-paciente.html" class="nav-item">
+            <div class="nav-icon-wrapper"><i class="fa-solid fa-calendar-day"></i></div><span>Turnos</span>
+        </a>
+        <a href="historial-paciente.html" class="nav-item">
+            <div class="nav-icon-wrapper"><i class="fa-solid fa-clock-rotate-left"></i></div><span>Historial</span>
+        </a>
+        <a href="chats-paciente.html" class="nav-item">
+            <div class="nav-icon-wrapper"><i class="fa-solid fa-comments"></i><span class="nav-badge-icon">1</span></div><span>Mensajes</span>
+        </a>
+    </nav>
+
+    <div class="overlay-sheet" id="sheet-overlay" onclick="closeSheet()"></div>
+    <div class="bottom-sheet" id="pro-sheet">
+        <div style="width: 50px; height: 5px; background: #cbd5e1; border-radius: 5px; margin: 0 auto 20px;"></div>
+        <div style="display: flex; gap: 15px; align-items: center;">
+            <img id="sheet-img" src="" style="width: 75px; height: 75px; border-radius: 20px; object-fit: cover;">
+            <div>
+                <h3 id="sheet-name" style="margin: 0; font-size: 1.3rem; color: var(--verde-logo);">Nombre</h3>
+                <div id="sheet-status-pill" class="status-pill-sheet">Estado</div>
+                
+                <button class="btn-resenas-mapa" onclick="abrirResenasDesdeSheet()" style="margin-top: 8px; width: max-content; padding: 6px 12px;">
+                    <i class="fa-solid fa-star"></i> <span id="sheet-rating">--</span> 
+                    <span id="sheet-reviews" style="font-weight: 600; font-size: 0.7rem; color: var(--gris-texto); margin-left: 2px;">(0)</span> 
+                    <span style="font-weight: 600; font-size: 0.7rem; color: var(--gris-texto); margin-left: 4px;">(Ver reseñas)</span>
+                </button>
+                
+            </div>
+        </div>
+        
+        <p id="sheet-bio" style="font-size: 0.9rem; color: var(--texto); margin: 20px 0; line-height: 1.4; font-weight: 500;"></p>
+        <div id="sheet-tags"></div>
+
+        <div style="display: flex; justify-content: space-between; background: #f8fafc; padding: 15px; border-radius: 20px; margin-top: 20px;">
+            <div style="text-align: center;"><span style="display: block; font-size: 0.7rem; font-weight: 800; color: var(--gris-texto);">TIEMPO ESTIMADO DE LLEGADA</span><strong id="sheet-eta" style="color: var(--texto);">--</strong></div>
+            <div style="text-align: center;"><span style="display: block; font-size: 0.7rem; font-weight: 800; color: var(--gris-texto);">MATRÍCULA</span><strong id="sheet-matricula" style="color: var(--verde-online)">--</strong></div>
+        </div>
+        
+        <button class="btn-primary" onclick="irAContratar()">Contratar Servicio <i class="fa-solid fa-arrow-right"></i></button>
+    </div>
+
+    <div class="modal-resenas" id="modal-resenas">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 15px;">
+            <h3 style="margin:0; font-size: 1.1rem; font-weight: 800; color:var(--verde-logo);">Últimas Reseñas</h3>
+            <button onclick="cerrarResenas()" style="background:none; border:none; font-size:1.2rem; color:var(--gris-texto); cursor:pointer;"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div id="resenas-container">
+            </div>
+    </div>
+
+    <script>
+        function activarPill(elemento) {
+            document.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+            elemento.classList.add('active');
+            document.getElementById('input-buscador').value = "";
+            const servicioSeleccionado = elemento.querySelector('span').innerText;
+            filtrarResultados(servicioSeleccionado);
+        }
+
+        function filtrarResultados(servicio) {
+            const tarjetas = document.querySelectorAll('.pro-card-v8');
+            tarjetas.forEach(tarjeta => {
+                const nombreEnfermero = tarjeta.querySelector('h4').innerText;
+                const datosEnfermero = profData[nombreEnfermero];
+                const debeMostrar = (servicio === 'Todos' || (datosEnfermero && datosEnfermero.servicios.includes(servicio)));
+                actualizarVisibilidad(tarjeta, nombreEnfermero, debeMostrar);
+            });
+        }
+
+        function buscarUniversal() {
+            const input = document.getElementById('input-buscador').value.toLowerCase().trim();
+            const tarjetas = document.querySelectorAll('.pro-card-v8');
+
+            if (input !== "") {
+                document.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+                document.querySelector('.pill').classList.add('active'); 
+            }
+
+            tarjetas.forEach(tarjeta => {
+                const nombreEnfermero = tarjeta.querySelector('h4').innerText;
+                const datosEnfermero = profData[nombreEnfermero];
+                let debeMostrar = false;
+
+                if (input === "") {
+                    debeMostrar = true; 
+                } else if (datosEnfermero) {
+                    const matchNombre = nombreEnfermero.toLowerCase().includes(input);
+                    const matchServicio = datosEnfermero.servicios.some(s => s.toLowerCase().includes(input));
+                    const matchTag = datosEnfermero.tags.some(t => t.toLowerCase().includes(input));
+                    const matchEspecialidad = datosEnfermero.destacada.toLowerCase().includes(input);
+                    debeMostrar = matchNombre || matchServicio || matchTag || matchEspecialidad;
+                }
+                actualizarVisibilidad(tarjeta, nombreEnfermero, debeMostrar);
+            });
+        }
+
+        async function buscarDireccionMapa(event) {
+            if (event.key === 'Enter') {
+                const input = document.getElementById('input-buscador').value.trim();
+                
+                if (input.length > 3) {
+                    try {
+                        const query = encodeURIComponent(input + ", Ciudad Autónoma de Buenos Aires, Argentina");
+                        const url = `https://nominatim.openstreetmap.org/search?format=json&q=${query}&countrycodes=ar&limit=1`;
+                        
+                        const response = await fetch(url);
+                        const data = await response.json();
+                        
+                        if (data && data.length > 0) {
+                            const lat = data[0].lat;
+                            const lon = data[0].lon;
+                            
+                            map.flyTo([lat, lon], 15, {
+                                animate: true,
+                                duration: 1.5
+                            });
+
+                            if(window.pinBusqueda) map.removeLayer(window.pinBusqueda);
+                            window.pinBusqueda = L.marker([lat, lon]).addTo(map)
+                                .bindPopup('<div style="font-family:Plus Jakarta Sans; font-weight:700; font-size:0.8rem; color:var(--verde-logo);">📍 Destino: ' + input + '</div>')
+                                .openPopup();
+
+                            Object.values(marcadoresMapa).forEach(marcador => {
+                                if (!map.hasLayer(marcador)) {
+                                    marcador.addTo(map);
+                                }
+                            });
+                            
+                            document.querySelectorAll('.pro-card-v8').forEach(tarjeta => {
+                                tarjeta.style.display = 'flex';
+                            });
+
+                        } else {
+                            alert("No encontramos esa dirección exacta. Probá agregando el número (ej: Av. Rivadavia 4500) o verificá cómo está escrita.");
+                        }
+                    } catch (error) {
+                        console.error("Error al conectar con el mapa: ", error);
+                    }
+                }
+            }
+        }
+
+        function actualizarVisibilidad(tarjeta, nombreEnfermero, debeMostrar) {
+            if (debeMostrar) {
+                tarjeta.style.display = 'flex';
+            } else {
+                tarjeta.style.display = 'none';
+            }
+
+            if (marcadoresMapa[nombreEnfermero]) {
+                if (debeMostrar) {
+                    if (!map.hasLayer(marcadoresMapa[nombreEnfermero])) {
+                        marcadoresMapa[nombreEnfermero].addTo(map);
+                    }
+                } else {
+                    if (map.hasLayer(marcadoresMapa[nombreEnfermero])) {
+                        map.removeLayer(marcadoresMapa[nombreEnfermero]);
+                    }
+                }
+            }
+        }
+
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('active');
+            document.getElementById('overlay-sidebar').classList.toggle('active');
+        }
+
+        const profData = {
+            'Ana Martínez': {
+                servicios: ['Medicación', 'Técnicos', 'Urgencias', 'Respiratorio'],
+                role: 'Enfermera pediátrica con 8 años de experiencia.', rating: '4.9', reviews: '120', eta: '10 min',
+                imgSrc: 'https://randomuser.me/api/portraits/women/44.jpg', mat: 'MN 54321', isOnline: true,
+                bio: 'Soy Ana, especialista en pediatría e inyectables con amplia experiencia en hospitales infantiles. Trato a los más chicos con mucha empatía.',
+                tags: ['Inyectables', 'Puericultura'], destacada: 'Pediatría',
+                resenas: [
+                    { user: 'María L.', text: 'Excelente trato con mi nene, ni sintió la vacuna. Muy dulce.', date: 'Hace 2 días', stars: 5 },
+                    { user: 'Juan P.', text: 'Llegó rapidísimo y nos explicó todo con mucha paciencia.', date: 'Hace 1 semana', stars: 5 },
+                    { user: 'Lucía G.', text: 'Súper recomendable, una genia total.', date: 'Hace 2 semanas', stars: 4 }
+                ]
+            },
+            'Diego Fernández': {
+                servicios: ['Curaciones', 'Monitoreo', 'Higiene'],
+                role: 'Especialista en rehabilitación motriz y deportiva.', rating: '4.8', reviews: '95', eta: '15 min',
+                imgSrc: 'https://randomuser.me/api/portraits/men/22.jpg', mat: 'MN 11223', isOnline: true,
+                bio: 'Mi nombre es Diego. Trabajo con protocolos modernos para asegurar una recuperación rápida desde tu domicilio.',
+                tags: ['Fisiatría', 'Masajes'], destacada: 'Kinesiología',
+                resenas: [
+                    { user: 'Carlos M.', text: 'Me ayudó un montón con mi rodilla. Muy profesional.', date: 'Hace 3 días', stars: 5 },
+                    { user: 'Romina S.', text: 'Sabe muchísimo, los ejercicios me aliviaron enseguida.', date: 'Hace 1 semana', stars: 5 },
+                    { user: 'Esteban Q.', text: 'Puntual y muy buena onda.', date: 'Hace 1 mes', stars: 4 }
+                ]
+            },
+            'Carlos Gómez': {
+                servicios: ['Monitoreo', 'Higiene', 'Acompañamiento', 'Alimentación'],
+                role: 'Atención domiciliaria geriátrica profesional.', rating: '4.7', reviews: '85', eta: 'No disp.',
+                imgSrc: 'https://randomuser.me/api/portraits/men/32.jpg', mat: 'MN 98765', isOnline: false,
+                bio: 'Soy Carlos, enfermero con profunda vocación por el cuidado de adultos mayores. Brindo contención a toda la familia.',
+                tags: ['General', 'Controles'], destacada: 'Geriatría',
+                resenas: [
+                    { user: 'Silvia R.', text: 'Trata a mi papá con un respeto y cariño inmenso.', date: 'Hace 4 días', stars: 5 },
+                    { user: 'Martín T.', text: 'Muy responsable con la medicación. Confiable.', date: 'Hace 2 semanas', stars: 4 },
+                    { user: 'Laura V.', text: 'Un alivio tenerlo para los cuidados de mi mamá.', date: 'Hace 1 mes', stars: 5 }
+                ]
+            },
+            'Sofía Ramírez': {
+                servicios: ['Monitoreo', 'Urgencias', 'Técnicos', 'Respiratorio'],
+                role: 'Cuidados intensivos y monitoreo constante.', rating: '4.9', reviews: '110', eta: 'No disp.',
+                imgSrc: 'https://randomuser.me/api/portraits/women/68.jpg', mat: 'MN 33445', isOnline: false,
+                bio: 'Enfermera de UTI. Me especializo en pacientes de alta complejidad que requieren monitoreo constante en domicilio.',
+                tags: ['Monitoreo', 'UTI'], destacada: 'Cuidados Críticos',
+                resenas: [
+                    { user: 'Familia B.', text: 'Sofía nos salvó en un momento muy difícil. Impecable.', date: 'Hace 1 semana', stars: 5 },
+                    { user: 'Andrea P.', text: 'Muy capacitada para manejar equipos complejos.', date: 'Hace 3 semanas', stars: 5 },
+                    { user: 'Gastón H.', text: 'Transmite mucha seguridad y paz.', date: 'Hace 2 meses', stars: 5 }
+                ]
+            }
+        };
+
+        const iconGo = L.icon({ iconUrl: 'image_11.png', iconSize: [42, 42], iconAnchor: [21, 42] });
+        const iconOffline = L.icon({ iconUrl: 'image_10.png', iconSize: [42, 42], iconAnchor: [21, 42] });
+        
+        var map = L.map('map-v8', { zoomControl: false, attributionControl: false }).setView([-34.5937, -58.3916], 14); 
+        L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png').addTo(map);
+
+        // --- MAGIA DEL GPS: SOLICITAMOS LA UBICACIÓN DEL USUARIO ---
+        function obtenerUbicacionUsuario() {
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(
+                    function(position) {
+                        const userLat = position.coords.latitude;
+                        const userLon = position.coords.longitude;
+                        
+                        map.flyTo([userLat, userLon], 14, { animate: true, duration: 1.5 });
+                        
+                        const userIcon = L.divIcon({
+                            html: '<i class="fa-solid fa-location-crosshairs" style="color:var(--rojo-logo); font-size: 1.5rem; filter: drop-shadow(0px 2px 2px rgba(0,0,0,0.3));"></i>',
+                            className: 'paciente-marker',
+                            iconSize: [24, 24],
+                            iconAnchor: [12, 12]
+                        });
+                        
+                        L.marker([userLat, userLon], {icon: userIcon}).addTo(map)
+                            .bindPopup('<div style="font-family:Plus Jakarta Sans; font-weight:700; font-size:0.8rem; color:var(--verde-logo);">📍 Estás aquí</div>')
+                            .openPopup();
+                            
+                        document.querySelector('.greeting-subtext').innerText = "Ubicación encontrada";
+                    },
+                    function(error) {
+                        console.warn("No pudimos sacar la ubicación:", error);
+                        document.querySelector('.greeting-subtext').innerText = "GPS Desactivado";
+                    },
+                    { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+                );
+            } else {
+                alert("Tu navegador es medio viejito y no soporta el GPS.");
+            }
+        }
+        
+        window.addEventListener('load', obtenerUbicacionUsuario);
+        // -------------------------------------------------------------
+
+        function createRichPopup(key) {
+            const p = profData[key];
+            const estadoText = p.isOnline ? 'Disponible ahora' : 'No disponible ahora';
+            const estadoColor = p.isOnline ? 'var(--verde-online)' : 'var(--rojo-logo)';
+
+            return `
+                <div class="popup-card">
+                    <div class="popup-header">
+                        <img src="${p.imgSrc}" alt="${key}">
+                        <div class="popup-title-area">
+                            <h4>${key}</h4>
+                            <p>${p.destacada}</p>
+                        </div>
+                    </div>
+                    <div class="popup-info">
+                        <div class="popup-status" style="color: ${estadoColor};">
+                            <i class="fa-solid fa-clock"></i> ${estadoText}
+                        </div>
+                        <div class="popup-actions">
+                            <button class="btn-resenas-mini" onclick="abrirResenas('${key}')">
+                                <i class="fa-solid fa-star"></i> ${p.rating}
+                            </button>
+                            <button class="btn-ver-mas-mini" onclick="abrirFichaDesdeMapa('${key}')">Ver perfil</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        const marcadoresMapa = {
+            'Ana Martínez': L.marker([-34.5910, -58.3900], {icon: iconGo}).bindPopup(createRichPopup('Ana Martínez'), {className: 'custom-popup', closeButton: false}),
+            'Diego Fernández': L.marker([-34.5950, -58.3850], {icon: iconGo}).bindPopup(createRichPopup('Diego Fernández'), {className: 'custom-popup', closeButton: false}),
+            'Carlos Gómez': L.marker([-34.5960, -58.3940], {icon: iconOffline}).bindPopup(createRichPopup('Carlos Gómez'), {className: 'custom-popup', closeButton: false}),
+            'Sofía Ramírez': L.marker([-34.5880, -58.3920], {icon: iconOffline}).bindPopup(createRichPopup('Sofía Ramírez'), {className: 'custom-popup', closeButton: false})
+        };
+
+        Object.values(marcadoresMapa).forEach(marcador => marcador.addTo(map));
+
+        function abrirFichaDesdeLista(key) { abrirFichaDesdeMapa(key); }
+
+        function abrirFichaDesdeMapa(key) {
+            const p = profData[key];
+            openSheet(key, p.role, p.rating, p.reviews, p.eta, p.imgSrc, p.mat, p.isOnline, p.bio, p.tags, p.destacada);
+        }
+
+        function openSheet(name, role, rating, reviews, eta, imgSrc, mat, isOnline, bio, tags, destacada) {
+            document.getElementById('sheet-name').innerText = name;
+            document.getElementById('sheet-rating').innerText = rating;
+            document.getElementById('sheet-reviews').innerText = `(${reviews})`;
+            document.getElementById('sheet-eta').innerText = eta;
+            document.getElementById('sheet-img').src = imgSrc;
+            document.getElementById('sheet-matricula').innerText = mat;
+            document.getElementById('sheet-bio').innerText = bio;
+            
+            const pill = document.getElementById('sheet-status-pill');
+            pill.innerText = isOnline ? "Disponible ahora" : "No disponible";
+            pill.className = isOnline ? "status-pill-sheet status-pill-online" : "status-pill-sheet status-pill-offline";
+
+            const tagsContainer = document.getElementById('sheet-tags');
+            tagsContainer.innerHTML = '';
+            
+            if(destacada) {
+                const s = document.createElement('span'); 
+                s.className = 'tag tag-destacada'; 
+                s.innerHTML = `<i class="fa-solid fa-star" style="font-size:0.7rem; margin-right:5px;"></i> ${destacada}`;
+                tagsContainer.appendChild(s);
+            }
+
+            (tags || []).forEach(t => {
+                const s = document.createElement('span'); 
+                s.className = 'tag'; s.innerText = t;
+                tagsContainer.appendChild(s);
+            });
+            
+            document.getElementById('pro-sheet').classList.add('active');
+            document.getElementById('sheet-overlay').classList.add('active');
+        }
+
+        function closeSheet() {
+            document.getElementById('pro-sheet').classList.remove('active');
+            document.getElementById('sheet-overlay').classList.remove('active');
+            cerrarResenas(); 
+        }
+
+        function abrirResenasDesdeSheet() {
+            const nombre = document.getElementById('sheet-name').innerText;
+            abrirResenas(nombre);
+        }
+
+        function abrirResenas(key) {
+            const resenas = profData[key].resenas;
+            const container = document.getElementById('resenas-container');
+            container.innerHTML = ''; 
+
+            resenas.forEach(r => {
+                let starsIcon = '';
+                for(let i=0; i<5; i++){
+                    if(i < r.stars) {
+                        starsIcon += '<i class="fa-solid fa-star" style="color:#fbbf24; font-size:0.65rem;"></i> ';
+                    } else {
+                        starsIcon += '<i class="fa-regular fa-star" style="color:#cbd5e1; font-size:0.65rem;"></i> ';
+                    }
+                }
+
+                container.innerHTML += `
+                    <div class="resena-item">
+                        <div class="resena-user">
+                            <div>
+                                <span style="display:block; margin-bottom: 2px;">${r.user}</span>
+                                <div>${starsIcon}</div>
+                            </div>
+                            <span class="resena-date">${r.date}</span>
+                        </div>
+                        <div class="resena-text">"${r.text}"</div>
+                    </div>
+                `;
+            });
+
+            document.getElementById('sheet-overlay').classList.add('active');
+            document.getElementById('modal-resenas').classList.add('active');
+        }
+
+        function cerrarResenas() {
+            document.getElementById('modal-resenas').classList.remove('active');
+            if(!document.getElementById('pro-sheet').classList.contains('active')) {
+                document.getElementById('sheet-overlay').classList.remove('active');
+            }
+        }
+
+        function irAContratar() {
+            const estaOnline = document.getElementById('sheet-status-pill').classList.contains('status-pill-online');
+            window.location.href = 'contratar-servicio.html?online=' + estaOnline;
+        }
+    </script>
+    
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/12.12.1/firebase-app.js";
+        import { getAuth, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.12.1/firebase-auth.js";
+        import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/12.12.1/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyCLq0tqrQIk2gyTzwvTm5PjagUnsInf67M",
+            authDomain: "cuida-go.firebaseapp.com",
+            projectId: "cuida-go",
+            storageBucket: "cuida-go.firebasestorage.app",
+            messagingSenderId: "375139093568",
+            appId: "1:375139093568:web:d78abb7e1ba9f0a74123a5"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        function ocultarLoader() {
+            const loader = document.getElementById('global-loader');
+            if (loader) {
+                loader.style.opacity = '0';
+                loader.style.visibility = 'hidden';
+                setTimeout(() => loader.style.display = 'none', 400);
+            }
+        }
+
+        // 1. CARGA INMEDIATA DESDE MEMORIA (SÚPER VELOCIDAD)
+        const cache = localStorage.getItem('user_data_cache');
+        if (cache) {
+            const d = JSON.parse(cache);
+            const primerNombre = d.nombre ? d.nombre.split(' ')[0] : 'Usuario';
+            document.getElementById('header-greeting').innerText = `¡Hola, ${primerNombre}!`;
+            document.getElementById('header-profile-btn').style.backgroundImage = `url('${d.foto}')`;
+            document.getElementById('sidebar-name').innerText = d.nombre || 'Usuario';
+            document.getElementById('sidebar-avatar').src = d.foto || 'https://randomuser.me/api/portraits/men/46.jpg';
+            ocultarLoader();
+        }
+
+        onAuthStateChanged(auth, async (user) => {
+            if (!user) { window.location.href = 'index.html'; return; }
+            
+            try {
+                // Sacamos datos iniciales de Google si los hay
+                let nombreAMostrar = user.displayName || 'Usuario';
+                let fotoAMostrar = user.photoURL || 'https://randomuser.me/api/portraits/men/46.jpg';
+                let localidadAMostrar = 'Buenos Aires';
+
+                // Buscamos en la base de datos (Colección "pacientes")
+                const docRef = doc(db, "pacientes", user.uid);
+                const docSnap = await getDoc(docRef);
+
+                if (docSnap.exists()) {
+                    const data = docSnap.data();
+                    if(data.nombre) nombreAMostrar = data.nombre; // Cambiado a data.nombre para evitar el error
+                    if(data.localidad) localidadAMostrar = data.localidad;
+                }
+
+                // Guardamos en la memoria caché para la próxima vez
+                const infoCache = { nombre: nombreAMostrar, foto: fotoAMostrar, localidad: localidadAMostrar };
+                localStorage.setItem('user_data_cache', JSON.stringify(infoCache));
+                
+                // Actualizamos visualmente
+                const primerNombre = nombreAMostrar.split(' ')[0];
+                document.getElementById('header-greeting').innerText = `¡Hola, ${primerNombre}!`;
+                document.getElementById('header-profile-btn').style.backgroundImage = `url('${fotoAMostrar}')`;
+                document.getElementById('sidebar-name').innerText = nombreAMostrar;
+                document.getElementById('sidebar-avatar').src = fotoAMostrar;
+                
+                ocultarLoader();
+            } catch (error) {
+                console.error("Error sincronizando perfil:", error);
+                ocultarLoader();
+            }
+        });
+
+        window.cerrarSesion = function(event) {
+            event.preventDefault(); 
+            
+            localStorage.removeItem('user_data_cache'); // Limpiamos la memoria
+            signOut(auth).then(() => {
+                window.location.href = 'index.html'; 
+            }).catch((error) => {
+                console.error("Hubo un error al cerrar sesión:", error);
+            });
+        };
+    </script>
+</body>
+</html>

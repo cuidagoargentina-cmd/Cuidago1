@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Cuida Go Pro - Resumen de Ganancia</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        :root {
+            --verde-accion: #10b981;
+            --fondo: #0f172a;
+            --card-bg: rgba(255, 255, 255, 0.03);
+            --borde: rgba(255, 255, 255, 0.08);
+            --plata: #94a3b8;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--fondo);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 30px;
+            text-align: center;
+        }
+
+        /* --- ANIMACIÓN DE ÉXITO --- */
+        .success-icon {
+            font-size: 4rem;
+            color: var(--verde-accion);
+            margin-bottom: 20px;
+            animation: bounceIn 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes bounceIn {
+            0% { transform: scale(0); opacity: 0; }
+            60% { transform: scale(1.2); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        h1 { font-weight: 800; font-size: 1.5rem; margin-bottom: 5px; }
+        p.subtitle { color: #94a3b8; font-size: 0.9rem; margin-bottom: 30px; }
+
+        /* --- DISPLAY DE GANANCIA --- */
+        .earnings-card {
+            background: linear-gradient(145deg, rgba(16, 185, 129, 0.1), rgba(15, 23, 42, 0));
+            border: 1px solid rgba(16, 185, 129, 0.2);
+            border-radius: 32px;
+            padding: 40px 20px;
+            width: 100%;
+            max-width: 350px;
+            margin-bottom: 25px;
+        }
+
+        .total-amount {
+            font-size: 3.5rem;
+            font-weight: 800;
+            color: var(--verde-accion);
+            letter-spacing: -2px;
+            margin-bottom: 10px;
+        }
+
+        .breakdown {
+            border-top: 1px solid var(--borde);
+            padding-top: 20px;
+            margin-top: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .line-item {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85rem;
+            color: #94a3b8;
+        }
+
+        .line-item b { color: white; }
+
+        /* --- TARJETA DE NIVEL --- */
+        .rank-card {
+            background: var(--card-bg);
+            border: 1px solid var(--borde);
+            border-radius: 24px;
+            padding: 20px;
+            width: 100%;
+            max-width: 350px;
+            margin-bottom: 40px;
+            text-align: left;
+        }
+
+        .rank-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .rank-badge {
+            background: rgba(148, 163, 184, 0.1);
+            color: var(--plata);
+            padding: 6px 12px;
+            border-radius: 10px;
+            font-size: 0.7rem;
+            font-weight: 800;
+            text-transform: uppercase;
+        }
+
+        .progress-container {
+            height: 8px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 10px;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+
+        .progress-bar {
+            width: 65%;
+            height: 100%;
+            background: var(--verde-accion);
+            border-radius: 10px;
+        }
+
+        .btn-primary {
+            background: var(--verde-accion);
+            color: white;
+            border: none;
+            width: 100%;
+            max-width: 350px;
+            padding: 22px;
+            border-radius: 22px;
+            font-size: 1.1rem;
+            font-weight: 800;
+            cursor: pointer;
+            box-shadow: 0 10px 25px rgba(16, 185, 129, 0.2);
+            transition: 0.2s;
+        }
+
+        .btn-primary:active { transform: scale(0.98); opacity: 0.9; }
+
+    </style>
+</head>
+<body>
+
+    <div class="success-icon">
+        <i class="fa-solid fa-circle-check"></i>
+    </div>
+
+    <h1>¡Servicio Finalizado!</h1>
+    <p class="subtitle">El reporte médico ha sido guardado con éxito.</p>
+
+    <div class="earnings-card">
+        <div style="font-size: 0.8rem; font-weight: 700; color: var(--verde-accion); margin-bottom: 5px; text-transform: uppercase; letter-spacing: 1px;">Has ganado</div>
+        <div class="total-amount" id="monto-final">$0.00</div>
+        
+        <div class="breakdown">
+            <div class="line-item">
+                <span>Consulta Base</span>
+                <b>$4.500</b>
+            </div>
+            <div class="line-item">
+                <span>Servicios Adicionales</span>
+                <b>$1.500</b>
+            </div>
+            <div class="line-item" style="border-top: 1px solid var(--borde); padding-top: 10px; margin-top: 5px;">
+                <span>Puntos obtenidos</span>
+                <b style="color: var(--verde-accion);">+45 XP</b>
+            </div>
+        </div>
+    </div>
+
+    <div class="rank-card">
+        <div class="rank-header">
+            <span style="font-weight: 700; font-size: 0.9rem;">Nivel Actual</span>
+            <span class="rank-badge">Rango Plata</span>
+        </div>
+        <div style="display: flex; justify-content: space-between; font-size: 0.75rem; color: #94a3b8;">
+            <span>345 XP</span>
+            <span>Faltan 155 XP para Platino</span>
+        </div>
+        <div class="progress-container">
+            <div class="progress-bar"></div>
+        </div>
+    </div>
+
+    <button class="btn-primary" onclick="volverAInicio()">
+        VOLVER A INICIO
+    </button>
+
+    <!-- 1. Inicialización de Firebase -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/12.12.1/firebase-app.js";
+        import { getAnalytics } from "https://www.gstatic.com/firebasejs/12.12.1/firebase-analytics.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyCLq0tqrQIk2gyTzwvTm5PjagUnsInf67M",
+            authDomain: "cuida-go.firebaseapp.com",
+            projectId: "cuida-go",
+            storageBucket: "cuida-go.firebasestorage.app",
+            messagingSenderId: "375139093568",
+            appId: "1:375139093568:web:d78abb7e1ba9f0a74123a5",
+            measurementId: "G-KWETH246FF"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const analytics = getAnalytics(app);
+        
+        console.log("Firebase conectado exitosamente en Cuida Go");
+    </script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            animateValue("monto-final", 0, 6000, 1500);
+        });
+
+        function animateValue(id, start, end, duration) {
+            let obj = document.getElementById(id);
+            let startTimestamp = null;
+            const step = (timestamp) => {
+                if (!startTimestamp) startTimestamp = timestamp;
+                const progress = Math.min((timestamp - startTimestamp) / duration, 1);
+                const value = Math.floor(progress * (end - start) + start);
+                obj.innerHTML = "$" + value.toLocaleString('es-AR');
+                if (progress < 1) {
+                    window.requestAnimationFrame(step);
+                }
+            };
+            window.requestAnimationFrame(step);
+        }
+
+        function volverAInicio() {
+            window.location.href = "dashboard-enfermero.html";
+        }
+    </script>
+</body>
+</html>

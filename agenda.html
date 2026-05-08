@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Cuida Go - Mi Agenda</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --verde-logo: #1a535c; 
+            --rojo-logo: #b71c1c;  
+            --fondo: #f8fafc;
+            --blanco: #ffffff;
+            --verde-online: #10b981;
+            --amarillo-alerta: #f59e0b;
+            --texto: #0f172a;
+            --gris-texto: #64748b;
+            --shadow-soft: 0 10px 25px -5px rgba(0, 0, 0, 0.04);
+        }
+
+        body, html { 
+            font-family: 'Plus Jakarta Sans', sans-serif; 
+            background-color: var(--fondo); color: var(--texto); 
+            height: 100%; width: 100%; overflow-x: hidden;
+        }
+
+        /* --- HEADER --- */
+        .header-minimal { 
+            padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; 
+            background: var(--blanco); box-shadow: 0 2px 10px rgba(0,0,0,0.02); position: sticky; top: 0; z-index: 100;
+        }
+        .brand-group { display: flex; align-items: center; gap: 12px; }
+        .btn-back { background: #f1f5f9; border: none; width: 38px; height: 38px; border-radius: 12px; font-size: 1rem; color: var(--texto); cursor: pointer; transition: 0.2s; }
+        .btn-back:active { transform: scale(0.9); }
+        .brand-logo img { height: 55px; width: auto; }
+        
+        .user-info-group { display: flex; align-items: center; gap: 8px; }
+        .greeting-texts { text-align: right; }
+        .greeting-texts h1 { margin: 0; font-size: 1.05rem; font-weight: 800; color: var(--texto); }
+        .status-toggle { font-size: 0.7rem; color: var(--verde-online); font-weight: 700; }
+        .profile-btn { 
+            width: 44px; height: 44px; border-radius: 14px; 
+            background: url('https://randomuser.me/api/portraits/men/32.jpg') center/cover; 
+            border: 2px solid var(--blanco); box-shadow: var(--shadow-soft); 
+        }
+
+        /* --- CONTENIDO PRINCIPAL --- */
+        .content-scroll { padding: 20px 20px 120px 20px; }
+        .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+        .section-title { font-size: 1.1rem; font-weight: 800; color: var(--texto); margin: 0; }
+        .date-badge { background: #e2e8f0; color: var(--texto); padding: 5px 12px; border-radius: 10px; font-size: 0.75rem; font-weight: 700; }
+
+        /* Tarjetas de Turnos */
+        .agenda-card {
+            background: var(--blanco); border-radius: 20px; padding: 18px; margin-bottom: 15px;
+            box-shadow: var(--shadow-soft); border-left: 4px solid transparent;
+        }
+        .agenda-card.pending { border-left-color: var(--amarillo-alerta); }
+        .agenda-card.confirmed { border-left-color: var(--verde-online); }
+        
+        .agenda-time { display: flex; align-items: center; gap: 8px; font-size: 0.9rem; font-weight: 800; color: var(--verde-logo); margin-bottom: 12px; }
+        .agenda-time .status { margin-left: auto; font-size: 0.7rem; padding: 4px 10px; border-radius: 8px; text-transform: uppercase; }
+        .pending .status { background: #fef3c7; color: #b45309; }
+        .confirmed .status { background: #dcfce7; color: #15803d; }
+
+        .agenda-info { display: flex; align-items: center; gap: 12px; margin-bottom: 15px; }
+        .agenda-info img { width: 45px; height: 45px; border-radius: 12px; object-fit: cover; }
+        .agenda-info h4 { margin: 0; font-size: 1rem; font-weight: 700; }
+        .agenda-info p { margin: 2px 0 0; font-size: 0.8rem; color: var(--gris-texto); }
+
+        .btn-group { display: flex; gap: 10px; }
+        .btn { flex: 1; padding: 12px; border-radius: 12px; border: none; font-weight: 700; font-size: 0.85rem; cursor: pointer; }
+        .btn-acc { background: var(--verde-logo); color: white; }
+        .btn-dec { background: #f1f5f9; color: var(--rojo-logo); }
+
+        /* Sección Disponibilidad Fija */
+        .availability-panel {
+            background: var(--blanco); border-radius: 24px; padding: 20px; margin-top: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05); border: 1px solid #e2e8f0;
+        }
+        .gamification-banner {
+            background: #dcfce7; color: #166534; padding: 12px 15px; border-radius: 12px;
+            font-size: 0.8rem; font-weight: 700; display: flex; align-items: center; gap: 10px; margin-bottom: 20px;
+        }
+
+        .day-selector { display: flex; justify-content: space-between; margin-bottom: 15px; }
+        .day-btn { 
+            width: 35px; height: 35px; border-radius: 50%; border: 1px solid #cbd5e1;
+            background: var(--blanco); color: var(--gris-texto); font-weight: 700; font-size: 0.8rem;
+            display: flex; justify-content: center; align-items: center; cursor: pointer;
+        }
+        .day-btn.active { background: var(--verde-logo); color: white; border-color: var(--verde-logo); }
+
+        .time-inputs { display: flex; align-items: center; gap: 10px; margin-bottom: 15px; }
+        .time-box { flex: 1; }
+        .time-box label { display: block; font-size: 0.7rem; color: var(--gris-texto); font-weight: 700; margin-bottom: 5px; }
+        .time-box input { width: 100%; padding: 12px; border-radius: 12px; border: 1px solid #e2e8f0; font-weight: 600; }
+
+        .btn-save {
+            width: 100%; padding: 15px; background: var(--verde-logo); color: white;
+            border: none; border-radius: 14px; font-size: 0.95rem; font-weight: 800; cursor: pointer;
+        }
+
+        /* --- NAV INFERIOR --- */
+        .bottom-nav { 
+            position: fixed; bottom: 25px; left: 20px; right: 20px; background: var(--verde-logo); 
+            height: 75px; border-radius: 24px; display: flex; justify-content: space-around; 
+            align-items: center; box-shadow: 0 10px 30px rgba(0,0,0,0.2); z-index: 1000; 
+        }
+        .nav-item { color: rgba(255,255,255,0.5); text-decoration: none; display: flex; flex-direction: column; align-items: center; transition: 0.3s; }
+        .nav-item.active { color: white; transform: translateY(-3px); }
+        .nav-item span { font-size: 0.6rem; font-weight: 700; margin-top: 5px; text-transform: uppercase; }
+    </style>
+</head>
+<body>
+
+    <header class="header-minimal">
+        <div class="brand-group">
+            <button class="btn-back" onclick="window.location.href='dashboard-enfermeros.html'"><i class="fa-solid fa-arrow-left"></i></button>
+            <a href="dashboard-enfermeros.html" class="brand-logo"><img src="logo.png" alt="Cuida Go Logo"></a>
+        </div>
+        <div class="user-info-group">
+            <div class="greeting-texts">
+                <h1>Mi Agenda</h1>
+                <div class="status-toggle">Turnos y Horarios</div>
+            </div>
+            <div class="profile-btn"></div>
+        </div>
+    </header>
+
+    <main class="content-scroll">
+        
+        <div class="section-header">
+            <h3 class="section-title">Turnos Programados</h3>
+            <span class="date-badge">Próximos 7 días</span>
+        </div>
+        
+        <div class="agenda-card pending">
+            <div class="agenda-time">
+                <i class="fa-regular fa-calendar-check"></i> Jueves 9 de Abril • 10:00 hs
+                <span class="status">Nueva Reserva</span>
+            </div>
+            <div class="agenda-info">
+                <img src="https://randomuser.me/api/portraits/women/22.jpg" alt="Paciente">
+                <div>
+                    <h4>Lucía Méndez</h4>
+                    <p>Curación Post-operatoria • a 2.5 km</p>
+                </div>
+            </div>
+            <div class="btn-group">
+                <button class="btn btn-dec">Rechazar</button>
+                <button class="btn btn-acc" onclick="alert('Turno aceptado')">Aceptar Turno</button>
+            </div>
+        </div>
+
+        <div class="agenda-card confirmed">
+            <div class="agenda-time">
+                <i class="fa-solid fa-clock"></i> Viernes 10 de Abril • 15:30 hs
+                <span class="status"><i class="fa-solid fa-check"></i> Confirmado</span>
+            </div>
+            <div class="agenda-info">
+                <img src="https://randomuser.me/api/portraits/men/45.jpg" alt="Paciente">
+                <div>
+                    <h4>Carlos Gómez</h4>
+                    <p>Aplicación de Suero • Paciente Frecuente</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="availability-panel">
+            <h3 class="section-title" style="margin-bottom: 10px;">Mi Disponibilidad Fija</h3>
+            <div class="gamification-banner">
+                <i class="fa-solid fa-star"></i>
+                <span>¡Sumá <strong>+50 puntos</strong> por mantener horarios fijos!</span>
+            </div>
+            <div class="day-selector">
+                <div class="day-btn active" onclick="this.classList.toggle('active')">L</div>
+                <div class="day-btn active" onclick="this.classList.toggle('active')">M</div>
+                <div class="day-btn active" onclick="this.classList.toggle('active')">M</div>
+                <div class="day-btn active" onclick="this.classList.toggle('active')">J</div>
+                <div class="day-btn active" onclick="this.classList.toggle('active')">V</div>
+                <div class="day-btn" onclick="this.classList.toggle('active')">S</div>
+                <div class="day-btn" onclick="this.classList.toggle('active')">D</div>
+            </div>
+            <div class="time-inputs">
+                <div class="time-box">
+                    <label>Desde las</label>
+                    <input type="time" value="20:00">
+                </div>
+                <div class="time-box">
+                    <label>Hasta las</label>
+                    <input type="time" value="00:00">
+                </div>
+            </div>
+            <button class="btn-save" onclick="alert('Horarios actualizados')">Guardar Horarios</button>
+        </div>
+
+    </main>
+
+    <nav class="bottom-nav">
+        <a href="dashboard-enfermeros.html" class="nav-item"><i class="fa-solid fa-house"></i><span>Inicio</span></a>
+        <a href="servicios.html" class="nav-item"><i class="fa-solid fa-bell"></i><span>Servicios</span></a>
+        <a href="agenda.html" class="nav-item active"><i class="fa-solid fa-calendar-day"></i><span>Agenda</span></a>
+        <a href="ingresos.html" class="nav-item"><i class="fa-solid fa-wallet"></i><span>Ingresos</span></a>
+    </nav>
+
+    <!-- Inicialización de Firebase -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/12.12.1/firebase-app.js";
+        import { getAnalytics } from "https://www.gstatic.com/firebasejs/12.12.1/firebase-analytics.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyCLq0tqrQIk2gyTzwvTm5PjagUnsInf67M",
+            authDomain: "cuida-go.firebaseapp.com",
+            projectId: "cuida-go",
+            storageBucket: "cuida-go.firebasestorage.app",
+            messagingSenderId: "375139093568",
+            appId: "1:375139093568:web:d78abb7e1ba9f0a74123a5",
+            measurementId: "G-KWETH246FF"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const analytics = getAnalytics(app);
+    </script>
+</body>
+</html>

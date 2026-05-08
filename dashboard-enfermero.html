@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Cuida Go - Dashboard Enfermero</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        /* RESET TOTAL */
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --verde-logo: #1a535c; 
+            --rojo-logo: #b71c1c;  
+            --fondo: #f8fafc;
+            --blanco: #ffffff;
+            --verde-online: #10b981;
+            --amarillo-alerta: #f59e0b;
+            --gris-texto: #64748b;
+            --texto: #0f172a;
+            --shadow-soft: 0 10px 25px -5px rgba(0, 0, 0, 0.04);
+        }
+
+        body, html { 
+            font-family: 'Plus Jakarta Sans', sans-serif; 
+            background-color: var(--fondo); 
+            color: var(--texto); 
+            height: 100%; width: 100%;
+            overflow-x: hidden;
+            position: relative;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* --- PANTALLA DE CARGA --- */
+        #global-loader {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: var(--fondo); z-index: 9999;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            transition: opacity 0.4s ease, visibility 0.4s ease;
+        }
+        .spinner-loader {
+            width: 50px; height: 50px;
+            border: 5px solid #e2e8f0;
+            border-top: 5px solid var(--verde-logo);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 15px;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        #global-loader p { color: var(--gris-texto); font-weight: 700; font-size: 0.9rem; }
+
+        /* --- MENÚ LATERAL DERECHO --- */
+        .sidebar-right { 
+            position: fixed; top: 0; right: -100%; width: 300px; height: 100%; 
+            background: var(--blanco); z-index: 2000; transition: 0.4s cubic-bezier(0.4, 0, 0.2, 1); 
+            box-shadow: -10px 0 30px rgba(0,0,0,0.1); padding: 30px 25px; 
+            display: flex; flex-direction: column;
+        }
+        .sidebar-right.active { right: 0; }
+        
+        .overlay { 
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
+            background: rgba(0,0,0,0.4); z-index: 1999; display: none; backdrop-filter: blur(2px);
+        }
+        .overlay.active { display: block; }
+
+        .sidebar-header {
+            display: flex; align-items: center; gap: 15px; margin-bottom: 25px; 
+            padding-bottom: 20px; border-bottom: 1px solid #f1f5f9; position: relative;
+        }
+        .sidebar-avatar { width: 55px; height: 55px; border-radius: 16px; object-fit: cover; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+        .sidebar-user-info h3 { margin: 0; font-size: 1.1rem; font-weight: 800; color: var(--texto); }
+        .sidebar-user-info p { margin: 2px 0 0; font-size: 0.75rem; color: var(--verde-logo); font-weight: 700; }
+        .btn-close-sidebar {
+            position: absolute; top: -5px; right: -5px; background: transparent; border: none; 
+            font-size: 1.2rem; color: #cbd5e1; cursor: pointer; transition: 0.2s;
+        }
+
+        .side-section-title { font-size: 0.75rem; font-weight: 800; color: var(--gris-texto); text-transform: uppercase; margin-bottom: 5px; letter-spacing: 0.5px; margin-top: 25px; }
+        .side-menu-list { flex: 1; overflow-y: auto; }
+        .side-menu-item { 
+            padding: 14px 0; border-bottom: 1px solid #f8fafc; display: flex; 
+            align-items: center; justify-content: space-between; color: var(--texto); 
+            text-decoration: none; font-weight: 700; font-size: 0.95rem; transition: 0.2s;
+        }
+        .side-menu-item span { display: flex; align-items: center; gap: 12px; }
+        .side-menu-item span i { width: 20px; font-size: 1.1rem; text-align: center; }
+
+        /* --- HEADER SUPERIOR --- */
+        .header-minimal { 
+            padding: 15px 20px 10px; display: flex; justify-content: space-between; align-items: center; 
+            background: var(--blanco); box-shadow: 0 2px 10px rgba(0,0,0,0.02); position: sticky; top: 0; z-index: 100;
+        }
+        .brand-logo img { height: 40px; width: auto; }
+        .user-info-group { display: flex; align-items: center; gap: 12px; cursor: pointer; }
+        .profile-btn { 
+            width: 44px; height: 44px; border-radius: 14px; 
+            background-size: cover; background-position: center;
+            position: relative; border: 2px solid var(--blanco); box-shadow: var(--shadow-soft); 
+        }
+        .status-dot { position: absolute; bottom: -2px; right: -2px; width: 12px; height: 12px; background: var(--rojo-logo); border-radius: 50%; border: 2px solid var(--blanco); transition: 0.3s; }
+        .greeting-texts h1 { margin: 0; font-size: 1rem; font-weight: 800; }
+        .status-toggle { font-size: 0.7rem; color: var(--rojo-logo); font-weight: 700; transition: 0.3s; }
+
+        /* --- CONTENIDO Y CARDS --- */
+        .content-scroll { padding: 0 20px 120px 20px; overflow-y: auto; height: calc(100% - 80px); }
+        .main-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin: 20px 0 25px 0; }
+        .card-stat { background: var(--blanco); padding: 22px 15px; border-radius: 24px; box-shadow: var(--shadow-soft); text-align: center; border-bottom: 4px solid var(--verde-logo); }
+        .card-stat i { font-size: 1.6rem; color: var(--rojo-logo); margin-bottom: 10px; display: block; }
+        .card-stat strong { font-size: 1.5rem; display: block; margin-top: 5px; }
+
+        .performance-panel { background: var(--verde-logo); color: white; padding: 20px; border-radius: 28px; margin-bottom: 30px; display: flex; justify-content: space-around; }
+        .perf-item { text-align: center; flex: 1; }
+        .perf-value { font-size: 1.4rem; font-weight: 800; display: flex; align-items: center; justify-content: center; gap: 5px; }
+
+        .turno-card { background: var(--blanco); border-radius: 20px; padding: 18px; margin-bottom: 15px; box-shadow: var(--shadow-soft); border-left: 4px solid transparent; transition: 0.3s; }
+        .turno-card.pending { border-left-color: var(--amarillo-alerta); }
+        .turno-card.cancelled { filter: grayscale(1); opacity: 0.7; border-left-color: #94a3b8 !important; }
+        
+        /* --- NAV INFERIOR --- */
+        .bottom-nav { position: fixed; bottom: 25px; left: 20px; right: 20px; background: var(--verde-logo); height: 75px; border-radius: 24px; display: flex; justify-content: space-around; align-items: center; box-shadow: 0 10px 30px rgba(0,0,0,0.2); z-index: 1000; }
+        .nav-item { color: rgba(255,255,255,0.5); text-decoration: none; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; flex: 1; transition: 0.3s;}
+        .nav-item.active { color: white; transform: translateY(-2px);}
+        .nav-item span { font-size: 0.6rem; font-weight: 700; margin-top: 5px; text-transform: uppercase; }
+        .nav-badge { position: absolute; top: -6px; right: -8px; background-color: var(--rojo-logo); color: white; font-size: 0.6rem; font-weight: 800; width: 16px; height: 16px; border-radius: 50%; display: flex; justify-content: center; align-items: center; border: 2px solid var(--verde-logo); }
+    </style>
+</head>
+<body>
+
+    <div id="global-loader">
+        <div class="spinner-loader"></div>
+        <p>Preparando tu dashboard...</p>
+    </div>
+
+    <div class="overlay" id="overlay" onclick="toggleMenu()"></div>
+
+    <nav class="sidebar-right" id="sidebar">
+        <div class="sidebar-header">
+            <img src="" alt="Foto Perfil" class="sidebar-avatar" id="sidebar-img">
+            <div class="sidebar-user-info">
+                <h3 id="sidebar-name">Cargando...</h3>
+                <p id="sidebar-rol"><i class="fa-solid fa-certificate"></i> Profesional</p>
+            </div>
+            <button class="btn-close-sidebar" onclick="toggleMenu()"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+
+        <div class="side-menu-list">
+            <a href="perfil-enfermero.html" class="side-menu-item">
+                <span><i class="fa-solid fa-circle-user" style="color: var(--verde-logo);"></i> Mi Perfil</span>
+                <i class="fa-solid fa-chevron-right" style="font-size:0.7rem; color:#ccc;"></i>
+            </a>
+
+            <a href="#" class="side-menu-item" onclick="switchEstado()">
+                <span><i id="side-toggle-icon" class="fa-solid fa-toggle-off" style="color: var(--rojo-logo);"></i> Cambiar Estado</span>
+                <div id="side-status-text" style="font-size: 0.75rem; color: var(--rojo-logo);">Offline</div>
+            </a>
+
+            <a href="#" class="side-menu-item" style="margin-top: 30px; color: var(--rojo-logo); border-bottom: none;" onclick="cerrarSesion(event)">
+                <span><i class="fa-solid fa-arrow-right-from-bracket"></i> Cerrar Sesión</span>
+            </a>
+        </div>
+    </nav>
+
+    <header class="header-minimal">
+        <a href="dashboard-enfermero.html" class="brand-logo"><img src="logo.png" alt="Cuida Go Logo"></a>
+        <div class="user-info-group" onclick="toggleMenu()">
+            <div class="greeting-texts">
+                <h1 id="header-greeting">¡Hola!</h1>
+                <div class="status-toggle" id="status-text">Offline</div>
+            </div>
+            <div class="profile-btn" id="header-profile-btn">
+                <div class="status-dot" id="status-dot"></div>
+            </div>
+            <i class="fa-solid fa-chevron-down" style="font-size: 0.8rem; color: var(--gris-texto); margin-left: 5px;"></i>
+        </div>
+    </header>
+
+    <main class="content-scroll">
+        <section class="main-stats">
+            <div class="card-stat">
+                <i class="fa-solid fa-wallet"></i>
+                <span>Ganancias</span>
+                <strong>$34.500</strong>
+            </div>
+            <div class="card-stat">
+                <i class="fa-solid fa-calendar-check"></i>
+                <span>Completados</span>
+                <strong>4 Turnos</strong>
+            </div>
+        </section>
+
+        <section class="performance-panel">
+            <div class="perf-item">
+                <span style="font-size: 0.6rem; opacity: 0.8; text-transform: uppercase;">Puntuación</span>
+                <div class="perf-value">4.9 <i class="fa-solid fa-star" style="color:#fbbf24; margin-left:5px;"></i></div>
+            </div>
+            <div class="perf-item" style="border-left: 1px solid rgba(255,255,255,0.1);">
+                <span style="font-size: 0.6rem; opacity: 0.8; text-transform: uppercase;">Calidad</span>
+                <div class="perf-value">85%</div>
+            </div>
+        </section>
+
+        <div style="font-weight: 800; margin: 25px 0 15px;">Solicitudes Activas</div>
+        </main>
+
+    <nav class="bottom-nav">
+        <a href="dashboard-enfermero.html" class="nav-item active">
+            <div style="position: relative; display: inline-flex;">
+                <i class="fa-solid fa-house"></i>
+                <span class="nav-badge">1</span>
+            </div>
+            <span>Inicio</span>
+        </a>
+        <a href="#" class="nav-item"><i class="fa-solid fa-bell"></i><span>Servicios</span></a>
+        <a href="#" class="nav-item"><i class="fa-solid fa-calendar-day"></i><span>Agenda</span></a>
+        <a href="#" class="nav-item"><i class="fa-solid fa-wallet"></i><span>Ingresos</span></a>
+    </nav>
+
+    <script>
+        // --- LÓGICA DE GEOLOCALIZACIÓN Y ESTADO ---
+        let estaOnline = false;
+        let geoWatchId = null;
+
+        function toggleMenu() {
+            document.getElementById('sidebar').classList.toggle('active');
+            document.getElementById('overlay').classList.toggle('active');
+        }
+
+        // Función central para cambiar la UI de Online a Offline
+        function actualizarInterfazEstado(online) {
+            const dot = document.getElementById('status-dot');
+            const text = document.getElementById('status-text');
+            const sideIcon = document.getElementById('side-toggle-icon');
+            const sideText = document.getElementById('side-status-text');
+
+            if (online) {
+                dot.style.background = "var(--verde-online)";
+                text.innerText = "Online";
+                text.style.color = "var(--verde-online)";
+                sideIcon.className = "fa-solid fa-toggle-on";
+                sideIcon.style.color = "var(--verde-online)";
+                sideText.innerText = "Online";
+            } else {
+                dot.style.background = "var(--rojo-logo)";
+                text.innerText = "Offline";
+                text.style.color = "var(--rojo-logo)";
+                sideIcon.className = "fa-solid fa-toggle-off";
+                sideIcon.style.color = "var(--rojo-logo)";
+                sideText.innerText = "Offline";
+            }
+        }
+
+        function switchEstado() {
+            estaOnline = !estaOnline;
+            actualizarInterfazEstado(estaOnline);
+
+            if (estaOnline) {
+                activarRastreoGPS();
+            } else {
+                detenerRastreoGPS();
+            }
+        }
+
+        function activarRastreoGPS() {
+            if ("geolocation" in navigator) {
+                console.log("Iniciando seguimiento de ubicación...");
+                geoWatchId = navigator.geolocation.watchPosition(
+                    (pos) => {
+                        const { latitude, longitude } = pos.coords;
+                        console.log(`📡 Faro CuidaGo: ${latitude}, ${longitude}`);
+                        // El siguiente paso será enviar esto a Firebase
+                    },
+                    (err) => {
+                        console.error("Error GPS:", err);
+                        alert("Necesitamos GPS para que los pacientes te vean.");
+                        if (estaOnline) switchEstado(); // Volver a offline si falla
+                    },
+                    { enableHighAccuracy: true, maximumAge: 0 }
+                );
+            } else {
+                alert("Tu dispositivo no soporta GPS.");
+            }
+        }
+
+        function detenerRastreoGPS() {
+            if (geoWatchId) {
+                navigator.geolocation.clearWatch(geoWatchId);
+                geoWatchId = null;
+                console.log("GPS Apagado.");
+            }
+        }
+
+        // Aseguramos que inicie en Offline al cargar
+        document.addEventListener('DOMContentLoaded', () => {
+            actualizarInterfazEstado(false);
+        });
+    </script>
+    
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/12.12.1/firebase-app.js";
+        import { getAuth, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.12.1/firebase-auth.js";
+        import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/12.12.1/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyCLq0tqrQIk2gyTzwvTm5PjagUnsInf67M",
+            authDomain: "cuida-go.firebaseapp.com",
+            projectId: "cuida-go",
+            storageBucket: "cuida-go.firebasestorage.app",
+            messagingSenderId: "375139093568",
+            appId: "1:375139093568:web:d78abb7e1ba9f0a74123a5"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        function ocultarLoader() {
+            const loader = document.getElementById('global-loader');
+            if (loader) {
+                loader.style.opacity = '0';
+                loader.style.visibility = 'hidden';
+                setTimeout(() => loader.style.display = 'none', 400);
+            }
+        }
+
+        onAuthStateChanged(auth, async (user) => {
+            if (!user) { window.location.href = 'index.html'; return; }
+            
+            try {
+                const docRef = doc(db, "enfermeros", user.uid);
+                const docSnap = await getDoc(docRef);
+
+                if (docSnap.exists()) {
+                    const data = docSnap.data();
+                    const primerNombre = (data.nombre || 'Profesional').split(' ')[0];
+                    const foto = user.photoURL || 'https://randomuser.me/api/portraits/men/32.jpg';
+
+                    document.getElementById('header-greeting').innerText = `¡Hola, ${primerNombre}!`;
+                    document.getElementById('header-profile-btn').style.backgroundImage = `url('${foto}')`;
+                    document.getElementById('sidebar-name').innerText = data.nombre;
+                    document.getElementById('sidebar-img').src = foto;
+                    document.getElementById('sidebar-rol').innerHTML = `<i class="fa-solid fa-certificate"></i> ${data.especialidadDestacada || 'Enfermero'}`;
+                }
+                ocultarLoader();
+            } catch (error) {
+                console.error("Error sincronizando:", error);
+                ocultarLoader();
+            }
+        });
+
+        window.cerrarSesion = function(e) {
+            e.preventDefault();
+            signOut(auth).then(() => window.location.href = 'index.html');
+        };
+    </script>
+</body>
+</html>

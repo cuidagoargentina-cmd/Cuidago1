@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Cuida Go - Mi Ficha Médica</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --verde-logo: #1a535c; 
+            --rojo-logo: #b71c1c;  
+            --fondo: #f8fafc;
+            --blanco: #ffffff;
+            --verde-online: #10b981;
+            --gris-texto: #64748b;
+            --texto: #0f172a;
+            --shadow-soft: 0 10px 25px -5px rgba(0, 0, 0, 0.04);
+        }
+
+        body, html {
+            margin: 0; padding: 0;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--fondo);
+            color: var(--texto);
+            height: 100%; width: 100%;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* --- SIDEBAR --- */
+        .sidebar-right { 
+            position: fixed; top: 0; right: -100%; width: 300px; height: 100%; 
+            background: var(--blanco); z-index: 3000; transition: 0.4s cubic-bezier(0.4, 0, 0.2, 1); 
+            box-shadow: -10px 0 30px rgba(0,0,0,0.1); padding: 30px 25px; 
+            display: flex; flex-direction: column;
+        }
+        .sidebar-right.active { right: 0; }
+        .overlay-sidebar { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.4); z-index: 2999; display: none; backdrop-filter: blur(2px); }
+        .overlay-sidebar.active { display: block; }
+
+        .sidebar-header { display: flex; align-items: center; gap: 15px; margin-bottom: 25px; padding-bottom: 20px; border-bottom: 1px solid #f1f5f9; position: relative; }
+        .sidebar-avatar { width: 55px; height: 55px; border-radius: 16px; object-fit: cover; }
+        .btn-close-sidebar { position: absolute; top: -5px; right: -5px; background: transparent; border: none; font-size: 1.2rem; color: #cbd5e1; cursor: pointer; }
+
+        .side-section-title { font-size: 0.75rem; font-weight: 800; color: var(--gris-texto); text-transform: uppercase; margin-bottom: 5px; letter-spacing: 0.5px; margin-top: 25px; }
+
+        .side-menu-item { padding: 14px 0; border-bottom: 1px solid #f8fafc; display: flex; align-items: center; justify-content: space-between; color: var(--texto); text-decoration: none; font-weight: 700; font-size: 0.95rem; }
+        .side-menu-item span { display: flex; align-items: center; gap: 12px; }
+
+        /* --- HEADER MAESTRO --- */
+        .header-minimal { 
+            padding: 15px 20px 10px; display: flex; justify-content: space-between; align-items: center; 
+            background: var(--blanco); box-shadow: 0 2px 10px rgba(0,0,0,0.02); position: sticky; top: 0; z-index: 100;
+        }
+        .brand-group { display: flex; align-items: center; gap: 12px; }
+        .btn-back { background: #f1f5f9; border: none; width: 40px; height: 40px; border-radius: 14px; font-size: 1rem; color: var(--texto); cursor: pointer; display: flex; justify-content: center; align-items: center; text-decoration: none; }
+        .page-title { font-size: 1.1rem; font-weight: 800; color: var(--texto); margin: 0; }
+        
+        .user-info-group { display: flex; align-items: center; gap: 12px; cursor: pointer; }
+        .greeting-texts { text-align: right; }
+        .greeting-texts h1 { margin: 0; font-size: 1rem; font-weight: 800; }
+        .greeting-subtext { font-size: 0.7rem; color: var(--gris-texto); font-weight: 700; }
+        .profile-btn { width: 44px; height: 44px; border-radius: 14px; background: url('https://randomuser.me/api/portraits/men/46.jpg') center/cover; position: relative; border: 2px solid var(--blanco); box-shadow: var(--shadow-soft); }
+
+        /* --- CONTENIDO FICHA --- */
+        .content-scroll { padding: 20px 20px 120px 20px; }
+        
+        .section-header { margin-bottom: 20px; padding-left: 5px; }
+        .section-header h2 { font-size: 1.2rem; font-weight: 800; color: var(--texto); margin: 0; }
+
+        .card-ficha {
+            background: var(--blanco); border-radius: 28px; padding: 25px;
+            box-shadow: var(--shadow-soft); border: 1px solid rgba(0,0,0,0.02);
+            margin-bottom: 20px;
+        }
+
+        .form-group { margin-bottom: 20px; }
+        .form-group:last-child { margin-bottom: 0; }
+        .form-group label {
+            display: block; font-size: 0.8rem; font-weight: 700;
+            color: var(--gris-texto); margin-bottom: 10px; text-transform: uppercase;
+        }
+
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%; padding: 15px; border-radius: 16px; border: 1px solid #f1f5f9;
+            background: #f8fafc; font-family: inherit; font-size: 0.95rem; font-weight: 600;
+            color: var(--texto); transition: 0.3s; box-sizing: border-box;
+        }
+
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus { 
+            outline: none; border-color: var(--verde-logo); background: white; 
+        }
+
+        /* Estilo para campos autocompletados desde el registro */
+        .form-group input:disabled { 
+            background: #f1f5f9; color: #94a3b8; border: 1px solid #e2e8f0; cursor: not-allowed; 
+        }
+
+        .btn-save {
+            background: var(--verde-logo); color: white; border: none; padding: 18px;
+            width: 100%; border-radius: 20px; font-size: 1.1rem; font-weight: 800;
+            cursor: pointer; box-shadow: 0 10px 20px rgba(26, 83, 92, 0.1); transition: 0.3s;
+        }
+        .btn-save:active { transform: scale(0.98); }
+
+        /* --- NAV INFERIOR --- */
+        .bottom-nav { position: fixed; bottom: 25px; left: 20px; right: 20px; background: var(--verde-logo); height: 75px; border-radius: 24px; display: flex; justify-content: space-around; align-items: center; z-index: 1000; box-shadow: 0 10px 30px rgba(0,0,0,0.2); }
+        .nav-item { color: rgba(255,255,255,0.5); text-decoration: none; display: flex; flex-direction: column; align-items: center; transition: 0.3s; }
+        .nav-item.active { color: white; }
+        .nav-item span { font-size: 0.6rem; font-weight: 700; margin-top: 5px; text-transform: uppercase; }
+        
+        .nav-icon-wrapper { position: relative; display: inline-flex; justify-content: center; align-items: center; height: 24px; }
+        .nav-badge-icon { position: absolute; top: -6px; right: -8px; background-color: var(--rojo-logo); color: white; font-size: 0.6rem; font-weight: 800; width: 16px; height: 16px; border-radius: 50%; display: flex; justify-content: center; align-items: center; border: 2px solid var(--verde-logo); box-shadow: 0 2px 4px rgba(0,0,0,0.2); z-index: 2; }
+    </style>
+</head>
+<body>
+
+    <div class="overlay-sidebar" id="overlay-sidebar" onclick="toggleSidebar()"></div>
+    <nav class="sidebar-right" id="sidebar">
+        <div class="sidebar-header">
+            <img src="https://randomuser.me/api/portraits/men/46.jpg" class="sidebar-avatar" id="sidebar-img">
+            <div class="sidebar-user-info">
+                <h3 style="margin:0; font-size:1.1rem;" id="sidebar-name">Cargando...</h3>
+                <p style="margin:2px 0; font-size:0.7rem; color:var(--verde-logo); font-weight:700;"><i class="fa-solid fa-circle-check"></i> Paciente Verificado</p>
+            </div>
+            <button class="btn-close-sidebar" onclick="toggleSidebar()"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="side-menu-list">
+            <a href="perfil-paciente.html" class="side-menu-item"><span><i class="fa-solid fa-circle-user" style="color: var(--verde-logo);"></i> Mi Perfil</span><i class="fa-solid fa-chevron-right"></i></a>
+            <a href="ficha-medica-paciente.html" class="side-menu-item"><span><i class="fa-solid fa-file-medical" style="color: var(--verde-logo);"></i> Mi Ficha Médica</span><i class="fa-solid fa-chevron-right"></i></a>
+            <a href="notificaciones-paciente.html" class="side-menu-item"><span><i class="fa-solid fa-bell" style="color: var(--verde-logo);"></i> Centro de Notificaciones</span><i class="fa-solid fa-chevron-right"></i></a>
+            
+            <div class="side-section-title">Soporte y Ayuda</div>
+            
+            <a href="ayuda-paciente.html" class="side-menu-item"><span><i class="fa-regular fa-circle-question" style="color: var(--verde-logo);"></i> Centro de Ayuda</span><i class="fa-solid fa-chevron-right"></i></a>
+            <a href="terminos-paciente.html" class="side-menu-item"><span><i class="fa-solid fa-file-contract" style="color: var(--verde-logo);"></i> Términos y Condiciones</span><i class="fa-solid fa-chevron-right"></i></a>
+            <a href="#" class="side-menu-item" id="btn-cerrar-sesion" style="margin-top: 30px; color: var(--rojo-logo); border:none;"><span><i class="fa-solid fa-arrow-right-from-bracket"></i> Cerrar Sesión</span></a>
+        </div>
+    </nav>
+
+    <header class="header-minimal">
+        <div class="brand-group">
+            <button class="btn-back" onclick="window.location.href='dashboard-paciente.html'"><i class="fa-solid fa-arrow-left"></i></button>
+            <h1 class="page-title">Ficha Médica</h1>
+        </div>
+        <div class="user-info-group" onclick="toggleSidebar()">
+            <div class="greeting-texts">
+                <h1 id="header-greeting">¡Hola!</h1>
+                <div class="greeting-subtext" id="header-location">Cargando...</div>
+            </div>
+            <div class="profile-btn" id="header-profile-btn"></div>
+            <i class="fa-solid fa-chevron-down" style="font-size: 0.8rem; color: var(--gris-texto); margin-left: 5px;"></i>
+        </div>
+    </header>
+
+    <main class="content-scroll">
+        
+        <div class="section-header">
+            <h2>Datos Personales</h2>
+        </div>
+
+        <div class="card-ficha">
+            <div class="form-group">
+                <label>Nombre Completo</label>
+                <input type="text" id="input-nombre" disabled>
+            </div>
+            <div class="form-group" style="display: flex; gap: 15px;">
+                <div style="flex: 1;">
+                    <label>DNI</label>
+                    <input type="text" id="input-dni" disabled>
+                </div>
+                <div style="flex: 1;">
+                    <label>Fecha de Nac.</label>
+                    <input type="text" id="input-nacimiento" disabled>
+                </div>
+            </div>
+        </div>
+
+        <div class="section-header">
+            <h2>Datos de Salud</h2>
+        </div>
+
+        <div class="card-ficha">
+            <div class="form-group">
+                <label>Grupo Sanguíneo</label>
+                <select id="input-sangre">
+                    <option value="">Seleccionar...</option>
+                    <option>0 Rh+</option>
+                    <option>0 Rh-</option>
+                    <option>A Rh+</option>
+                    <option>A Rh-</option>
+                    <option>B Rh+</option>
+                    <option>B Rh-</option>
+                    <option>AB Rh+</option>
+                    <option>AB Rh-</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Alergias Conocidas</label>
+                <textarea id="input-alergias" rows="2" placeholder="Ej: Penicilina, Látex, polen..."></textarea>
+            </div>
+            <div class="form-group">
+                <label>Enfermedades Crónicas / Preexistentes</label>
+                <textarea id="input-enfermedades" rows="3" placeholder="Ej: Diabetes Tipo 2, Hipertensión..."></textarea>
+            </div>
+        </div>
+
+        <div class="section-header">
+            <h2>Contactos de Emergencia</h2>
+        </div>
+
+        <div class="card-ficha">
+            <div class="form-group">
+                <label>Familiar Directo (Nombre y Teléfono)</label>
+                <input type="text" id="input-contacto-emergencia" placeholder="Ej: Maria Perez - 11 1234-5678">
+            </div>
+            <div class="form-group">
+                <label>Obra Social / Prepaga</label>
+                <input type="text" id="input-obrasocial" placeholder="Ej: OSDE 210">
+            </div>
+            <div class="form-group">
+                <label>Número de Emergencia de Prepaga</label>
+                <input type="tel" id="input-tel-prepaga" placeholder="0800-XXX-XXXX">
+            </div>
+        </div>
+
+        <button class="btn-save" id="btn-save-ficha">GUARDAR FICHA MÉDICA</button>
+    </main>
+
+    <nav class="bottom-nav">
+        <a href="dashboard-paciente.html" class="nav-item">
+            <div class="nav-icon-wrapper"><i class="fa-solid fa-compass"></i></div>
+            <span>Explorar</span>
+        </a>
+        <a href="turnos-paciente.html" class="nav-item">
+            <div class="nav-icon-wrapper"><i class="fa-solid fa-calendar-day"></i></div>
+            <span>Turnos</span>
+        </a>
+        <a href="historial-paciente.html" class="nav-item">
+            <div class="nav-icon-wrapper"><i class="fa-solid fa-clock-rotate-left"></i></div>
+            <span>Historial</span>
+        </a>
+        <a href="chats-paciente.html" class="nav-item">
+            <div class="nav-icon-wrapper">
+                <i class="fa-solid fa-comments"></i>
+                <span class="nav-badge-icon">1</span>
+            </div>
+            <span>Mensajes</span>
+        </a>
+    </nav>
+
+    <script>
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('active');
+            document.getElementById('overlay-sidebar').classList.toggle('active');
+        }
+    </script>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/12.12.1/firebase-app.js";
+        import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/12.12.1/firebase-auth.js";
+        import { getFirestore, doc, getDoc, updateDoc } from "https://www.gstatic.com/firebasejs/12.12.1/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyCLq0tqrQIk2gyTzwvTm5PjagUnsInf67M",
+            authDomain: "cuida-go.firebaseapp.com",
+            projectId: "cuida-go",
+            storageBucket: "cuida-go.firebasestorage.app",
+            messagingSenderId: "375139093568",
+            appId: "1:375139093568:web:d78abb7e1ba9f0a74123a5",
+            measurementId: "G-KWETH246FF"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        let uidActual = null;
+
+        // 1. CARGA INMEDIATA DESDE MEMORIA (UX)
+        const cache = localStorage.getItem('user_data_cache');
+        if (cache) {
+            const d = JSON.parse(cache);
+            document.getElementById('header-greeting').innerText = `¡Hola, ${d.nombre.split(' ')[0]}!`;
+            document.getElementById('header-location').innerText = d.localidad || 'Buenos Aires';
+            document.getElementById('header-profile-btn').style.backgroundImage = `url('${d.foto}')`;
+            document.getElementById('sidebar-name').innerText = d.nombre;
+            document.getElementById('sidebar-img').src = d.foto;
+        }
+
+        onAuthStateChanged(auth, async (user) => {
+            if (!user) { window.location.href = 'index.html'; return; }
+            uidActual = user.uid;
+            
+            const docRef = doc(db, "pacientes", user.uid);
+            const docSnap = await getDoc(docRef);
+
+            if (docSnap.exists()) {
+                const data = docSnap.data();
+                
+                // Sincronizar Caché de Perfil
+                const infoCache = { nombre: data.nombre, foto: user.photoURL || 'https://randomuser.me/api/portraits/men/46.jpg', localidad: data.localidad };
+                localStorage.setItem('user_data_cache', JSON.stringify(infoCache));
+                
+                document.getElementById('header-greeting').innerText = `¡Hola, ${data.nombre.split(' ')[0]}!`;
+                document.getElementById('header-location').innerText = data.localidad || 'Buenos Aires';
+                document.getElementById('header-profile-btn').style.backgroundImage = `url('${infoCache.foto}')`;
+                document.getElementById('sidebar-name').innerText = data.nombre;
+                document.getElementById('sidebar-img').src = infoCache.foto;
+
+                // Rellenar Ficha Médica
+                document.getElementById('input-nombre').value = data.nombre || '';
+                document.getElementById('input-dni').value = data.dni || '';
+                document.getElementById('input-nacimiento').value = data.nacimiento || '';
+                
+                document.getElementById('input-sangre').value = data.grupoSanguineo || '';
+                document.getElementById('input-alergias').value = data.alergias || '';
+                document.getElementById('input-enfermedades').value = data.enfermedades || '';
+                document.getElementById('input-contacto-emergencia').value = data.contactoEmergencia || '';
+                document.getElementById('input-obrasocial').value = data.obraSocial || '';
+                document.getElementById('input-tel-prepaga').value = data.telPrepaga || '';
+            }
+        });
+
+        // 3. GUARDAR FICHA EN FIRESTORE
+        document.getElementById('btn-save-ficha').onclick = async () => {
+            const btn = document.getElementById('btn-save-ficha');
+            const originalText = btn.innerText;
+
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Guardando...';
+
+            try {
+                const userRef = doc(db, "pacientes", uidActual);
+                await updateDoc(userRef, {
+                    grupoSanguineo: document.getElementById('input-sangre').value,
+                    alergias: document.getElementById('input-alergias').value,
+                    enfermedades: document.getElementById('input-enfermedades').value,
+                    contactoEmergencia: document.getElementById('input-contacto-emergencia').value,
+                    obraSocial: document.getElementById('input-obrasocial').value,
+                    telPrepaga: document.getElementById('input-tel-prepaga').value
+                });
+
+                // Éxito visual
+                btn.style.background = "var(--verde-online)";
+                btn.innerText = "¡FICHA GUARDADA!";
+                setTimeout(() => {
+                    btn.style.background = "var(--verde-logo)";
+                    btn.innerText = originalText;
+                    btn.disabled = false;
+                }, 2000);
+
+            } catch (e) {
+                alert("Error al guardar la ficha.");
+                btn.disabled = false;
+                btn.innerText = originalText;
+            }
+        };
+
+        document.getElementById('btn-cerrar-sesion').onclick = () => {
+            localStorage.removeItem('user_data_cache');
+            signOut(auth).then(() => { window.location.href = 'index.html'; });
+        };
+    </script>
+</body>
+</html>

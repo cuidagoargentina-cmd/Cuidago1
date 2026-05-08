@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Cuida Go - Servicio Activo</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <style>
+        :root {
+            --verde-logo: #1a535c; 
+            --rojo-logo: #b71c1c;  
+            --fondo-oscuro: #0f172a; 
+            --blanco: #ffffff;
+            --texto-oscuro: #0f172a;
+            --gris-texto: #64748b;
+            --azul-servicio: #0ea5e9;
+            --verde-exito: #10b981;
+            --borde: #e2e8f0;
+            --shadow-soft: 0 10px 25px -5px rgba(0, 0, 0, 0.04);
+        }
+
+        body, html { 
+            margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', sans-serif; 
+            background-color: var(--fondo-oscuro); 
+            height: 100vh; display: flex; flex-direction: column; overflow: hidden;
+        }
+
+        /* --- ALERTAS PERSONALIZADAS --- */
+        .custom-alert {
+            position: fixed; top: 20px; left: 50%; transform: translateX(-50%) translateY(-150px);
+            background: var(--blanco); padding: 20px 25px; border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.25); z-index: 5000;
+            display: flex; flex-direction: column; align-items: center; text-align: center;
+            width: 85%; max-width: 320px; transition: 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            opacity: 0; pointer-events: none;
+        }
+        .custom-alert.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+        .alert-icon { width: 55px; height: 55px; border-radius: 50%; display: flex; justify-content: center; align-items: center; font-size: 1.6rem; margin-bottom: 15px; color: white; }
+        .alert-icon.success { background: var(--verde-exito); box-shadow: 0 8px 20px rgba(16, 185, 129, 0.3); }
+        .alert-icon.error { background: var(--rojo-logo); box-shadow: 0 8px 20px rgba(183, 28, 28, 0.3); }
+        .custom-alert h3 { margin: 0 0 8px 0; color: var(--texto-oscuro); font-weight: 800; font-size: 1.1rem; }
+        .custom-alert p { margin: 0; color: var(--gris-texto); font-size: 0.9rem; font-weight: 500; }
+
+        /* --- HEADER --- */
+        .header-minimal { padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; background: var(--fondo-oscuro); z-index: 1000; flex-shrink: 0; }
+        .brand-group { display: flex; align-items: center; gap: 12px; }
+        .brand-logo { background: var(--blanco); padding: 6px 12px; border-radius: 14px; display: flex; align-items: center; justify-content: center; }
+        .brand-logo img { height: 40px; width: auto; }
+        .btn-back { background: rgba(255,255,255,0.1); border: none; width: 38px; height: 38px; border-radius: 12px; color: var(--blanco); cursor: pointer; }
+
+        .user-info-group { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+        .greeting-texts { text-align: right; }
+        .greeting-texts h1 { margin: 0; font-size: 1.05rem; font-weight: 800; color: var(--blanco); }
+        .status-toggle { font-size: 0.7rem; color: var(--azul-servicio); font-weight: 700; }
+        .profile-btn { width: 44px; height: 44px; border-radius: 14px; background: url('https://randomuser.me/api/portraits/men/32.jpg') center/cover; position: relative; border: 2px solid var(--fondo-oscuro); }
+        .status-dot { position: absolute; bottom: -2px; right: -2px; width: 12px; height: 12px; background: var(--azul-servicio); border-radius: 50%; border: 2px solid var(--fondo-oscuro); }
+
+        /* --- SIDEBAR IDENTICO AL DASHBOARD --- */
+        .sidebar-right { 
+            position: fixed; top: 0; right: -100%; width: 300px; height: 100%; 
+            background: var(--blanco); z-index: 4000; transition: 0.4s cubic-bezier(0.4, 0, 0.2, 1); 
+            box-shadow: -10px 0 30px rgba(0,0,0,0.1); padding: 30px 25px; 
+            display: flex; flex-direction: column;
+        }
+        .sidebar-right.active { right: 0; }
+        
+        .sidebar-header {
+            display: flex; align-items: center; gap: 15px; margin-bottom: 25px; 
+            padding-bottom: 20px; border-bottom: 1px solid #f1f5f9; position: relative;
+        }
+        .sidebar-avatar { width: 55px; height: 55px; border-radius: 16px; object-fit: cover; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+        .sidebar-user-info h3 { margin: 0; font-size: 1.1rem; font-weight: 800; color: var(--texto-oscuro); }
+        .sidebar-user-info p { margin: 2px 0 0; font-size: 0.75rem; color: var(--verde-logo); font-weight: 700; }
+        .btn-close-sidebar {
+            position: absolute; top: -5px; right: -5px; background: transparent; border: none; 
+            font-size: 1.2rem; color: #cbd5e1; cursor: pointer; transition: 0.2s;
+        }
+        .btn-close-sidebar:active { transform: scale(0.9); }
+
+        .side-section-title { font-size: 0.75rem; font-weight: 800; color: var(--gris-texto); text-transform: uppercase; margin-bottom: 5px; letter-spacing: 0.5px; margin-top: 25px; }
+        .side-menu-list { flex: 1; overflow-y: auto; }
+        .side-menu-item { 
+            padding: 14px 0; border-bottom: 1px solid #f8fafc; display: flex; 
+            align-items: center; justify-content: space-between; color: var(--texto-oscuro); 
+            text-decoration: none; font-weight: 700; font-size: 0.95rem; transition: 0.2s;
+        }
+        .side-menu-item span { display: flex; align-items: center; gap: 12px; }
+        .side-menu-item span i { width: 20px; font-size: 1.1rem; text-align: center; }
+
+        /* --- CONTENEDOR PRINCIPAL --- */
+        .main-container { flex-grow: 1; overflow-y: auto; display: flex; flex-direction: column; position: relative; }
+
+        /* --- MAPA --- */
+        .map-container { height: 300px; width: 100%; position: relative; flex-shrink: 0; }
+        #map-route { height: 100%; width: 100%; z-index: 1; }
+        .eta-badge { position: absolute; top: 15px; left: 50%; transform: translateX(-50%); background: var(--verde-logo); color: white; padding: 8px 16px; border-radius: 30px; font-weight: 700; font-size: 0.8rem; z-index: 10; }
+
+        /* --- PANEL DE ACCIÓN --- */
+        .action-panel { background: var(--fondo-oscuro); border-radius: 30px 30px 0 0; margin-top: -30px; position: relative; z-index: 1000; padding: 25px 20px 130px 20px; flex-grow: 1; }
+
+        /* TARJETA DEL PACIENTE */
+        .patient-card { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; padding-bottom: 20px; border-bottom: 1px solid rgba(255,255,255,0.1); }
+        .patient-card-left { display: flex; align-items: center; gap: 12px; }
+        .patient-card img { width: 55px; height: 55px; border-radius: 16px; object-fit: cover; }
+        .patient-info h3 { margin: 0; font-size: 1.1rem; font-weight: 800; color: var(--blanco); }
+        .patient-info p { margin: 3px 0 0; color: #cbd5e1; font-size: 0.8rem; }
+        
+        .contact-btns { display: flex; gap: 8px; margin-left: 5px; }
+        .btn-chat, .btn-call { width: 42px; height: 42px; border-radius: 12px; border: none; font-size: 1.1rem; display: flex; justify-content: center; align-items: center; cursor: pointer; transition: 0.2s; }
+        .btn-chat { background: rgba(34, 197, 94, 0.15); color: #4ade80; }
+        .btn-call { background: rgba(14, 165, 233, 0.15); color: #38bdf8; }
+        
+        .btn-cancelar-servicio { 
+            background: rgba(239, 68, 68, 0.1); 
+            border: 1px solid rgba(239, 68, 68, 0.3); 
+            color: #ef4444; 
+            width: 42px; 
+            height: 42px; 
+            border-radius: 12px; 
+            font-size: 1.1rem; 
+            font-weight: 800; 
+            cursor: pointer; 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            transition: 0.3s; 
+        }
+        .btn-cancelar-servicio:active { transform: scale(0.95); }
+
+        /* CAJA DE DIRECCIÓN */
+        .address-box { background: var(--blanco); padding: 15px; border-radius: 16px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; }
+        .address-left { display: flex; gap: 12px; align-items: center; }
+        .address-left i { color: var(--rojo-logo); font-size: 1.2rem; }
+        .address-left p { margin: 0; font-size: 0.95rem; font-weight: 800; color: var(--texto-oscuro); }
+        .address-left span { font-size: 0.8rem; color: var(--gris-texto); font-weight: 500;}
+        .btn-map { background: #e0f2fe; color: #0284c7; width: 45px; height: 45px; border-radius: 12px; border: none; font-size: 1.2rem; display: flex; justify-content: center; align-items: center; cursor: pointer; transition: 0.2s; }
+
+        /* MÓDULO DE SOLICITUD */
+        .request-details { background: var(--blanco); padding: 20px; border-radius: 16px; margin-bottom: 20px; }
+        .details-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; border-bottom: 1px solid #f1f5f9; padding-bottom: 15px; }
+        .details-header h4 { margin: 0; font-size: 0.95rem; font-weight: 800; color: var(--texto-oscuro); }
+        .btn-ficha { background: #f1f5f9; color: var(--verde-logo); border: none; padding: 8px 14px; border-radius: 10px; font-size: 0.75rem; font-weight: 800; cursor: pointer; }
+
+        .data-row { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 15px; border-bottom: 1px solid #f1f5f9; padding-bottom: 15px; }
+        .icon-box { width: 40px; height: 40px; background: #f8fafc; border-radius: 12px; display: flex; justify-content: center; align-items: center; color: var(--verde-logo); font-size: 1.1rem; flex-shrink: 0; }
+        .data-content h4 { font-size: 0.75rem; color: #64748b; text-transform: uppercase; margin-bottom: 8px; font-weight: 700; margin-top: 0; }
+        
+        .patient-note { background: #f1f5f9; padding: 12px; border-radius: 12px; font-size: 0.85rem; font-style: italic; color: var(--texto-oscuro); border: 1px solid var(--borde); font-weight: 500; line-height: 1.4; }
+
+        .insumos-lista { margin-top: 10px; padding: 15px 15px 15px 35px; background: #f1f5f9; border: 1px solid var(--borde); border-radius: 16px; column-count: 2; column-gap: 20px; list-style-type: disc; }
+        .insumos-lista li { font-size: 0.82rem; color: var(--verde-logo); font-weight: 700; margin-bottom: 5px; break-inside: avoid; line-height: 1.3; }
+
+        /* --- BARRA INFERIOR FLOTANTE --- */
+        .bottom-action-container { 
+            position: fixed; bottom: 0; left: 0; right: 0; 
+            background: transparent; 
+            padding: 15px 20px 25px 20px; 
+            z-index: 2000; 
+            pointer-events: none; 
+        }
+        
+        .btn-arribo {
+            pointer-events: auto; 
+            width: 100%; height: 75px; 
+            background: var(--verde-logo); 
+            color: white; 
+            border: none; border-radius: 24px; font-size: 1rem; font-weight: 800;
+            text-transform: uppercase; display: flex; justify-content: center; align-items: center;
+            gap: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.3); cursor: pointer; transition: 0.3s;
+        }
+
+        /* --- MODALES --- */
+        .overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); backdrop-filter: blur(4px); z-index: 2999; display: none; }
+        .overlay.active { display: block; }
+
+        .bottom-sheet { position: fixed; bottom: -100%; left: 0; width: 100%; background: var(--blanco); border-radius: 30px 30px 0 0; padding: 25px; z-index: 3000; transition: 0.4s ease-out; box-sizing: border-box; max-height: 90vh; overflow-y: auto; }
+        .bottom-sheet.active { bottom: 0; }
+
+        .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 1px solid #f1f5f9; padding-bottom: 15px;}
+        .modal-header h3 { margin: 0; font-size: 1.2rem; color: var(--texto-oscuro); font-weight: 800; }
+        .modal-header button { background: transparent; border: none; color: var(--gris-texto); font-size: 1.5rem; cursor: pointer; }
+        
+        /* ESTILOS MODAL CANCELAR */
+        .cancel-reason-btn { display: flex; align-items: center; justify-content: space-between; width: 100%; text-align: left; background: #f8fafc; border: 2px solid #e2e8f0; padding: 16px; border-radius: 14px; margin-bottom: 10px; font-weight: 700; color: var(--texto-oscuro); cursor: pointer; transition: 0.2s; font-size: 0.95rem; }
+        .cancel-reason-btn.active { border-color: var(--rojo-logo); background: #fef2f2; color: var(--rojo-logo); }
+        .btn-confirm-cancel { width: 100%; background: var(--rojo-logo); color: white; border: none; padding: 18px; border-radius: 16px; font-weight: 800; font-size: 1rem; margin-top: 15px; cursor: pointer; opacity: 0.5; pointer-events: none; transition: 0.3s; }
+        .btn-confirm-cancel.enabled { opacity: 1; pointer-events: auto; }
+
+        .pin-container { text-align: center; padding: 10px 0 20px 0; }
+        .pin-container p { font-size: 0.9rem; color: var(--gris-texto); margin-bottom: 25px; font-weight: 600; }
+        .pin-inputs { display: flex; justify-content: center; gap: 15px; }
+        .pin-field { width: 55px; height: 65px; border: 2px solid #e2e8f0; border-radius: 16px; text-align: center; font-size: 1.8rem; font-weight: 800; color: var(--verde-logo); background: #f8fafc; outline: none; transition: 0.3s; }
+        .pin-field:focus { border-color: var(--verde-logo); background: white; box-shadow: 0 0 0 4px rgba(26, 83, 92, 0.1); }
+
+        /* ESTILOS FICHA MÉDICA COMPLETA */
+        .ficha-content-scroll { max-height: 60vh; overflow-y: auto; padding-right: 5px; }
+        .ficha-section-title { font-size: 0.85rem; font-weight: 800; color: var(--verde-logo); text-transform: uppercase; border-bottom: 1px solid #e2e8f0; padding-bottom: 5px; margin: 20px 0 10px 0; }
+        .ficha-section-title:first-child { margin-top: 0; }
+        .ficha-content-scroll p { margin: 0 0 10px 0; font-size: 0.95rem; color: #475569; line-height: 1.4; display: flex; flex-direction: column; }
+        .ficha-content-scroll strong { color: var(--texto-oscuro); font-weight: 800; font-size: 0.8rem; margin-bottom: 2px; }
+        .tag-alergia { background: #fee2e2; color: #b71c1c; padding: 3px 8px; border-radius: 6px; font-size: 0.8rem; font-weight: 800; display: inline-block; width: max-content; margin-top: 3px; }
+
+    </style>
+</head>
+<body>
+
+    <div id="custom-alert" class="custom-alert">
+        <div class="alert-icon" id="alert-icon"></div>
+        <h3 id="alert-title">Título</h3>
+        <p id="alert-message">Mensaje</p>
+    </div>
+
+    <div class="overlay" id="overlay" onclick="cerrarTodo()"></div>
+
+    <nav class="sidebar-right" id="sidebar">
+        <div class="sidebar-header">
+            <img src="https://randomuser.me/api/portraits/men/32.jpg" alt="Foto Perfil" class="sidebar-avatar">
+            <div class="sidebar-user-info">
+                <h3>Alejo</h3>
+                <p><i class="fa-solid fa-certificate"></i> Enfermero Profesional</p>
+            </div>
+            <button class="btn-close-sidebar" onclick="toggleMenu()"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+
+        <div class="side-menu-list">
+            <a href="perfil-enfermero.html" class="side-menu-item">
+                <span><i class="fa-solid fa-circle-user" style="color: var(--verde-logo);"></i> Mi Perfil</span>
+                <i class="fa-solid fa-chevron-right" style="font-size:0.7rem; color:#ccc;"></i>
+            </a>
+
+            <a href="#" class="side-menu-item" onclick="switchEstado()">
+                <span><i id="side-toggle-icon" class="fa-solid fa-toggle-on" style="color: var(--azul-servicio);"></i> Cambiar Estado</span>
+                <div id="side-status-text" style="font-size: 0.75rem; color: var(--azul-servicio);">En Servicio</div>
+            </a>
+
+            <a href="notificaciones-enfermero.html" class="side-menu-item">
+                <span><i class="fa-solid fa-bell" style="color: var(--verde-logo);"></i> Centro de Notificaciones</span>
+                <i class="fa-solid fa-chevron-right" style="font-size:0.7rem; color:#ccc;"></i>
+            </a>
+
+            <div class="side-section-title">Soporte y Ayuda</div>
+
+            <a href="ayuda-enfermero.html" class="side-menu-item">
+                <span><i class="fa-regular fa-circle-question" style="color: var(--verde-logo);"></i> Centro de Ayuda</span>
+                <i class="fa-solid fa-chevron-right" style="font-size:0.7rem; color:#ccc;"></i>
+            </a>
+
+            <a href="terminos-enfermero.html" class="side-menu-item">
+                <span><i class="fa-solid fa-file-contract" style="color: var(--verde-logo);"></i> Términos y condiciones</span>
+                <i class="fa-solid fa-chevron-right" style="font-size:0.7rem; color:#ccc;"></i>
+            </a>
+            
+            <a href="#" class="side-menu-item" style="margin-top: 30px; color: var(--rojo-logo); border-bottom: none;" onclick="alert('Cerrando sesión...')">
+                <span><i class="fa-solid fa-arrow-right-from-bracket"></i> Cerrar Sesión</span>
+            </a>
+        </div>
+    </nav>
+
+    <header class="header-minimal">
+        <div class="brand-group">
+            <button class="btn-back" onclick="window.history.back()"><i class="fa-solid fa-arrow-left"></i></button>
+            <div class="brand-logo"><img src="logo.png" alt="Logo"></div>
+        </div>
+        <div class="user-info-group" onclick="toggleMenu()">
+            <div class="greeting-texts">
+                <h1>¡Hola, Alejo!</h1>
+                <div class="status-toggle" id="status-text">En Servicio</div>
+            </div>
+            <div class="profile-btn">
+                <div class="status-dot" id="status-dot"></div>
+            </div>
+            <i class="fa-solid fa-chevron-down" style="font-size: 0.8rem; color: #cbd5e1; margin-left: 5px;"></i>
+        </div>
+    </header>
+
+    <div class="main-container">
+        <div class="map-container">
+            <div class="eta-badge"><i class="fa-solid fa-car"></i> Llegando en 12 min</div>
+            <div id="map-route"></div>
+        </div>
+
+        <div class="action-panel">
+            
+            <div class="patient-card">
+                <div class="patient-card-left">
+                    <img src="https://randomuser.me/api/portraits/women/65.jpg" alt="Foto Paciente">
+                    <div class="patient-info">
+                        <h3>Marta Sosa</h3>
+                        <p>Paciente</p>
+                    </div>
+                    <div class="contact-btns">
+                        <button class="btn-chat" onclick="window.location.href='chat-privado.html'"><i class="fa-solid fa-message"></i></button>
+                        <button class="btn-call"><i class="fa-solid fa-phone"></i></button>
+                    </div>
+                </div>
+                <button class="btn-cancelar-servicio" onclick="abrirModalCancelar()">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="address-box">
+                <div class="address-left">
+                    <i class="fa-solid fa-location-dot"></i>
+                    <div>
+                        <p>Av. Callao 1234, Piso 4B</p>
+                        <span>Recoleta, CABA.</span>
+                    </div>
+                </div>
+                <button class="btn-map" onclick="abrirGoogleMaps()"><i class="fa-solid fa-location-arrow"></i></button>
+            </div>
+
+            <div class="request-details">
+                <div class="details-header">
+                    <h4>Detalle del Trabajo</h4>
+                    <button class="btn-ficha" onclick="abrirFichaMedica()"><i class="fa-solid fa-notes-medical"></i> Ficha Médica</button>
+                </div>
+                
+                <div class="data-row" style="display: block;">
+                    <div style="display: flex; gap: 12px;">
+                        <div class="icon-box"><i class="fa-solid fa-kit-medical"></i></div>
+                        <div class="data-content" style="width: 100%;">
+                            <h4>Servicios requeridos</h4>
+                            <p id="lista-servicios-alerta" style="margin: 0;">
+                                <span style="color:var(--verde-logo); font-weight:800;">• Curación compleja</span><br>
+                                <span style="color:var(--verde-logo); font-weight:800;">• Vía intravenosa</span><br>
+                                <span style="color:var(--verde-logo); font-weight:800;">• Baño en cama</span>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="data-row">
+                    <div class="icon-box"><i class="fa-solid fa-comment-medical"></i></div>
+                    <div class="data-content" style="width: 100%;">
+                        <h4>Nota del Paciente</h4>
+                        <div class="patient-note" style="display: block; margin: 0;">
+                            "Mi papá está postrado y la herida es profunda. Por favor traer todo lo necesario para la vía, además de los elementos de curación. Timbre 2B."
+                        </div>
+                    </div>
+                </div>
+
+                <div class="data-row" style="border-bottom: none; padding-bottom: 0;">
+                    <div class="icon-box"><i class="fa-solid fa-box-open"></i></div>
+                    <div class="data-content" style="width: 100%;">
+                        <h4>Materiales a llevar</h4>
+                        <p id="alerta-estado-materiales" style="color:var(--rojo-logo); font-weight:800; font-size: 0.85rem; margin: 0;">El paciente NO cuenta con insumos.</p>
+                        <ul id="contenedor-insumos-confirmados" class="insumos-lista" style="display: block;">
+                            <li>Guantes</li>
+                            <li>Alcohol</li>
+                            <li>Vaselina</li>
+                            <li>Gasas</li>
+                            <li>Tijeras</li>
+                            <li>Vendas</li>
+                            <li>Abbocath</li>
+                            <li>Guía de suero</li>
+                            <li>Solución fisiológica</li>
+                        </ul>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <div class="bottom-action-container">
+        <button class="btn-arribo" id="btn-status" onclick="gestionarLlegada()">
+            <i class="fa-solid fa-location-crosshairs"></i> AVISAR QUE LLEGUÉ AL DOMICILIO
+        </button>
+    </div>
+
+    <div class="bottom-sheet" id="modal-cancelar">
+        <div class="modal-header">
+            <h3 style="color: var(--rojo-logo);"><i class="fa-solid fa-triangle-exclamation"></i> Cancelar Servicio</h3>
+            <button onclick="cerrarTodo()"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div style="margin-bottom: 10px;">
+            <p style="font-size: 0.85rem; color: var(--gris-texto); margin-bottom: 20px; line-height: 1.4;">Por favor, indicanos el motivo de la cancelación. Recordá que cancelar un servicio aceptado afecta tu reputación en la plataforma.</p>
+            
+            <button class="cancel-reason-btn" onclick="seleccionarMotivo(this, 'distancia')">
+                <span>La distancia es muy lejana</span> <i class="fa-solid fa-circle-check" style="display:none;"></i>
+            </button>
+            <button class="cancel-reason-btn" onclick="seleccionarMotivo(this, 'dinero')">
+                <span>El pago no es suficiente</span> <i class="fa-solid fa-circle-check" style="display:none;"></i>
+            </button>
+            <button class="cancel-reason-btn" onclick="seleccionarMotivo(this, 'complejidad')">
+                <span>La complejidad supera lo esperado</span> <i class="fa-solid fa-circle-check" style="display:none;"></i>
+            </button>
+            <button class="cancel-reason-btn" onclick="seleccionarMotivo(this, 'otro')">
+                <span>Otro motivo</span> <i class="fa-solid fa-circle-check" style="display:none;"></i>
+            </button>
+            
+            <button class="btn-confirm-cancel" id="btn-ejecutar-cancelacion" onclick="ejecutarCancelacion()">CONFIRMAR CANCELACIÓN</button>
+        </div>
+    </div>
+
+    <div class="bottom-sheet" id="modal-pin">
+        <div class="modal-header">
+            <h3>Validar Identidad</h3>
+            <button onclick="cerrarTodo()"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="pin-container">
+            <p>Ingresá el PIN de 4 dígitos que te brindará el paciente.</p>
+            <div class="pin-inputs">
+                <input type="number" class="pin-field" maxlength="1" oninput="nextInput(this, 'p2')">
+                <input type="number" class="pin-field" id="p2" maxlength="1" oninput="nextInput(this, 'p3')">
+                <input type="number" class="pin-field" id="p3" maxlength="1" oninput="nextInput(this, 'p4')">
+                <input type="number" class="pin-field" id="p4" maxlength="1" oninput="nextInput(this, '')">
+            </div>
+        </div>
+    </div>
+
+    <div class="bottom-sheet" id="modal-ficha">
+        <div class="modal-header">
+            <h3 style="color: var(--verde-logo);">Ficha Médica: Marta Sosa</h3>
+            <button onclick="cerrarTodo()"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="ficha-content-scroll">
+            
+            <h4 class="ficha-section-title">Datos Personales</h4>
+            <p><strong>Nombre Completo</strong> Marta Sosa</p>
+            <div style="display: flex; gap: 20px;">
+                <p style="flex: 1;"><strong>Edad</strong> 68 años</p>
+                <p style="flex: 1;"><strong>Fecha de Nac.</strong> 10/04/1958</p>
+            </div>
+            <p><strong>Dirección de Atención</strong> Av. Callao 1234, Piso 4B, CABA</p>
+
+            <h4 class="ficha-section-title">Datos de Salud</h4>
+            <div style="display: flex; gap: 20px;">
+                <p style="flex: 1;"><strong>Grupo Sanguíneo</strong> A Rh+</p>
+                <p style="flex: 1;"><strong>Alergias Conocidas</strong> <span class="tag-alergia">Penicilina</span></p>
+            </div>
+            <p><strong>Enfermedades Crónicas / Preexistentes</strong> Hipertensión, Diabetes Tipo II</p>
+            
+            <h4 class="ficha-section-title">Contactos de Emergencia</h4>
+            <p><strong>Familiar Directo</strong> Juan Sosa - 11 4321-8765</p>
+            <div style="display: flex; gap: 20px;">
+                <p style="flex: 1;"><strong>Obra Social / Prepaga</strong> OSDE 310</p>
+                <p style="flex: 1;"><strong>Emergencia Prepaga</strong> 0810-888-7788</p>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- 1. Inicialización de Firebase -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/12.12.1/firebase-app.js";
+        import { getAnalytics } from "https://www.gstatic.com/firebasejs/12.12.1/firebase-analytics.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyCLq0tqrQIk2gyTzwvTm5PjagUnsInf67M",
+            authDomain: "cuida-go.firebaseapp.com",
+            projectId: "cuida-go",
+            storageBucket: "cuida-go.firebasestorage.app",
+            messagingSenderId: "375139093568",
+            appId: "1:375139093568:web:d78abb7e1ba9f0a74123a5",
+            measurementId: "G-KWETH246FF"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const analytics = getAnalytics(app);
+        
+        console.log("Firebase conectado exitosamente en Cuida Go");
+    </script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            let insumosGuardados = localStorage.getItem('insumos_pedido');
+            let estadoMateriales = localStorage.getItem('estado_materiales');
+            
+            if (insumosGuardados && estadoMateriales) {
+                const mensajeEstado = document.getElementById('alerta-estado-materiales');
+                const contenedorInsumos = document.getElementById('contenedor-insumos-confirmados');
+
+                if (estadoMateriales === 'necesito') {
+                    mensajeEstado.innerHTML = "El paciente NO cuenta con insumos.";
+                    mensajeEstado.style.color = "var(--rojo-logo)";
+                } else if (estadoMateriales === 'tengo') {
+                    mensajeEstado.innerHTML = "El paciente CUENTA con los insumos.";
+                    mensajeEstado.style.color = "var(--verde-exito)";
+                }
+
+                const arrayInsumos = JSON.parse(insumosGuardados);
+                if (arrayInsumos.length > 0) {
+                    contenedorInsumos.style.display = 'block';
+                    contenedorInsumos.innerHTML = arrayInsumos.map(insumo => 
+                        `<li>${insumo.charAt(0).toUpperCase() + insumo.slice(1)}</li>`
+                    ).join('');
+                } else {
+                    contenedorInsumos.style.display = 'none';
+                }
+            }
+        });
+
+        var map = L.map('map-route', { zoomControl: false, attributionControl: false }).setView([-34.5960, -58.3880], 15); 
+        L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png').addTo(map);
+
+        let estadoServicio = 'en_viaje'; 
+
+        function mostrarAlerta(tipo, titulo, mensaje) {
+            const alerta = document.getElementById('custom-alert');
+            const icono = document.getElementById('alert-icon');
+            
+            document.getElementById('alert-title').innerText = titulo;
+            document.getElementById('alert-message').innerText = mensaje;
+
+            if (tipo === 'success') {
+                icono.className = 'alert-icon success';
+                icono.innerHTML = '<i class="fa-solid fa-check"></i>';
+            } else {
+                icono.className = 'alert-icon error';
+                icono.innerHTML = '<i class="fa-solid fa-xmark"></i>';
+            }
+
+            alerta.classList.add('show');
+            
+            if (tipo === 'error') {
+                setTimeout(() => { alerta.classList.remove('show'); }, 3000);
+            }
+        }
+
+        function gestionarLlegada() {
+            if (estadoServicio === 'en_viaje') {
+                document.getElementById('overlay').classList.add('active');
+                document.getElementById('modal-pin').classList.add('active');
+                setTimeout(() => document.querySelector('.pin-field').focus(), 400);
+            }
+        }
+
+        function nextInput(current, nextId) {
+            if (current.value.length >= 1) {
+                if (nextId !== '') {
+                    document.getElementById(nextId).focus();
+                } else {
+                    validarPin();
+                }
+            }
+        }
+
+        function validarPin() {
+            const pins = document.querySelectorAll('.pin-field');
+            let pinIngresado = "";
+            pins.forEach(input => pinIngresado += input.value);
+
+            if (pinIngresado === "4291") {
+                mostrarAlerta('success', '¡Código Validado!', 'Iniciando servicio...');
+                setTimeout(() => {
+                    cerrarTodo();
+                    window.location.href = 'servicio-en-curso-pro.html'; 
+                }, 1500);
+            } else {
+                mostrarAlerta('error', 'Código Incorrecto', 'El PIN no coincide. Verificalo de nuevo.');
+                pins.forEach(input => input.value = "");
+                pins[0].focus();
+            }
+        }
+
+        function cerrarTodo() {
+            document.getElementById('overlay').classList.remove('active');
+            document.getElementById('modal-pin').classList.remove('active');
+            document.getElementById('modal-ficha').classList.remove('active');
+            document.getElementById('modal-cancelar').classList.remove('active');
+            document.getElementById('sidebar').classList.remove('active');
+        }
+
+        function abrirFichaMedica() {
+            document.getElementById('overlay').classList.add('active');
+            document.getElementById('modal-ficha').classList.add('active');
+        }
+
+        function toggleMenu() {
+            document.getElementById('sidebar').classList.toggle('active');
+            document.getElementById('overlay').classList.toggle('active');
+        }
+
+        let motivoCancelacion = null;
+
+        function abrirModalCancelar() {
+            document.getElementById('overlay').classList.add('active');
+            document.getElementById('modal-cancelar').classList.add('active');
+        }
+
+        function seleccionarMotivo(btn, motivo) {
+            document.querySelectorAll('.cancel-reason-btn').forEach(b => {
+                b.classList.remove('active');
+                b.querySelector('i').style.display = 'none';
+            });
+            btn.classList.add('active');
+            btn.querySelector('i').style.display = 'block';
+            motivoCancelacion = motivo;
+            
+            document.getElementById('btn-ejecutar-cancelacion').classList.add('enabled');
+        }
+
+        function ejecutarCancelacion() {
+            if(motivoCancelacion) {
+                cerrarTodo();
+                mostrarAlerta('error', 'Servicio Cancelado', 'Notificaremos al paciente y reasignaremos el caso.');
+                setTimeout(() => { window.location.href = 'dashboard-enfermero.html'; }, 2500);
+            }
+        }
+
+        function abrirGoogleMaps() { window.open('https://maps.google.com', '_blank'); }
+
+        let estaOnline = true;
+        function switchEstado() {
+            estaOnline = !estaOnline;
+            const dot = document.getElementById('status-dot');
+            const text = document.getElementById('status-text');
+            const sideIcon = document.getElementById('side-toggle-icon');
+            const sideText = document.getElementById('side-status-text');
+
+            if (estaOnline) {
+                dot.style.background = "var(--azul-servicio)"; 
+                text.innerText = "En Servicio"; text.style.color = "var(--azul-servicio)";
+                sideIcon.className = "fa-solid fa-toggle-on"; sideIcon.style.color = "var(--azul-servicio)";
+                sideText.innerText = "En Servicio"; sideText.style.color = "var(--azul-servicio)";
+            } else {
+                dot.style.background = "var(--rojo-logo)";
+                text.innerText = "Offline"; text.style.color = "var(--rojo-logo)";
+                sideIcon.className = "fa-solid fa-toggle-off"; sideIcon.style.color = "var(--rojo-logo)";
+                sideText.innerText = "Offline"; sideText.style.color = "var(--rojo-logo)";
+            }
+            setTimeout(cerrarTodo, 300);
+        }
+    </script>
+</body>
+</html>

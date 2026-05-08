@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Cuida Go Pro - Solicitud Aceptada</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        :root { 
+            --verde-logo: #1a535c; 
+            --verde-accion: #10b981; 
+            --fondo: #0f172a; 
+            --blanco: #ffffff; 
+            --texto: #334155; 
+            --gris-suave: #94a3b8;
+            --borde: #e2e8f0; 
+            --rojo-logo: #b71c1c; 
+        }
+        
+        body, html { 
+            font-family: 'Plus Jakarta Sans', sans-serif; 
+            background-color: var(--fondo); 
+            min-height: 100vh; width: 100%; 
+            display: flex; flex-direction: column; 
+            align-items: center; justify-content: center; 
+            padding: 20px 0;
+        }
+
+        .success-ring { 
+            width: 70px; height: 70px; background: var(--verde-accion); 
+            border-radius: 50%; display: flex; justify-content: center; align-items: center; 
+            margin: 0 auto 15px auto; color: white; font-size: 2rem; 
+            box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); animation: pulse-ring 1.5s infinite; 
+        }
+        @keyframes pulse-ring { 
+            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); } 
+            70% { transform: scale(1); box-shadow: 0 0 0 20px rgba(16, 185, 129, 0); } 
+            100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); } 
+        }
+
+        .header-title { color: var(--blanco); font-size: 1.3rem; font-weight: 800; text-align: center; margin-bottom: 5px; }
+        .header-subtitle { color: var(--gris-suave); font-size: 0.85rem; text-align: center; margin-bottom: 20px; }
+
+        .request-card { 
+            background: var(--blanco); width: 90%; max-width: 400px; 
+            border-radius: 24px; padding: 25px; box-shadow: 0 20px 40px rgba(0,0,0,0.3); 
+            animation: slideUp 0.5s ease-out; 
+        }
+        @keyframes slideUp { from { transform: translateY(50px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+        .data-row { display: flex; align-items: center; gap: 12px; margin-bottom: 15px; border-bottom: 1px solid #f1f5f9; padding-bottom: 15px; }
+        .icon-box { width: 40px; height: 40px; background: #f8fafc; border-radius: 12px; display: flex; justify-content: center; align-items: center; color: var(--verde-logo); font-size: 1.1rem; flex-shrink: 0; }
+        .icon-user { border-radius: 50%; border: 2px solid var(--borde); overflow: hidden; }
+        .icon-user img { width: 100%; height: 100%; object-fit: cover; }
+        
+        .data-content h4 { font-size: 0.75rem; color: #64748b; text-transform: uppercase; margin-bottom: 4px; font-weight: 700; }
+        .data-content p { font-size: 1rem; color: var(--texto); font-weight: 800; }
+
+        .lista-puntos { list-style: none; margin-top: 5px; }
+        .lista-puntos li { color: var(--verde-logo); font-weight: 700; font-size: 0.9rem; margin-bottom: 3px; display: flex; align-items: center; gap: 8px; }
+        .lista-puntos li::before { content: "•"; font-size: 1.2rem; }
+
+        .insumos-lista { 
+            margin-top: 10px; padding: 12px 12px 12px 25px; 
+            background: #f1f5f9; border: 1px solid var(--borde); 
+            border-radius: 16px; column-count: 2; column-gap: 15px; 
+        }
+        .insumos-lista li { font-size: 0.8rem; color: var(--verde-logo); font-weight: 700; margin-bottom: 4px; break-inside: avoid; }
+
+        /* BLOQUE DE INCENTIVO (Sin puntos y más chico) */
+        .incentive-box { 
+            background: #ecfdf5; border: 1px solid var(--verde-accion); 
+            border-radius: 16px; padding: 12px; margin-top: 20px; text-align: center;
+        }
+        .incentive-box .label-ganancia { font-size: 0.7rem; font-weight: 800; color: #059669; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 2px; display: block; }
+        .incentive-box .amount { font-size: 1.2rem; font-weight: 800; color: #047857; display: block; }
+
+        .btn-action { 
+            width: 90%; max-width: 400px; padding: 20px; background: var(--verde-accion); 
+            color: white; border: none; border-radius: 18px; 
+            font-size: 1.1rem; font-weight: 800; 
+            display: flex; justify-content: center; align-items: center; gap: 10px; 
+            cursor: pointer; box-shadow: 0 10px 25px rgba(16, 185, 129, 0.3); margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="success-ring"><i class="fa-solid fa-check"></i></div>
+    <h1 class="header-title">¡Oferta Aceptada!</h1>
+    <p class="header-subtitle">Todo listo para iniciar el servicio.</p>
+
+    <div class="request-card">
+        
+        <div class="data-row">
+            <div class="icon-box icon-user">
+                <img src="https://randomuser.me/api/portraits/men/46.jpg" alt="Paciente">
+            </div>
+            <div class="data-content">
+                <h4>Paciente</h4>
+                <p>Alejo (Paciente)</p>
+            </div>
+        </div>
+
+        <div class="data-row">
+            <div class="icon-box"><i class="fa-solid fa-location-dot"></i></div>
+            <div class="data-content">
+                <h4>Dirección</h4>
+                <p>Av. Callao 1234, Piso 5 B</p>
+            </div>
+        </div>
+
+        <div class="data-row" style="display: block; border-bottom: 1px solid #f1f5f9; padding-bottom: 15px;">
+            <div style="display: flex; gap: 12px; margin-bottom: 5px;">
+                <div class="icon-box"><i class="fa-solid fa-kit-medical"></i></div>
+                <div class="data-content">
+                    <h4>Servicios</h4>
+                    <ul class="lista-puntos">
+                        <li>Visita Base</li>
+                        <li>Vía intramuscular</li>
+                        <li>Curación compleja</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div style="margin-top: 15px;">
+            <div style="display: flex; gap: 12px; align-items: center;">
+                <div class="icon-box"><i class="fa-solid fa-box-open"></i></div>
+                <div class="data-content">
+                    <h4>Materiales</h4>
+                    <p style="color:var(--rojo-logo); font-weight:800; font-size: 0.85rem; margin-top: 2px;">El paciente NO cuenta con insumos.</p>
+                </div>
+            </div>
+            <ul class="insumos-lista">
+                <li>Guantes</li>
+                <li>Alcohol</li>
+                <li>Vaselina</li>
+                <li>Gasas</li>
+                <li>Tijeras</li>
+                <li>Vendas</li>
+            </ul>
+        </div>
+
+        <div class="incentive-box">
+            <span class="label-ganancia">Tu Ganancia Neta</span>
+            <span class="amount">$77.900</span>
+        </div>
+
+    </div>
+
+    <button class="btn-action" onclick="window.location.href='servicio-activo.html'">
+        <i class="fa-solid fa-play"></i> INICIAR RECORRIDO
+    </button>
+
+    <!-- 1. Inicialización de Firebase -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/12.12.1/firebase-app.js";
+        import { getAnalytics } from "https://www.gstatic.com/firebasejs/12.12.1/firebase-analytics.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyCLq0tqrQIk2gyTzwvTm5PjagUnsInf67M",
+            authDomain: "cuida-go.firebaseapp.com",
+            projectId: "cuida-go",
+            storageBucket: "cuida-go.firebasestorage.app",
+            messagingSenderId: "375139093568",
+            appId: "1:375139093568:web:d78abb7e1ba9f0a74123a5",
+            measurementId: "G-KWETH246FF"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const analytics = getAnalytics(app);
+        
+        // Log opcional para verificar en consola que cargó bien
+        console.log("Firebase conectado exitosamente en Cuida Go");
+    </script>
+
+</body>
+</html>

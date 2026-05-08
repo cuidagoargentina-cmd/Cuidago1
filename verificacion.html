@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cuida Go - Verificación de Cuenta</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --verde-logo: #1a535c; 
+            --rojo-logo: #b71c1c;  
+            --fondo: #f4f7f6;
+            --blanco: #ffffff;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--fondo);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+
+        .card {
+            background: var(--blanco);
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            text-align: center;
+            max-width: 400px;
+            width: 90%;
+        }
+
+        i { font-size: 4rem; color: var(--verde-logo); margin-bottom: 20px; }
+        h2 { color: var(--verde-logo); margin-bottom: 10px; }
+        p { color: #64748b; line-height: 1.5; }
+
+        .btn-ready {
+            background: var(--rojo-logo);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 20px;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .resend {
+            margin-top: 20px;
+            font-size: 0.85rem;
+            color: var(--verde-logo);
+            cursor: pointer;
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="card">
+        <i class="fa-solid fa-envelope-open-text"></i>
+        <h2>¡Casi listo!</h2>
+        <p>Enviamos un correo de verificación a tu cuenta. Por favor, revisá tu bandeja de entrada (y la carpeta de spam) y hacé clic en el enlace para activar tu perfil.</p>
+        
+        <button onclick="checkStatus()" class="btn-ready">YA HICE CLIC EN EL LINK</button>
+        
+        <div class="resend" onclick="reenviarMail()">Reenviar correo de verificación</div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.11.0/firebase-app.js";
+        import { getAuth, sendEmailVerification, reload } from "https://www.gstatic.com/firebasejs/10.11.0/firebase-auth.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyCLq0tqrQIk2gyTzwvTm5PjagUnsInf67M",
+            authDomain: "cuida-go.firebaseapp.com",
+            projectId: "cuida-go",
+            storageBucket: "cuida-go.firebasestorage.app",
+            messagingSenderId: "375139093568",
+            appId: "1:375139093568:web:d78abb7e1ba9f0a74123a5"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+
+        // Función para revisar si ya validó el mail
+        window.checkStatus = async function() {
+            if (auth.currentUser) {
+                await reload(auth.currentUser);
+                if (auth.currentUser.emailVerified) {
+                    alert("¡Cuenta verificada con éxito!");
+                    window.location.href = "dashboard-paciente.html"; // O el que corresponda
+                } else {
+                    alert("Aún no hemos detectado la verificación. Por favor, hacé clic en el link que te enviamos al mail.");
+                }
+            }
+        };
+
+        window.reenviarMail = async function() {
+            if (auth.currentUser) {
+                await sendEmailVerification(auth.currentUser);
+                alert("Correo reenviado. Revisá tu bandeja nuevamente.");
+            }
+        };
+    </script>
+</body>
+</html>

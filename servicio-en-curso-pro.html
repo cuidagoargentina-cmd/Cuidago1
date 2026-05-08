@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Cuida Go Pro - Servicio en Curso</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            /* Brand Colors */
+            --verde-logo: #1a535c; 
+            --rojo-logo: #b71c1c;  
+            --fondo-oscuro: #0f172a; 
+            --blanco: #ffffff;
+            --texto-oscuro: #0f172a;
+            --gris-texto: #64748b;
+            --azul-servicio: #0ea5e9;
+            --verde-exito: #10b981;
+            
+            /* UI Elements */
+            --borde: #e2e8f0;
+            --card-dark-bg: rgba(255, 255, 255, 0.04);
+            --card-dark-border: rgba(255, 255, 255, 0.08);
+            --shadow-soft: 0 10px 25px -5px rgba(0, 0, 0, 0.04);
+            --shadow-glow: 0 0 25px rgba(14, 165, 233, 0.3);
+        }
+
+        body, html { 
+            margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', sans-serif; 
+            background-color: var(--fondo-oscuro); 
+            height: 100vh; display: flex; flex-direction: column; overflow: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* --- HEADER Y MENÚ --- */
+        .header-minimal { padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; background: var(--fondo-oscuro); z-index: 1000; flex-shrink: 0; }
+        .brand-group { display: flex; align-items: center; gap: 12px; }
+        .brand-logo { background: var(--blanco); padding: 6px 12px; border-radius: 14px; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 10px rgba(0,0,0,0.2); }
+        .brand-logo img { height: 40px; width: auto; }
+        .btn-back { background: var(--card-dark-bg); border: 1px solid var(--card-dark-border); width: 40px; height: 40px; border-radius: 12px; color: var(--blanco); cursor: pointer; transition: 0.2s; }
+        .btn-back:active { transform: scale(0.95); }
+
+        .user-info-group { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+        .greeting-texts { text-align: right; }
+        .greeting-texts h1 { margin: 0; font-size: 1.05rem; font-weight: 800; color: var(--blanco); }
+        .status-toggle { font-size: 0.7rem; color: var(--azul-servicio); font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;}
+        .profile-btn { width: 44px; height: 44px; border-radius: 14px; background: url('https://randomuser.me/api/portraits/men/32.jpg') center/cover; position: relative; border: 2px solid var(--card-dark-border); }
+        .status-dot { position: absolute; bottom: -2px; right: -2px; width: 12px; height: 12px; background: var(--azul-servicio); border-radius: 50%; border: 2px solid var(--fondo-oscuro); }
+
+        /* --- SIDEBAR --- */
+        .sidebar-right { 
+            position: fixed; top: 0; right: -100%; width: 300px; height: 100%; 
+            background: var(--blanco); z-index: 4000; transition: 0.4s cubic-bezier(0.4, 0, 0.2, 1); 
+            box-shadow: -10px 0 30px rgba(0,0,0,0.2); padding: 30px 25px; 
+            display: flex; flex-direction: column;
+        }
+        .sidebar-right.active { right: 0; }
+        
+        .sidebar-header { display: flex; align-items: center; gap: 15px; margin-bottom: 25px; padding-bottom: 20px; border-bottom: 1px solid #f1f5f9; position: relative; }
+        .sidebar-avatar { width: 55px; height: 55px; border-radius: 16px; object-fit: cover; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+        .sidebar-user-info h3 { margin: 0; font-size: 1.1rem; font-weight: 800; color: var(--texto-oscuro); }
+        .sidebar-user-info p { margin: 2px 0 0; font-size: 0.75rem; color: var(--verde-logo); font-weight: 700; display: flex; align-items: center; gap: 4px;}
+        .btn-close-sidebar { position: absolute; top: -5px; right: -5px; background: transparent; border: none; font-size: 1.2rem; color: #cbd5e1; cursor: pointer; transition: 0.2s; display: flex; align-items: center; justify-content: center;}
+        
+        .side-section-title { font-size: 0.75rem; font-weight: 800; color: var(--gris-texto); text-transform: uppercase; margin-bottom: 5px; letter-spacing: 0.5px; margin-top: 25px; }
+        .side-menu-list { flex: 1; overflow-y: auto; }
+        .side-menu-item { padding: 14px 0; border-bottom: 1px solid #f8fafc; display: flex; align-items: center; justify-content: space-between; color: var(--texto-oscuro); text-decoration: none; font-weight: 700; font-size: 0.95rem; transition: 0.2s; }
+        .side-menu-item:active { opacity: 0.7; }
+        .side-menu-item span { display: flex; align-items: center; gap: 12px; }
+        .side-menu-item span i { width: 20px; font-size: 1.1rem; text-align: center; }
+
+        /* --- CONTENEDOR PRINCIPAL --- */
+        .main-container { flex-grow: 1; overflow-y: auto; display: flex; flex-direction: column; position: relative; padding-bottom: 120px; }
+
+        /* --- RELOJ ACTIVO --- */
+        .timer-section {
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            padding: 40px 20px; flex-shrink: 0;
+        }
+        .live-indicator {
+            background: rgba(14, 165, 233, 0.15); color: var(--azul-servicio);
+            padding: 8px 18px; border-radius: 20px; font-weight: 800;
+            font-size: 0.75rem; text-transform: uppercase; margin-bottom: 15px;
+            display: flex; align-items: center; gap: 8px; border: 1px solid rgba(14, 165, 233, 0.3);
+            letter-spacing: 1px;
+        }
+        .dot { width: 8px; height: 8px; background: var(--azul-servicio); border-radius: 50%; animation: pulse 1.5s infinite; box-shadow: 0 0 8px var(--azul-servicio); }
+        @keyframes pulse { 0% { opacity: 1; transform: scale(1); } 50% { opacity: 0.4; transform: scale(0.8); } 100% { opacity: 1; transform: scale(1); } }
+        
+        .timer-display { 
+            font-size: 4.8rem; font-weight: 800; letter-spacing: -2px; line-height: 1; 
+            color: var(--azul-servicio); 
+            text-shadow: var(--shadow-glow);
+            font-variant-numeric: tabular-nums;
+            animation: breathe 3s ease-in-out infinite alternate;
+        }
+        @keyframes breathe { 0% { text-shadow: 0 0 15px rgba(14, 165, 233, 0.2); } 100% { text-shadow: 0 0 35px rgba(14, 165, 233, 0.5); } }
+
+        /* --- PANEL DE TAREAS --- */
+        .action-panel { padding: 0 20px 20px; }
+
+        /* TARJETA DEL PACIENTE */
+        .patient-card { 
+            display: flex; justify-content: space-between; align-items: center; 
+            margin-bottom: 25px; padding: 16px; 
+            background: var(--card-dark-bg); border: 1px solid var(--card-dark-border);
+            border-radius: 20px; backdrop-filter: blur(10px);
+        }
+        .patient-card-left { display: flex; align-items: center; gap: 14px; }
+        .patient-card img { width: 54px; height: 54px; border-radius: 16px; object-fit: cover; border: 2px solid rgba(255,255,255,0.1); }
+        .patient-info h3 { margin: 0; font-size: 1.15rem; font-weight: 800; color: var(--blanco); }
+        .patient-info p { margin: 4px 0 0; color: #94a3b8; font-size: 0.8rem; font-weight: 600;}
+        
+        /* BOTÓN DE FICHA MÉDICA */
+        .btn-ficha-mini {
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--blanco);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 10px 16px;
+            border-radius: 14px;
+            font-size: 0.8rem;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            transition: 0.2s;
+            text-transform: uppercase;
+        }
+        .btn-ficha-mini:active { background: rgba(255, 255, 255, 0.2); transform: scale(0.95); }
+
+        /* MÓDULO DE SOLICITUD */
+        .request-details { background: var(--blanco); padding: 22px; border-radius: 24px; margin-bottom: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.2); }
+        .details-header { margin-bottom: 18px; border-bottom: 2px solid #f1f5f9; padding-bottom: 15px; }
+        .details-header h4 { margin: 0; font-size: 1rem; font-weight: 800; color: var(--texto-oscuro); text-transform: uppercase; letter-spacing: 0.5px;}
+
+        .data-row { display: flex; align-items: flex-start; gap: 15px; margin-bottom: 18px; border-bottom: 1px solid #f1f5f9; padding-bottom: 18px; }
+        .icon-box { width: 44px; height: 44px; background: #f8fafc; border-radius: 14px; display: flex; justify-content: center; align-items: center; color: var(--verde-logo); font-size: 1.2rem; flex-shrink: 0; border: 1px solid #e2e8f0;}
+        .data-content h4 { font-size: 0.75rem; color: var(--gris-texto); text-transform: uppercase; margin-bottom: 8px; font-weight: 800; margin-top: 0; letter-spacing: 0.5px;}
+        
+        /* ESTILO NORMAL PARA RECORDATORIO */
+        .patient-note { background: #f8fafc; padding: 15px; border-radius: 14px; font-size: 0.9rem; font-style: italic; color: var(--texto-oscuro); border: 1px solid var(--borde); font-weight: 600; line-height: 1.5; }
+
+        /* LISTA DE INSUMOS NORMAL */
+        .insumos-lista { padding: 18px 18px 18px 40px; background: #f8fafc; border: 1px solid var(--borde); border-radius: 16px; column-count: 2; column-gap: 25px; list-style-type: disc; }
+        .insumos-lista li { font-size: 0.85rem; color: var(--texto-oscuro); font-weight: 600; margin-bottom: 8px; break-inside: avoid; line-height: 1.3; }
+
+        .btn-add-extra {
+            background: #f8fafc; border: 2px dashed #cbd5e1; color: var(--verde-logo);
+            padding: 14px; border-radius: 14px; width: 100%; margin-top: 12px; 
+            font-size: 0.8rem; font-weight: 800; cursor: pointer; display: flex; 
+            align-items: center; justify-content: center; gap: 8px; transition: 0.2s;
+        }
+        .btn-add-extra:active { background: #f1f5f9; transform: scale(0.98); }
+
+        /* --- BARRA INFERIOR FLOTANTE --- */
+        .bottom-action-container { 
+            position: fixed; 
+            bottom: 25px; 
+            left: 20px; 
+            right: 20px; 
+            z-index: 2000; 
+            pointer-events: none; 
+        }
+
+        .btn-finish {
+            width: 100%; padding: 20px; background: var(--verde-exito); color: white;
+            border: none; border-radius: 20px; font-size: 1.05rem; font-weight: 800;
+            text-transform: uppercase; display: flex; justify-content: center; align-items: center; gap: 10px;
+            box-shadow: 0 10px 25px rgba(16, 185, 129, 0.4); cursor: pointer; transition: 0.3s;
+            pointer-events: auto; 
+        }
+        .btn-finish:active { transform: translateY(2px); box-shadow: 0 5px 15px rgba(16, 185, 129, 0.4); }
+
+        /* --- MODALES --- */
+        .overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(15, 23, 42, 0.8); backdrop-filter: blur(5px); z-index: 2999; opacity: 0; visibility: hidden; transition: 0.3s; }
+        .overlay.active { opacity: 1; visibility: visible; }
+
+        .bottom-sheet { position: fixed; bottom: -100%; left: 0; width: 100%; background: var(--blanco); border-radius: 32px 32px 0 0; padding: 30px 25px env(safe-area-inset-bottom, 25px); z-index: 3000; transition: 0.4s cubic-bezier(0.4, 0, 0.2, 1); box-sizing: border-box; max-height: 90vh; overflow-y: auto;}
+        .bottom-sheet.active { bottom: 0; box-shadow: 0 -10px 40px rgba(0,0,0,0.2); }
+
+        .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; border-bottom: 2px solid #f1f5f9; padding-bottom: 15px;}
+        .modal-header h3 { margin: 0; font-size: 1.2rem; color: var(--texto-oscuro); font-weight: 800; text-transform: uppercase;}
+        .modal-header button { background: #f1f5f9; width: 36px; height: 36px; border-radius: 50%; border: none; color: var(--gris-texto); font-size: 1.2rem; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: 0.2s;}
+        .modal-header button:active { background: #e2e8f0; }
+
+        /* Reporte Final Modal */
+        .sheet-reporte-blanca { background: #f8fafc; }
+        .report-card-blanca { background: white; border-radius: 20px; padding: 20px; margin-bottom: 15px; border: 1px solid #e2e8f0; box-shadow: var(--shadow-soft); }
+        .vitals-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        .vital-input { background: #f8fafc; border-radius: 14px; padding: 12px 15px; border: 1px solid #cbd5e1; transition: 0.2s; }
+        .vital-input:focus-within { border-color: var(--verde-logo); background: white; box-shadow: 0 0 0 3px rgba(26, 83, 92, 0.1); }
+        .vital-input label { display: block; font-size: 0.65rem; font-weight: 800; color: var(--gris-texto); text-transform: uppercase; margin-bottom: 6px; letter-spacing: 0.5px;}
+        .vital-input input { width: 100%; border: none; background: transparent; font-size: 1.1rem; font-weight: 800; color: var(--verde-logo); outline: none; font-family: inherit;}
+        .vital-input input::placeholder { color: #cbd5e1; font-weight: 600; }
+        
+        .textarea-reporte { width: 100%; border: 1px solid #cbd5e1; border-radius: 16px; padding: 16px; font-family: inherit; font-size: 0.95rem; min-height: 120px; outline: none; background: #f8fafc; color: var(--texto-oscuro); resize: none; transition: 0.2s; box-sizing: border-box;}
+        .textarea-reporte:focus { border-color: var(--verde-logo); background: white; box-shadow: 0 0 0 3px rgba(26, 83, 92, 0.1); }
+
+        /* ESTILOS FICHA COMPLETA */
+        .ficha-content-scroll { max-height: 60vh; overflow-y: auto; padding-right: 5px; }
+        .ficha-section-title { font-size: 0.85rem; font-weight: 800; color: var(--verde-logo); text-transform: uppercase; border-bottom: 1px solid #e2e8f0; padding-bottom: 5px; margin: 20px 0 10px 0; }
+        .ficha-section-title:first-child { margin-top: 0; }
+        .ficha-content-scroll p { margin: 0 0 10px 0; font-size: 0.95rem; color: #475569; line-height: 1.4; display: flex; flex-direction: column; }
+        .ficha-content-scroll strong { color: var(--texto-oscuro); font-weight: 800; font-size: 0.8rem; margin-bottom: 2px; }
+        .tag-alergia { background: #fee2e2; color: #b71c1c; padding: 3px 8px; border-radius: 6px; font-size: 0.8rem; font-weight: 800; display: inline-block; width: max-content; margin-top: 3px; }
+
+        /* Popup Base */
+        .modal-popup { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(15, 23, 42, 0.9); backdrop-filter: blur(8px); z-index: 5000; display: none; align-items: center; justify-content: center; padding: 30px; }
+        .popup-card { background: var(--blanco); border-radius: 32px; padding: 40px 30px; width: 100%; max-width: 320px; text-align: center; color: var(--texto-oscuro); box-shadow: 0 20px 40px rgba(0,0,0,0.3);}
+        .modal-popup.active { display: flex; animation: fadeIn 0.3s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: scale(1); } }
+        
+        .loader-ring { width: 54px; height: 54px; border: 4px solid #f1f5f9; border-top: 4px solid var(--verde-exito); border-radius: 50%; margin: 0 auto 25px; animation: spin 1s cubic-bezier(0.4, 0, 0.2, 1) infinite; }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+
+        /* --- NUEVAS ANIMACIONES PREMIUM PARA EL POPUP DE COBRO --- */
+        .success-icon-wrap {
+            width: 75px; height: 75px; background: var(--verde-exito); border-radius: 50%;
+            display: flex; justify-content: center; align-items: center; margin: 0 auto 20px;
+            color: white; font-size: 2.5rem;
+            box-shadow: 0 0 0 15px rgba(16, 185, 129, 0.2);
+            animation: scalePop 0.6s cubic-bezier(0.17, 0.89, 0.32, 1.27) backwards;
+        }
+
+        @keyframes scalePop {
+            0% { transform: scale(0); opacity: 0; box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+            50% { box-shadow: 0 0 0 25px rgba(16, 185, 129, 0.1); }
+            100% { transform: scale(1); opacity: 1; box-shadow: 0 0 0 15px rgba(16, 185, 129, 0.2); }
+        }
+
+        .ganancia-premium {
+            background: linear-gradient(145deg, #ffffff, #f8fafc);
+            border: 2px solid var(--verde-exito); border-radius: 20px; 
+            padding: 20px 15px; margin-bottom: 25px;
+            position: relative; overflow: hidden;
+            animation: slideUpFade 0.6s ease 0.2s backwards;
+            box-shadow: 0 10px 25px rgba(16, 185, 129, 0.15);
+        }
+
+        @keyframes slideUpFade {
+            0% { transform: translateY(25px); opacity: 0; }
+            100% { transform: translateY(0); opacity: 1; }
+        }
+
+        .ganancia-premium::after {
+            content: ''; position: absolute; top: 0; left: -100%; 
+            width: 50%; height: 100%;
+            background: linear-gradient(to right, transparent, rgba(16, 185, 129, 0.15), transparent);
+            transform: skewX(-25deg); 
+            animation: shineSweep 3s infinite ease-in-out;
+        }
+
+        @keyframes shineSweep {
+            0% { left: -100%; }
+            20% { left: 200%; }
+            100% { left: 200%; }
+        }
+
+        .monto-destacado {
+            font-size: 3.2rem; font-weight: 800; color: var(--verde-logo); 
+            letter-spacing: -1.5px; line-height: 1; margin: 10px 0;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="overlay" id="overlay" onclick="cerrarModales()"></div>
+
+    <!-- NUEVO POPUP DE ÉXITO -->
+    <div class="modal-popup" id="popup-solicitud">
+        <div class="popup-card" style="overflow: hidden;">
+            <!-- Estado 1: Cargando -->
+            <div id="popup-loading">
+                <div class="loader-ring"></div>
+                <h3 style="margin-bottom: 10px; font-weight: 800;">Procesando cobro...</h3>
+                <p style="color: var(--gris-texto); font-size: 0.9rem;">Cerrando reporte médico.</p>
+            </div>
+            
+            <!-- Estado 2: Éxito y Ganancia -->
+            <div id="popup-success" style="display: none;">
+                <div class="success-icon-wrap">
+                    <i class="fa-solid fa-check"></i>
+                </div>
+                
+                <h3 style="font-weight: 800; margin-bottom: 5px;">¡Turno Finalizado!</h3>
+                <p style="color: var(--gris-texto); font-size: 0.9rem; margin-bottom: 20px;">Excelente trabajo. Aquí está tu resumen.</p>
+    
+                <div class="ganancia-premium">
+                    <span style="display: block; font-size: 0.75rem; font-weight: 800; color: var(--gris-texto); text-transform: uppercase; margin-bottom: 5px;">Ganancia Neta Obtenida</span>
+                    
+                    <div class="monto-destacado">
+                        $<span id="ganancia-monto">0</span>
+                    </div>
+                </div>
+    
+                <button onclick="cerrarPopup()" style="background:var(--verde-logo); color:white; border:none; padding:18px; border-radius:18px; width:100%; font-weight:800; font-size:1rem; cursor:pointer;">
+                    SEGUIR CUIDANDO
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <nav class="sidebar-right" id="sidebar">
+        <div class="sidebar-header">
+            <img src="https://randomuser.me/api/portraits/men/32.jpg" alt="Foto Perfil" class="sidebar-avatar">
+            <div class="sidebar-user-info">
+                <h3>Alejo</h3>
+                <p><i class="fa-solid fa-certificate"></i> Enfermero Profesional</p>
+            </div>
+            <button class="btn-close-sidebar" onclick="toggleMenu()"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+
+        <div class="side-menu-list">
+            <a href="perfil-enfermero.html" class="side-menu-item">
+                <span><i class="fa-solid fa-circle-user" style="color: var(--verde-logo);"></i> Mi Perfil</span>
+                <i class="fa-solid fa-chevron-right" style="font-size:0.7rem; color:#ccc;"></i>
+            </a>
+
+            <a href="#" class="side-menu-item" onclick="switchEstado()">
+                <span><i id="side-toggle-icon" class="fa-solid fa-toggle-on" style="color: var(--azul-servicio);"></i> Cambiar Estado</span>
+                <div id="side-status-text" style="font-size: 0.75rem; color: var(--azul-servicio);">En Servicio</div>
+            </a>
+
+            <a href="notificaciones-enfermero.html" class="side-menu-item">
+                <span><i class="fa-solid fa-bell" style="color: var(--verde-logo);"></i> Centro de Notificaciones</span>
+                <i class="fa-solid fa-chevron-right" style="font-size:0.7rem; color:#ccc;"></i>
+            </a>
+
+            <div class="side-section-title">Soporte y Ayuda</div>
+
+            <a href="ayuda-enfermero.html" class="side-menu-item">
+                <span><i class="fa-regular fa-circle-question" style="color: var(--verde-logo);"></i> Centro de Ayuda</span>
+                <i class="fa-solid fa-chevron-right" style="font-size:0.7rem; color:#ccc;"></i>
+            </a>
+
+            <a href="terminos-enfermero.html" class="side-menu-item">
+                <span><i class="fa-solid fa-file-contract" style="color: var(--verde-logo);"></i> Términos y condiciones</span>
+                <i class="fa-solid fa-chevron-right" style="font-size:0.7rem; color:#ccc;"></i>
+            </a>
+            
+            <a href="#" class="side-menu-item" style="margin-top: 30px; color: var(--rojo-logo); border-bottom: none;" onclick="alert('Cerrando sesión...')">
+                <span><i class="fa-solid fa-arrow-right-from-bracket"></i> Cerrar Sesión</span>
+            </a>
+        </div>
+    </nav>
+
+    <header class="header-minimal">
+        <div class="brand-group">
+            <button class="btn-back" onclick="window.history.back()"><i class="fa-solid fa-arrow-left"></i></button>
+            <div class="brand-logo"><img src="logo.png" alt="Cuida Go Logo"></div>
+        </div>
+        <div class="user-info-group" onclick="toggleMenu()">
+            <div class="greeting-texts">
+                <h1>¡Hola, Alejo!</h1>
+                <div class="status-toggle" id="status-text">En Servicio</div>
+            </div>
+            <div class="profile-btn">
+                <div class="status-dot" id="status-dot"></div>
+            </div>
+            <i class="fa-solid fa-chevron-down" style="font-size: 0.8rem; color: #cbd5e1; margin-left: 5px;"></i>
+        </div>
+    </header>
+
+    <div class="main-container">
+        
+        <div class="timer-section">
+            <div class="live-indicator"><div class="dot"></div> Trabajo en curso</div>
+            <div class="timer-display" id="pro-timer">00:00:00</div>
+        </div>
+
+        <div class="action-panel">
+            
+            <div class="patient-card">
+                <div class="patient-card-left">
+                    <img src="https://randomuser.me/api/portraits/women/65.jpg" alt="Marta Sosa">
+                    <div class="patient-info">
+                        <h3>Marta Sosa</h3>
+                        <p>Paciente Activo</p>
+                    </div>
+                </div>
+                <button class="btn-ficha-mini" onclick="abrirModal('modal-ficha')">
+                    <i class="fa-solid fa-file-medical"></i> Ficha Médica
+                </button>
+            </div>
+
+            <div class="request-details">
+                <div class="details-header">
+                    <h4>Tareas de la Sesión</h4>
+                </div>
+                
+                <div class="data-row" style="display: block;">
+                    <div style="display: flex; gap: 15px;">
+                        <div class="icon-box"><i class="fa-solid fa-clipboard-list"></i></div>
+                        <div class="data-content" style="width: 100%;">
+                            <h4>Servicios a ejecutar</h4>
+                            <p id="lista-servicios-alerta" style="margin: 0; line-height: 1.6;">
+                                <span style="color:var(--texto-oscuro); font-weight:700;">• Curación compleja</span><br>
+                                <span style="color:var(--texto-oscuro); font-weight:700;">• Vía intravenosa</span><br>
+                                <span style="color:var(--texto-oscuro); font-weight:700;">• Baño en cama</span>
+                            </p>
+                            <button class="btn-add-extra" onclick="abrirModal('modal-extras')">
+                                <i class="fa-solid fa-plus-circle"></i> AGREGAR PRESTACIÓN
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="data-row">
+                    <div class="icon-box"><i class="fa-solid fa-comment-medical"></i></div>
+                    <div class="data-content" style="width: 100%;">
+                        <h4>Recordatorio Familiar</h4>
+                        <div class="patient-note">
+                            "Mi papá está postrado y la herida es profunda. Por favor traer todo lo necesario para la vía, además de los elementos de curación. Timbre 2B."
+                        </div>
+                    </div>
+                </div>
+
+                <div class="data-row" style="border-bottom: none; padding-bottom: 0;">
+                    <div class="icon-box"><i class="fa-solid fa-box-open"></i></div>
+                    <div class="data-content" style="width: 100%;">
+                        <h4>Lista de Materiales</h4>
+                        <p style="color:var(--rojo-logo); font-weight:800; font-size: 0.9rem; margin: 0 0 10px 0;">El paciente NO cuenta con insumos.</p>
+                        <ul id="contenedor-insumos-confirmados" class="insumos-lista">
+                            <li>Guantes</li>
+                            <li>Alcohol</li>
+                            <li>Vaselina</li>
+                            <li>Gasas</li>
+                            <li>Tijeras</li>
+                            <li>Vendas</li>
+                            <li>Abbocath</li>
+                            <li>Guía de suero</li>
+                            <li>Solución fisiológica</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="bottom-action-container">
+        <button class="btn-finish" onclick="abrirModal('modal-reporte-final')">
+            <i class="fa-solid fa-check-double"></i> FINALIZAR SERVICIO
+        </button>
+    </div>
+
+    <div class="bottom-sheet sheet-reporte-blanca" id="modal-reporte-final">
+        <div class="modal-header">
+            <h3 style="color: var(--verde-logo);">Reporte Médico Final</h3>
+            <button onclick="cerrarModales()"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        
+        <div class="report-card-blanca">
+            <span style="font-size: 0.75rem; font-weight: 800; color: var(--verde-logo); display: block; margin-bottom: 12px; text-transform: uppercase;">Signos Vitales (Opcional)</span>
+            <div class="vitals-grid">
+                <div class="vital-input"><label>Presión (mmHg)</label><input type="text" placeholder="120/80"></div>
+                <div class="vital-input"><label>Frec. Cardíaca (lpm)</label><input type="number" placeholder="72"></div>
+                <div class="vital-input"><label>Saturación (%)</label><input type="number" placeholder="98"></div>
+                <div class="vital-input"><label>Temperatura (°C)</label><input type="number" step="0.1" placeholder="36.5"></div>
+            </div>
+        </div>
+
+        <div class="report-card-blanca">
+            <span style="font-size: 0.75rem; font-weight: 800; color: var(--verde-logo); display: block; margin-bottom: 12px; text-transform: uppercase;">Evolución del Paciente</span>
+            <textarea class="textarea-reporte" placeholder="Describe el procedimiento realizado, insumos utilizados y el estado general del paciente al finalizar..."></textarea>
+        </div>
+
+        <button onclick="simularCierreFirebase()" style="background:var(--verde-exito); color:white; border:none; padding:20px; border-radius:20px; width:100%; font-weight:800; font-size:1.1rem; box-shadow: 0 10px 25px rgba(16, 185, 129, 0.3); cursor: pointer; margin-top: 10px;">
+            CERRAR TURNO Y COBRAR
+        </button>
+    </div>
+
+    <div class="bottom-sheet" id="modal-extras">
+        <div class="modal-header">
+            <h3 style="color: var(--texto-oscuro); text-transform: none;">Nueva Prestación</h3>
+            <button onclick="cerrarModales()"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <p style="font-size: 0.8rem; text-align: center; color: #94a3b8;">(Selección de extras a desarrollar en el backend)</p>
+    </div>
+
+    <div class="bottom-sheet" id="modal-ficha">
+        <div class="modal-header">
+            <h3 style="color: var(--verde-logo);">Ficha Médica: Marta Sosa</h3>
+            <button onclick="cerrarModales()"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="ficha-content-scroll">
+            
+            <h4 class="ficha-section-title">Datos Personales</h4>
+            <p><strong>Nombre Completo</strong> Marta Sosa</p>
+            <div style="display: flex; gap: 20px;">
+                <p style="flex: 1;"><strong>Edad</strong> 68 años</p>
+                <p style="flex: 1;"><strong>Fecha de Nac.</strong> 10/04/1958</p>
+            </div>
+            <p><strong>Dirección de Atención</strong> Av. Callao 1234, Piso 4B, CABA</p>
+
+            <h4 class="ficha-section-title">Datos de Salud</h4>
+            <div style="display: flex; gap: 20px;">
+                <p style="flex: 1;"><strong>Grupo Sanguíneo</strong> A Rh+</p>
+                <p style="flex: 1;"><strong>Alergias Conocidas</strong> <span class="tag-alergia">Penicilina</span></p>
+            </div>
+            <p><strong>Enfermedades Crónicas / Preexistentes</strong> Hipertensión, Diabetes Tipo II</p>
+            
+            <h4 class="ficha-section-title">Contactos de Emergencia</h4>
+            <p><strong>Familiar Directo</strong> Juan Sosa - 11 4321-8765</p>
+            <div style="display: flex; gap: 20px;">
+                <p style="flex: 1;"><strong>Obra Social / Prepaga</strong> OSDE 310</p>
+                <p style="flex: 1;"><strong>Emergencia Prepaga</strong> 0810-888-7788</p>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- 1. Inicialización de Firebase -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/12.12.1/firebase-app.js";
+        import { getAnalytics } from "https://www.gstatic.com/firebasejs/12.12.1/firebase-analytics.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyCLq0tqrQIk2gyTzwvTm5PjagUnsInf67M",
+            authDomain: "cuida-go.firebaseapp.com",
+            projectId: "cuida-go",
+            storageBucket: "cuida-go.firebasestorage.app",
+            messagingSenderId: "375139093568",
+            appId: "1:375139093568:web:d78abb7e1ba9f0a74123a5",
+            measurementId: "G-KWETH246FF"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const analytics = getAnalytics(app);
+        
+        console.log("Firebase conectado exitosamente en Cuida Go");
+    </script>
+
+    <script>
+        // CRONÓMETRO MEJORADO
+        let s = 0; 
+        setInterval(() => { 
+            s++; 
+            let h = Math.floor(s/3600);
+            let m = Math.floor((s%3600)/60); 
+            let seg = s%60; 
+            document.getElementById('pro-timer').innerText = 
+                `${h<10?'0'+h:h}:${m<10?'0'+m:m}:${seg<10?'0'+seg:seg}`; 
+        }, 1000);
+        
+        // MODALES
+        function abrirModal(id) { 
+            document.getElementById('overlay').classList.add('active'); 
+            document.getElementById(id).classList.add('active'); 
+        }
+        
+        function cerrarModales() { 
+            document.getElementById('overlay').classList.remove('active'); 
+            document.getElementById('sidebar').classList.remove('active');
+            document.querySelectorAll('.bottom-sheet').forEach(s => s.classList.remove('active')); 
+        }
+        
+        // --- NUEVA LÓGICA DE CIERRE DE TURNO Y ANIMACIÓN ---
+        function simularCierreFirebase() {
+            cerrarModales();
+            const popup = document.getElementById('popup-solicitud');
+            const loading = document.getElementById('popup-loading');
+            const success = document.getElementById('popup-success');
+            
+            popup.classList.add('active');
+            loading.style.display = 'block';
+            success.style.display = 'none';
+
+            // Simulamos que tarda 2 segundos en procesar el pago y el reporte
+            setTimeout(() => {
+                loading.style.display = 'none';
+                success.style.display = 'block';
+                
+                // Lógica de ganancia
+                const totalServicio = 12500; 
+                const gananciaFinal = 10250; // Total menos tu comisión
+                
+                // Ejecuta la animación de los números
+                animarNumeros("ganancia-monto", 0, gananciaFinal, 1500);
+            }, 2000);
+        }
+
+        // Motor de la animación del dinero
+        function animarNumeros(id, inicio, fin, duracion) {
+            const obj = document.getElementById(id);
+            let tiempoInicio = null;
+            const paso = (tiempo) => {
+                if (!tiempoInicio) tiempoInicio = tiempo;
+                const progreso = Math.min((tiempo - tiempoInicio) / duracion, 1);
+                const progresoSuavizado = 1 - Math.pow(1 - progreso, 3);
+                obj.innerHTML = Math.floor(progresoSuavizado * (fin - inicio) + inicio).toLocaleString('es-AR');
+                if (progress < 1) {
+                    window.requestAnimationFrame(paso);
+                }
+            };
+            window.requestAnimationFrame(paso);
+        }
+
+        function cerrarPopup() {
+            document.getElementById('popup-solicitud').classList.remove('active');
+            window.location.href = "dashboard-enfermero.html"; 
+        }
+
+        // CONTROL DEL SIDEBAR
+        function toggleMenu() {
+            document.getElementById('sidebar').classList.toggle('active');
+            document.getElementById('overlay').classList.toggle('active');
+        }
+
+        // CONTROL DE ESTADO
+        let estaOnline = true;
+        function switchEstado() {
+            estaOnline = !estaOnline;
+            const dot = document.getElementById('status-dot');
+            const text = document.getElementById('status-text');
+            const sideIcon = document.getElementById('side-toggle-icon');
+            const sideText = document.getElementById('side-status-text');
+
+            if (estaOnline) {
+                dot.style.background = "var(--azul-servicio)"; 
+                text.innerText = "En Servicio"; text.style.color = "var(--azul-servicio)";
+                sideIcon.className = "fa-solid fa-toggle-on"; sideIcon.style.color = "var(--azul-servicio)";
+                sideText.innerText = "EN SERVICIO"; sideText.style.color = "var(--azul-servicio)";
+            } else {
+                dot.style.background = "var(--rojo-logo)";
+                text.innerText = "Offline"; text.style.color = "var(--rojo-logo)";
+                sideIcon.className = "fa-solid fa-toggle-off"; sideIcon.style.color = "var(--rojo-logo)";
+                sideText.innerText = "OFFLINE"; sideText.style.color = "var(--rojo-logo)";
+            }
+            setTimeout(cerrarModales, 300);
+        }
+    </script>
+</body>
+</html>

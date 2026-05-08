@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Cuida Go Pro - Nueva Solicitud</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        :root { --verde-logo: #1a535c; --rojo-logo: #b71c1c; --fondo: #0f172a; --blanco: #ffffff; --texto: #334155; --verde-exito: #10b981; --borde: #e2e8f0; }
+        body, html { font-family: 'Plus Jakarta Sans', sans-serif; background-color: var(--fondo); min-height: 100%; width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px 0; }
+
+        .alert-ring { width: 70px; height: 70px; background: var(--verde-exito); border-radius: 50%; display: flex; justify-content: center; align-items: center; margin: 0 auto 15px auto; color: white; font-size: 1.8rem; box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); animation: pulse-ring 1.5s infinite; flex-shrink: 0; }
+        @keyframes pulse-ring { 0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); } 70% { transform: scale(1); box-shadow: 0 0 0 20px rgba(16, 185, 129, 0); } 100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); } }
+
+        .alert-title { color: var(--blanco); font-size: 1.3rem; font-weight: 800; text-align: center; margin-bottom: 5px; }
+        .alert-subtitle { color: #94a3b8; font-size: 0.85rem; text-align: center; margin-bottom: 20px; }
+
+        .request-card { background: var(--blanco); width: 90%; max-width: 400px; border-radius: 24px; padding: 25px; box-shadow: 0 20px 40px rgba(0,0,0,0.3); animation: slideUp 0.5s ease-out; }
+        @keyframes slideUp { from { transform: translateY(50px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+        .timer-badge { background: #fef3c7; color: #b45309; padding: 8px 15px; border-radius: 20px; font-weight: 800; font-size: 0.9rem; display: flex; align-items: center; gap: 8px; justify-content: center; margin-bottom: 20px; }
+
+        .data-row { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 15px; border-bottom: 1px solid #f1f5f9; padding-bottom: 15px; }
+        .icon-box { width: 40px; height: 40px; background: #f8fafc; border-radius: 12px; display: flex; justify-content: center; align-items: center; color: var(--verde-logo); font-size: 1.1rem; flex-shrink: 0; }
+        .icon-user { border-radius: 50%; background: #e2e8f0; color: #64748b; font-size: 1.2rem; } 
+        
+        .data-content h4 { font-size: 0.75rem; color: #64748b; text-transform: uppercase; margin-bottom: 8px; font-weight: 700; }
+        .data-content p { font-size: 0.9rem; color: var(--texto); font-weight: 600; line-height: 1.5; margin-bottom: 5px;}
+        .patient-note { background: #f1f5f9; padding: 10px; border-radius: 10px; font-size: 0.85rem; font-style: italic; margin-top: 10px; color: #475569; border: 1px solid var(--borde); }
+
+        .base-sugerida-bar { background: #f8fafc; padding: 10px 15px; border-radius: 10px; display: flex; justify-content: space-between; align-items: center; border: 1px solid var(--borde); margin-top: 5px; }
+        
+        .insumos-lista { margin-top: 12px; padding: 15px 15px 15px 35px; background: #f1f5f9; border: 1px solid var(--borde); border-radius: 16px; column-count: 2; column-gap: 20px; }
+        .insumos-lista li { font-size: 0.82rem; color: var(--verde-logo); font-weight: 700; margin-bottom: 5px; break-inside: avoid; line-height: 1.3; }
+
+        .quote-box { background: #f8fafc; border: 2px solid var(--borde); border-radius: 16px; padding: 15px; margin-top: 20px; }
+        .quote-box h4 { font-size: 0.85rem; font-weight: 800; color: var(--verde-logo); text-transform: uppercase; margin-bottom: 15px; text-align: center; }
+        .input-group { margin-bottom: 15px; }
+        .input-group label { display: block; font-size: 0.8rem; font-weight: 700; color: var(--texto); margin-bottom: 8px; transition: 0.3s;}
+        .input-with-icon { position: relative; }
+        .input-with-icon i { position: absolute; left: 15px; top: 50%; transform: translateY(-50%); color: #64748b; }
+        .input-with-icon input { width: 100%; padding: 12px 12px 12px 35px; border: 2px solid var(--borde); border-radius: 10px; font-family: inherit; font-size: 1rem; font-weight: 600; outline: none; transition: 0.3s;}
+        .input-with-icon input:focus { border-color: var(--verde-logo); }
+
+        /* ESTILOS PARA INPUT BLOQUEADO */
+        .input-with-icon input:disabled {
+            background-color: #e2e8f0;
+            color: #94a3b8;
+            cursor: not-allowed;
+            border-color: #cbd5e1;
+        }
+        .label-disabled { color: #94a3b8 !important; text-decoration: line-through; }
+
+        .slider-container { display: flex; align-items: center; gap: 15px; }
+        input[type=range] { flex: 1; accent-color: var(--verde-logo); height: 6px; border-radius: 5px; outline: none; }
+        .percent-display { font-weight: 800; color: var(--rojo-logo); font-size: 1rem; min-width: 50px; text-align: right; }
+
+        .action-buttons { display: flex; gap: 15px; width: 90%; max-width: 400px; margin-top: 20px; }
+        .btn { flex: 1; padding: 18px; border-radius: 16px; font-weight: 800; font-size: 0.95rem; cursor: pointer; border: none; transition: 0.2s; }
+        .btn:active { transform: scale(0.95); }
+        .btn-reject { background: rgba(255,255,255,0.1); color: white; border: 1px solid rgba(255,255,255,0.2); flex: 0.4; }
+        .btn-accept { background: var(--verde-exito); color: white; box-shadow: 0 10px 20px rgba(16, 185, 129, 0.3); flex: 1; }
+
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(15, 23, 42, 0.85); backdrop-filter: blur(8px); display: none; justify-content: center; align-items: center; z-index: 3000; }
+        .modal-card { background: white; width: 85%; max-width: 320px; border-radius: 25px; padding: 35px 20px; text-align: center; color: var(--texto); animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); box-shadow: 0 20px 40px rgba(0,0,0,0.2); }
+        @keyframes popIn { from { transform: scale(0.8); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+        .modal-icon { font-size: 3.5rem; color: var(--verde-exito); margin-bottom: 15px; }
+        .modal-title { font-size: 1.5rem; font-weight: 800; margin-bottom: 10px; color: var(--texto); }
+        .modal-text { font-size: 0.95rem; color: #64748b; line-height: 1.4; margin-bottom: 0; }
+    </style>
+</head>
+<body>
+
+    <div class="alert-ring"><i class="fa-solid fa-bell"></i></div>
+    <h1 class="alert-title">¡Nueva Solicitud!</h1>
+    <p class="alert-subtitle">Atención requerida cerca de tu ubicación</p>
+
+    <div class="request-card">
+        <div class="timer-badge"><i class="fa-solid fa-stopwatch"></i> Tiempo restante: <span id="countdown">05:00</span></div>
+
+        <div class="data-row" style="align-items: center;">
+            <div class="icon-box icon-user"><i class="fa-solid fa-user"></i></div>
+            <div class="data-content" style="width: 100%;">
+                <h4 style="margin-bottom: 2px;">Paciente</h4>
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <p style="font-size: 1.1rem; font-weight: 800; color: var(--texto); margin-bottom: 0;">
+                        <span id="alerta-nombre-paciente">Carlos (68 años)</span> • <span id="alerta-sexo-paciente">M</span>
+                    </p>
+                    <span style="background: #fef2f2; color: var(--rojo-logo); padding: 4px 8px; border-radius: 8px; font-size: 0.8rem; font-weight: 800; display: flex; align-items: center; gap: 5px;">
+                        <i class="fa-solid fa-location-dot"></i> <span id="alerta-distancia">a 1.2 km</span>
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <div class="data-row" style="display: block; border-bottom: 1px solid #f1f5f9; padding-bottom: 15px;">
+            <div style="display: flex; gap: 12px; margin-bottom: 12px;">
+                <div class="icon-box"><i class="fa-solid fa-kit-medical"></i></div>
+                <div class="data-content" style="width: 100%;">
+                    <h4>Servicios requeridos</h4>
+                    <p id="lista-servicios-alerta">
+                        <span style="color:var(--verde-logo); font-weight:700;">• Visita Base</span><br>
+                        <span style="color:var(--verde-logo); font-weight:700;">• Curación compleja</span><br>
+                        <span style="color:var(--verde-logo); font-weight:700;">• Vía intravenosa</span><br>
+                        <span style="color:var(--verde-logo); font-weight:700;">• Baño en cama</span>
+                    </p>
+                    <div class="patient-note" id="nota-paciente-alerta" style="display: block;">
+                        "Mi papá está postrado y la herida es profunda. Por favor traer todo lo necesario para la vía, además de los elementos de curación. Timbre 2B."
+                    </div>
+                </div>
+            </div>
+            
+            <div class="base-sugerida-bar">
+                <span style="font-size: 0.8rem; font-weight: 700; color: #64748b;">Base Sugerida:</span>
+                <span id="precio-base-display" style="font-size: 1.05rem; font-weight: 800; color: var(--texto);">$77.900</span>
+            </div>
+        </div>
+
+        <div class="data-row" style="border-bottom: none; padding-bottom: 0;">
+            <div class="icon-box"><i class="fa-solid fa-box-open"></i></div>
+            <div class="data-content" style="width: 100%;">
+                <h4>Materiales</h4>
+                <p id="alerta-estado-materiales" style="color:var(--rojo-logo); font-weight:800;">El paciente NO cuenta con insumos.</p>
+                <ul id="contenedor-insumos" class="insumos-lista" style="display: block;">
+                    <li>Guantes</li>
+                    <li>Alcohol</li>
+                    <li>Vaselina</li>
+                    <li>Gasas</li>
+                    <li>Tijeras</li>
+                    <li>Vendas</li>
+                    <li>Abbocath</li>
+                    <li>Guía de suero</li>
+                    <li>Solución fisiológica</li>
+                    <li>Sábanas</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="quote-box">
+            <h4>Ajuste de Presupuesto</h4>
+            
+            <div class="input-group">
+                <label id="label-insumos">Ajuste por materiales (Si aplica)</label>
+                <div class="input-with-icon">
+                    <i class="fa-solid fa-dollar-sign"></i>
+                    <input type="number" id="input-insumos" placeholder="0" oninput="calcularTotal()">
+                </div>
+            </div>
+
+            <div class="input-group">
+                <label>Ajuste por complejidad (Máx 50%)</label>
+                <div class="slider-container">
+                    <input type="range" id="input-complejidad" min="0" max="50" value="0" step="5" oninput="calcularTotal()">
+                    <span class="percent-display" id="display-porcentaje">+0%</span>
+                </div>
+            </div>
+
+            <div style="margin-top: 15px;">
+                <div style="background: #ecfdf5; border: 2px solid #10b981; border-radius: 16px; padding: 15px; text-align: center; box-shadow: 0 4px 10px rgba(16, 185, 129, 0.15);">
+                    <div style="font-size: 0.75rem; font-weight: 800; color: #059669; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 3px;">Tu Ganancia Neta</div>
+                    <div id="ganancia-neta" style="font-size: 1.8rem; font-weight: 800; color: #047857;">$77.900</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="action-buttons">
+        <button class="btn btn-reject" onclick="rechazar()">Rechazar</button>
+        <button class="btn btn-accept" onclick="aceptar()"><i class="fa-solid fa-paper-plane"></i> ENVIAR OFERTA</button>
+    </div>
+
+    <div class="modal-overlay" id="modal-oferta">
+        <div class="modal-card">
+            <div class="modal-icon"><i class="fa-solid fa-paper-plane"></i></div>
+            <h2 class="modal-title">¡Oferta Enviada!</h2>
+            <p class="modal-text" id="modal-mensaje">Tu oferta fue enviada exitosamente al paciente.<br><br><small>Redirigiendo al panel de control...</small></p>
+        </div>
+    </div>
+
+    <script>
+        let VALOR_BRUTO_PACIENTE = 95000; 
+
+        document.addEventListener('DOMContentLoaded', () => {
+            let insumosGuardados = localStorage.getItem('insumos_pedido');
+            let estadoMateriales = localStorage.getItem('estado_materiales');
+            let serviciosGuardados = localStorage.getItem('servicios_pedido');
+            let notaGuardada = localStorage.getItem('nota_paciente');
+            let totalBase = localStorage.getItem('total_paciente_base');
+
+            if (totalBase) { 
+                VALOR_BRUTO_PACIENTE = parseInt(totalBase); 
+                
+                if (serviciosGuardados) {
+                    const arrayServicios = JSON.parse(serviciosGuardados);
+                    let htmlServicios = `<span style="color:var(--verde-logo); font-weight:700;">• Visita Base</span><br>`;
+                    arrayServicios.forEach(s => { htmlServicios += `<span style="color:var(--verde-logo); font-weight:700;">• ${s}</span><br>`; });
+                    document.getElementById('lista-servicios-alerta').innerHTML = htmlServicios;
+                }
+
+                const contenedorNota = document.getElementById('nota-paciente-alerta');
+                if (notaGuardada && notaGuardada.trim() !== "") {
+                    contenedorNota.innerHTML = `"${notaGuardada}"`;
+                    contenedorNota.style.display = 'block';
+                } else { contenedorNota.style.display = 'none'; }
+
+                // LOGICA DE BLOQUEO DE INSUMOS
+                if (estadoMateriales) {
+                    const textoEstado = document.getElementById('alerta-estado-materiales');
+                    const contenedorInsumos = document.getElementById('contenedor-insumos');
+                    
+                    const inputInsumos = document.getElementById('input-insumos');
+                    const labelInsumos = document.getElementById('label-insumos');
+
+                    if (estadoMateriales === 'necesito') {
+                        textoEstado.innerHTML = "El paciente NO cuenta con insumos.";
+                        textoEstado.style.color = "var(--rojo-logo)";
+                        
+                        // Si necesita, habilitamos el campo por si el profesional quiere cobrar extra
+                        inputInsumos.disabled = false;
+                        inputInsumos.placeholder = "0";
+                        labelInsumos.classList.remove('label-disabled');
+                    } else {
+                        textoEstado.innerHTML = "El paciente CUENTA con todos los insumos.";
+                        textoEstado.style.color = "var(--verde-exito)";
+                        
+                        // Si el paciente tiene todo, BLOQUEAMOS el input
+                        inputInsumos.disabled = true;
+                        inputInsumos.value = "";
+                        inputInsumos.placeholder = "No aplica";
+                        labelInsumos.classList.add('label-disabled');
+                    }
+
+                    if (insumosGuardados) {
+                        const arrayInsumos = JSON.parse(insumosGuardados);
+                        if (arrayInsumos.length > 0) {
+                            contenedorInsumos.style.display = 'block';
+                            contenedorInsumos.innerHTML = arrayInsumos.map(insumo => `<li>${insumo.charAt(0).toUpperCase() + insumo.slice(1)}</li>`).join('');
+                        } else { contenedorInsumos.style.display = 'none'; }
+                    }
+                }
+            }
+            calcularTotal();
+        });
+        
+        function calcularTotal() {
+            const BASE_NETA_PROFESIONAL = VALOR_BRUTO_PACIENTE * 0.82; 
+
+            const inputInsumos = document.getElementById('input-insumos').value;
+            const valorInsumos = parseInt(inputInsumos) || 0; // Si está disabled y vacío, esto da 0 (perfecto)
+            const porcentajeComplejidad = parseInt(document.getElementById('input-complejidad').value) || 0;
+            document.getElementById('display-porcentaje').textContent = `+${porcentajeComplejidad}%`;
+
+            const extraComplejidadNeto = BASE_NETA_PROFESIONAL * (porcentajeComplejidad / 100);
+            const gananciaNeta = BASE_NETA_PROFESIONAL + extraComplejidadNeto + valorInsumos;
+            
+            const gananciaFormateada = "$" + Math.round(gananciaNeta).toLocaleString('es-AR');
+
+            document.getElementById('precio-base-display').textContent = "$" + Math.round(BASE_NETA_PROFESIONAL).toLocaleString('es-AR');
+            document.getElementById('ganancia-neta').textContent = gananciaFormateada;
+        }
+
+        let tiempo = 5 * 60; 
+        const display = document.getElementById('countdown');
+        const intervalo = setInterval(() => {
+            const minutos = Math.floor(tiempo / 60);
+            let segundos = tiempo % 60;
+            display.textContent = `0${minutos}:${segundos < 10 ? '0' + segundos : segundos}`; 
+            if (tiempo > 0) tiempo--;
+        }, 1000);
+
+        function rechazar() { alert("Solicitud rechazada."); }
+        
+        function aceptar() {
+            document.getElementById('modal-oferta').style.display = 'flex';
+            
+            setTimeout(() => {
+                window.location.href = 'dashboard-enfermero.html'; 
+            }, 3000);
+        }
+    </script>
+    
+    <!-- Inicialización de Firebase -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/12.12.1/firebase-app.js";
+        import { getAnalytics } from "https://www.gstatic.com/firebasejs/12.12.1/firebase-analytics.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyCLq0tqrQIk2gyTzwvTm5PjagUnsInf67M",
+            authDomain: "cuida-go.firebaseapp.com",
+            projectId: "cuida-go",
+            storageBucket: "cuida-go.firebasestorage.app",
+            messagingSenderId: "375139093568",
+            appId: "1:375139093568:web:d78abb7e1ba9f0a74123a5",
+            measurementId: "G-KWETH246FF"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const analytics = getAnalytics(app);
+    </script>
+</body>
+</html>

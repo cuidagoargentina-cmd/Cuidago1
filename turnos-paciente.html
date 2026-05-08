@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Cuida Go - Mis Turnos</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --verde-logo: #1a535c; 
+            --rojo-logo: #b71c1c;  
+            --fondo: #f8fafc;
+            --blanco: #ffffff;
+            --verde-online: #10b981;
+            --amarillo-alerta: #f59e0b;
+            --texto: #0f172a;
+            --gris-texto: #64748b;
+            --shadow-soft: 0 10px 25px -5px rgba(0, 0, 0, 0.04);
+        }
+
+        body, html { 
+            font-family: 'Plus Jakarta Sans', sans-serif; 
+            background-color: var(--fondo); color: var(--texto); 
+            height: 100%; width: 100%; overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* --- SIDEBAR --- */
+        .sidebar-right { 
+            position: fixed; top: 0; right: -100%; width: 300px; height: 100%; 
+            background: var(--blanco); z-index: 3000; transition: 0.4s cubic-bezier(0.4, 0, 0.2, 1); 
+            box-shadow: -10px 0 30px rgba(0,0,0,0.1); padding: 30px 25px; 
+            display: flex; flex-direction: column;
+        }
+        .sidebar-right.active { right: 0; }
+        .overlay-sidebar { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.4); z-index: 2999; display: none; backdrop-filter: blur(2px); }
+        .overlay-sidebar.active { display: block; }
+
+        .sidebar-header { display: flex; align-items: center; gap: 15px; margin-bottom: 25px; padding-bottom: 20px; border-bottom: 1px solid #f1f5f9; position: relative; }
+        .sidebar-avatar { width: 55px; height: 55px; border-radius: 16px; object-fit: cover; }
+        .btn-close-sidebar { position: absolute; top: -5px; right: -5px; background: transparent; border: none; font-size: 1.2rem; color: #cbd5e1; cursor: pointer; transition: 0.2s; }
+        .btn-close-sidebar:active { transform: scale(0.9); }
+
+        .side-section-title { font-size: 0.75rem; font-weight: 800; color: var(--gris-texto); text-transform: uppercase; margin-bottom: 5px; letter-spacing: 0.5px; margin-top: 25px; }
+
+        .side-menu-item { padding: 14px 0; border-bottom: 1px solid #f8fafc; display: flex; align-items: center; justify-content: space-between; color: var(--texto); text-decoration: none; font-weight: 700; font-size: 0.95rem; }
+        .side-menu-item span { display: flex; align-items: center; gap: 12px; }
+
+        /* --- HEADER SUPERIOR --- */
+        .header-minimal { 
+            padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; width: 100%;
+            background: var(--blanco); box-shadow: 0 2px 10px rgba(0,0,0,0.02); position: sticky; top: 0; z-index: 100;
+        }
+        .brand-group { display: flex; align-items: center; gap: 12px; }
+        .btn-back { background: #f1f5f9; border: none; width: 40px; height: 40px; border-radius: 14px; font-size: 1rem; color: var(--texto); cursor: pointer; display: flex; justify-content: center; align-items: center; text-decoration: none; transition: 0.2s; }
+        .btn-back:active { transform: scale(0.9); }
+        .page-title { font-size: 1.1rem; font-weight: 800; color: var(--texto); margin: 0; }
+        
+        .user-info-group { display: flex; align-items: center; gap: 8px; cursor: pointer; padding: 5px; border-radius: 12px; }
+        /* IDs para carga dinámica */
+        .profile-btn { width: 44px; height: 44px; border-radius: 14px; background: url('https://randomuser.me/api/portraits/men/46.jpg') center/cover; position: relative; border: 2px solid var(--blanco); box-shadow: var(--shadow-soft); }
+        .greeting-texts { text-align: right; }
+        .greeting-texts h1 { margin: 0; font-size: 1rem; font-weight: 800; }
+        .greeting-subtext { font-size: 0.7rem; color: var(--gris-texto); font-weight: 700; }
+
+        /* --- CONTENIDO --- */
+        .content-scroll { padding: 20px 20px 120px 20px; } 
+        .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+        .section-title { font-size: 1.1rem; font-weight: 800; color: var(--texto); margin: 0; }
+        
+        .turno-card {
+            background: var(--blanco); border-radius: 20px; padding: 18px; margin-bottom: 15px;
+            box-shadow: var(--shadow-soft); border-left: 4px solid transparent; transition: 0.3s;
+        }
+
+        .turno-card.cancelled { opacity: 0.65; border-left-color: var(--rojo-logo) !important; }
+        .turno-card.cancelled .pro-info img { filter: grayscale(0.8); }
+
+        .turno-card.pending { border-left-color: var(--amarillo-alerta); }
+        .turno-card.confirmed { border-left-color: var(--verde-online); }
+        
+        .turno-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; border-bottom: 1px solid #f1f5f9; padding-bottom: 10px; }
+        .turno-date { font-size: 0.85rem; font-weight: 800; color: var(--texto); display: flex; align-items: center; gap: 8px; }
+        .turno-date i { color: var(--verde-logo); }
+        
+        .status-badge { font-size: 0.7rem; padding: 4px 10px; border-radius: 8px; font-weight: 700; text-transform: uppercase; }
+        .pending .status-badge { background: #fef3c7; color: #b45309; }
+        .confirmed .status-badge { background: #dcfce7; color: #15803d; }
+        .cancelled .status-badge { background: #fee2e2; color: #b71c1c; }
+
+        .pro-info { display: flex; align-items: center; gap: 12px; margin-bottom: 15px; }
+        .pro-info img { width: 48px; height: 48px; border-radius: 14px; object-fit: cover; transition: 0.3s; }
+        .pro-info h4 { margin: 0; font-size: 1rem; font-weight: 700; }
+        .pro-info p { margin: 2px 0 0; font-size: 0.8rem; color: var(--gris-texto); font-weight: 500;}
+        .service-price { text-align: right; font-weight: 800; color: var(--verde-logo); font-size: 1.1rem; }
+        
+        .service-price.to-confirm { font-size: 0.85rem; color: var(--amarillo-alerta); text-transform: uppercase; }
+
+        .btn-group { display: flex; gap: 10px; margin-top: 10px; }
+        .btn { flex: 1; padding: 12px; border-radius: 12px; border: none; font-weight: 700; font-size: 0.85rem; cursor: pointer; text-align: center; transition: 0.2s; }
+        .btn:active { transform: scale(0.97); }
+        .btn-outline { background: transparent; color: var(--rojo-logo); border: 1px solid #fca5a5; }
+        .btn-detalle { background: #f8fafc; color: var(--texto); border: 1px solid #e2e8f0; } 
+        .btn-cancelled-info { background: #f1f5f9; color: var(--gris-texto); cursor: default; width: 100%; }
+
+        .waiting-msg { background: #fff9db; padding: 10px; border-radius: 10px; font-size: 0.75rem; color: #856404; display: flex; align-items: center; gap: 8px; margin-top: 15px; font-weight: 600; }
+
+        /* --- MODAL CANCELAR --- */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5); backdrop-filter: blur(4px);
+            display: none; justify-content: center; align-items: center; z-index: 2000;
+        }
+        .modal { background: var(--blanco); width: 85%; max-width: 320px; border-radius: 25px; padding: 25px; text-align: center; box-shadow: 0 20px 40px rgba(0,0,0,0.2); }
+        .modal-btns { display: flex; flex-direction: column; gap: 10px; margin-top: 20px; }
+        .btn-confirm { background: var(--rojo-logo); color: white; padding: 15px; border: none; border-radius: 15px; font-weight: 800; cursor: pointer; }
+        .btn-keep { background: #f1f5f9; color: var(--texto); padding: 15px; border: none; border-radius: 15px; font-weight: 700; cursor: pointer; }
+
+        /* --- BOTTOM SHEET DETALLE DEL TURNO --- */
+        .overlay-sheet { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(15, 23, 42, 0.4); z-index: 5000; opacity: 0; pointer-events: none; transition: 0.3s; backdrop-filter: blur(4px); }
+        .overlay-sheet.active { opacity: 1; pointer-events: auto; }
+        .bottom-sheet { position: fixed; bottom: 0; left: 0; right: 0; background: var(--blanco); border-radius: 30px 30px 0 0; padding: 30px 25px 40px 25px; z-index: 5001; transform: translateY(100%); transition: 0.4s cubic-bezier(0.2, 0.8, 0.2, 1); box-shadow: 0 -10px 40px rgba(0,0,0,0.1); max-height: 85vh; overflow-y: auto; }
+        .bottom-sheet.active { transform: translateY(0); }
+        
+        .sheet-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 1px solid #f1f5f9; padding-bottom: 15px; }
+        .sheet-title { margin: 0; font-size: 1.2rem; font-weight: 800; color: var(--texto); }
+        .btn-close-sheet { background: none; border: none; font-size: 1.5rem; color: var(--gris-texto); cursor: pointer; transition: 0.2s; }
+        .btn-close-sheet:active { transform: scale(0.9); }
+        
+        .sheet-row { display: flex; justify-content: space-between; margin-bottom: 12px; font-size: 0.9rem; }
+        .sheet-row.total { font-size: 1.2rem; font-weight: 800; color: var(--verde-logo); border-top: 1px dashed #cbd5e1; padding-top: 15px; margin-top: 5px; }
+
+        .lista-sheet-servicios { background: #f8fafc; padding: 15px; border-radius: 16px; border: 1px solid #e2e8f0; font-size: 0.85rem; color: var(--verde-logo); font-weight: 700; line-height: 1.6; margin-bottom: 20px; }
+        .lista-sheet-insumos { padding: 15px 15px 15px 35px; background: #f1f5f9; border: 1px solid #e2e8f0; border-radius: 16px; column-count: 2; column-gap: 20px; font-size: 0.82rem; color: var(--verde-logo); font-weight: 700; line-height: 1.3; margin: 0 0 25px 0;}
+
+        /* --- NAV INFERIOR --- */
+        .bottom-nav { position: fixed; bottom: 25px; left: 20px; right: 20px; background: var(--verde-logo); height: 75px; border-radius: 24px; display: flex; justify-content: space-around; align-items: center; z-index: 1000; box-shadow: 0 10px 30px rgba(0,0,0,0.2); }
+        .nav-item { color: rgba(255,255,255,0.5); text-decoration: none; display: flex; flex-direction: column; align-items: center; transition: 0.3s; }
+        .nav-item.active { color: white; }
+        .nav-item span { font-size: 0.6rem; font-weight: 700; margin-top: 5px; text-transform: uppercase; }
+        .nav-icon-wrapper { position: relative; display: inline-flex; justify-content: center; align-items: center; }
+        .nav-badge-icon { position: absolute; top: -6px; right: -8px; background-color: var(--rojo-logo); color: white; font-size: 0.6rem; font-weight: 800; width: 16px; height: 16px; border-radius: 50%; display: flex; justify-content: center; align-items: center; border: 2px solid var(--verde-logo); box-shadow: 0 2px 4px rgba(0,0,0,0.2); z-index: 2; }
+    </style>
+</head>
+<body>
+
+    <div class="overlay-sidebar" id="overlay-sidebar" onclick="toggleSidebar()"></div>
+    <nav class="sidebar-right" id="sidebar">
+        <div class="sidebar-header">
+            <img src="https://randomuser.me/api/portraits/men/46.jpg" class="sidebar-avatar" id="sidebar-img">
+            <div class="sidebar-user-info">
+                <h3 style="margin:0; font-size:1.1rem;" id="sidebar-name">Cargando...</h3>
+                <p style="margin:2px 0; font-size:0.7rem; color:var(--verde-logo); font-weight:700;">Paciente Verificado</p>
+            </div>
+            <button class="btn-close-sidebar" onclick="toggleSidebar()"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="side-menu-list">
+            <a href="perfil-paciente.html" class="side-menu-item"><span><i class="fa-solid fa-circle-user" style="color: var(--verde-logo);"></i> Mi Perfil</span><i class="fa-solid fa-chevron-right"></i></a>
+            <a href="ficha-medica-paciente.html" class="side-menu-item"><span><i class="fa-solid fa-file-medical" style="color: var(--verde-logo);"></i> Mi Ficha Médica</span><i class="fa-solid fa-chevron-right"></i></a>
+            <a href="notificaciones-paciente.html" class="side-menu-item"><span><i class="fa-solid fa-bell" style="color: var(--verde-logo);"></i> Centro de Notificaciones</span><i class="fa-solid fa-chevron-right"></i></a>
+            
+            <div class="side-section-title">Soporte y Ayuda</div>
+            
+            <a href="ayuda-paciente.html" class="side-menu-item"><span><i class="fa-regular fa-circle-question" style="color: var(--verde-logo);"></i> Centro de Ayuda</span><i class="fa-solid fa-chevron-right"></i></a>
+            <a href="terminos-paciente.html" class="side-menu-item"><span><i class="fa-solid fa-file-contract" style="color: var(--verde-logo);"></i> Términos y Condiciones</span><i class="fa-solid fa-chevron-right"></i></a>
+            <a href="#" class="side-menu-item" style="margin-top: 30px; color: var(--rojo-logo); border:none;" id="btn-cerrar-sesion"><span><i class="fa-solid fa-arrow-right-from-bracket"></i> Cerrar Sesión</span></a>
+        </div>
+    </nav>
+
+    <header class="header-minimal">
+        <div class="brand-group">
+            <a href="dashboard-paciente.html" class="btn-back"><i class="fa-solid fa-arrow-left"></i></a>
+            <h1 class="page-title">Mis Turnos</h1>
+        </div>
+        <div class="user-info-group" onclick="toggleSidebar()">
+            <div class="greeting-texts">
+                <h1 id="header-greeting">¡Hola!</h1>
+                <div class="greeting-subtext" id="header-subtext">Cargando...</div>
+            </div>
+            <div class="profile-btn" id="header-profile-btn"></div>
+            <i class="fa-solid fa-chevron-down arrow-trigger" style="font-size: 0.8rem; color: var(--gris-texto); margin-left: 5px;"></i>
+        </div>
+    </header>
+
+    <main class="content-scroll" id="lista-turnos">
+        
+        <div class="section-header">
+            <h3 class="section-title">Próximos</h3>
+        </div>
+        
+        <div class="turno-card confirmed" id="card-ana">
+            <div class="turno-header">
+                <div class="turno-date"><i class="fa-solid fa-calendar-check"></i> Mañana, 15:30 hs</div>
+                <span class="status-badge" id="badge-ana">Confirmado</span>
+            </div>
+            <div class="pro-info">
+                <img src="https://randomuser.me/api/portraits/women/44.jpg" alt="Enfermera">
+                <div style="flex: 1;">
+                    <h4>Ana Martínez</h4>
+                    <p>Curación de heridas</p>
+                </div>
+                <div class="service-price">$8.500</div>
+            </div>
+            <div class="btn-group" id="group-ana">
+                <button class="btn btn-outline" onclick="abrirModalCancelacion('ana')">
+                    <i class="fa-solid fa-xmark"></i> Cancelar
+                </button>
+                <button class="btn btn-detalle" onclick="abrirDetalle('ana')">
+                    <i class="fa-solid fa-file-lines"></i> Detalle
+                </button>
+            </div>
+        </div>
+
+    </main>
+
+    <div class="overlay-sheet" id="overlay-detalle" onclick="cerrarDetalle()"></div>
+    <div class="bottom-sheet" id="sheet-detalle">
+        <div class="sheet-header">
+            <h3 class="sheet-title">Detalle de la Práctica</h3>
+            <button class="btn-close-sheet" onclick="cerrarDetalle()"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        
+        <div style="display: flex; align-items: center; gap: 15px; margin-bottom: 25px;">
+            <img id="det-img" src="" style="width: 60px; height: 60px; border-radius: 16px; object-fit: cover;">
+            <div>
+                <h4 id="det-nombre" style="margin: 0; font-size: 1.15rem; font-weight: 800;">Nombre</h4>
+                <p id="det-servicio" style="margin: 2px 0 0; font-size: 0.85rem; color: var(--gris-texto); font-weight: 600;">Servicio</p>
+            </div>
+        </div>
+
+        <div style="background: #f8fafc; padding: 18px; border-radius: 16px; margin-bottom: 25px; border: 1px solid #e2e8f0;">
+            <div class="sheet-row"><span style="color: var(--gris-texto);">Fecha y Hora</span> <strong id="det-fecha">--</strong></div>
+            <div class="sheet-row"><span style="color: var(--gris-texto);">Estado actual</span> <strong id="det-estado">--</strong></div>
+            <div class="sheet-row" style="margin-bottom: 0;"><span style="color: var(--gris-texto);">Dirección</span> <strong style="text-align: right;">Av. Corrientes 1234<br><span style="font-size:0.75rem; color:var(--gris-texto);">CABA</span></strong></div>
+        </div>
+
+        <h4 style="font-size: 0.95rem; font-weight: 800; margin-bottom: 10px; color: var(--texto);">Servicios Requeridos</h4>
+        <div class="lista-sheet-servicios" id="det-lista-servicios">
+        </div>
+
+        <h4 style="font-size: 0.95rem; font-weight: 800; margin-bottom: 10px; color: var(--texto);">Materiales e Insumos</h4>
+        <p id="det-estado-materiales" style="font-size: 0.8rem; font-weight: 800; margin-bottom: 8px;"></p>
+        <ul id="det-lista-materiales" class="lista-sheet-insumos">
+        </ul>
+
+        <h4 style="font-size: 0.95rem; font-weight: 800; margin-bottom: 15px; color: var(--texto);">Desglose de Pago</h4>
+        <div class="sheet-row"><span style="color: var(--gris-texto);">Costo de la práctica</span> <span id="det-costo">--</span></div>
+        <div class="sheet-row"><span style="color: var(--gris-texto);">Tarifa Cuida Go</span> <span style="color: #0284c7; font-weight: 700;">Incluida</span></div>
+        <div class="sheet-row total"><span>Total Abonado</span> <span id="det-total">--</span></div>
+        
+        <button style="width: 100%; margin-top: 25px; padding: 16px; border-radius: 16px; background: #f1f5f9; color: var(--texto); border: none; font-weight: 800; cursor: pointer;">
+            <i class="fa-solid fa-file-invoice"></i> Descargar Comprobante
+        </button>
+    </div>
+
+    <div class="modal-overlay" id="overlay">
+        <div class="modal">
+            <h3>¿Cancelar Turno?</h3>
+            <p style="margin-top: 10px; color: var(--gris-texto); font-size: 0.9rem;">Perderás tu reserva y el profesional será notificado.</p>
+            <div class="modal-btns">
+                <button class="btn-confirm" onclick="confirmarCancelacionGeneral()">Sí, cancelar</button>
+                <button class="btn-keep" onclick="cerrarModal()">No, mantener</button>
+            </div>
+        </div>
+    </div>
+
+    <nav class="bottom-nav">
+        <a href="dashboard-paciente.html" class="nav-item">
+            <div class="nav-icon-wrapper"><i class="fa-solid fa-compass"></i></div><span>Explorar</span>
+        </a>
+        <a href="turnos-paciente.html" class="nav-item active">
+            <div class="nav-icon-wrapper">
+                <i class="fa-solid fa-calendar-day"></i>
+                <span class="nav-badge-icon">1</span>
+            </div>
+            <span>Turnos</span>
+        </a>
+        <a href="historial-paciente.html" class="nav-item">
+            <div class="nav-icon-wrapper"><i class="fa-solid fa-clock-rotate-left"></i></div><span>Historial</span>
+        </a>
+        <a href="chats-paciente.html" class="nav-item">
+            <div class="nav-icon-wrapper">
+                <i class="fa-solid fa-comments"></i>
+                <span class="nav-badge-icon">1</span>
+            </div>
+            <span>Mensajes</span>
+        </a>
+    </nav>
+
+    <script>
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('active');
+            document.getElementById('overlay-sidebar').classList.toggle('active');
+        }
+
+        let tarjetaACancelar = null;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const nuevoTurno = {
+                profesional: "Dr. Julián Riva",
+                servicio: "Kinesiología Motora",
+                fecha: "Hoy, 19:00 hs",
+                precio: "A confirmar", 
+                foto: "https://randomuser.me/api/portraits/men/45.jpg"
+            };
+
+            const contenedor = document.getElementById('lista-turnos');
+            const primeraSeccion = contenedor.querySelector('.section-header');
+
+            const tarjetaHtml = `
+                <div class="turno-card pending" id="card-julian">
+                    <div class="turno-header">
+                        <div class="turno-date">
+                            <i class="fa-regular fa-clock"></i> ${nuevoTurno.fecha}
+                        </div>
+                        <span class="status-badge" id="badge-julian">Pendiente</span>
+                    </div>
+                    <div class="pro-info">
+                        <img src="${nuevoTurno.foto}" alt="Profesional">
+                        <div style="flex: 1;">
+                            <h4>${nuevoTurno.profesional}</h4>
+                            <p>${nuevoTurno.servicio}</p>
+                        </div>
+                        <div class="service-price to-confirm"><i class="fa-solid fa-clock-rotate-left"></i> ${nuevoTurno.precio}</div>
+                    </div>
+                    
+                    <div class="btn-group" id="group-julian">
+                        <button class="btn btn-outline" onclick="abrirModalCancelacion('julian')">
+                            <i class="fa-solid fa-xmark"></i> Cancelar
+                        </button>
+                        <button class="btn btn-detalle" onclick="abrirDetalle('julian')">
+                            <i class="fa-solid fa-file-lines"></i> Detalle
+                        </button>
+                    </div>
+
+                    <div class="waiting-msg" id="msg-julian">
+                        <i class="fa-solid fa-hourglass-half"></i>
+                        Esperando respuesta...
+                    </div>
+                </div>
+            `;
+            primeraSeccion.insertAdjacentHTML('afterend', tarjetaHtml);
+        });
+
+        // --- LÓGICA DEL BOTTOM SHEET ---
+        const detallesTurnos = {
+            'julian': {
+                nombre: 'Dr. Julián Riva',
+                servicioResumen: 'Kinesiología Motora (1 sesión)',
+                fecha: 'Hoy, 19:00 hs',
+                estado: 'Pendiente de confirmación',
+                costo: 'A confirmar',
+                img: 'https://randomuser.me/api/portraits/men/45.jpg',
+                colorEstado: '#b45309', 
+                servicios: ['Visita Base', 'Rehabilitación motora (1 sesión)', 'Ejercicios de movilidad asistida'],
+                estadoMateriales: 'El paciente CUENTA con todos los insumos.',
+                colorMateriales: 'var(--verde-online)',
+                materiales: [] 
+            },
+            'ana': {
+                nombre: 'Ana Martínez',
+                servicioResumen: 'Curación de heridas complejas',
+                fecha: 'Mañana, 15:30 hs',
+                estado: 'Confirmado',
+                costo: '$8.500',
+                img: 'https://randomuser.me/api/portraits/women/44.jpg',
+                colorEstado: '#15803d', 
+                servicios: ['Visita Base', 'Curación compleja', 'Vía intravenosa', 'Baño en cama'],
+                estadoMateriales: 'El paciente NO cuenta con insumos.',
+                colorMateriales: 'var(--rojo-logo)',
+                materiales: ['Guantes', 'Alcohol', 'Vaselina', 'Gasas', 'Tijeras', 'Vendas', 'Abbocath', 'Guía de suero', 'Solución fisiológica', 'Sábanas']
+            }
+        };
+
+        function abrirDetalle(id) {
+            const data = detallesTurnos[id];
+            document.getElementById('det-img').src = data.img;
+            document.getElementById('det-nombre').innerText = data.nombre;
+            document.getElementById('det-servicio').innerText = data.servicioResumen;
+            document.getElementById('det-fecha').innerText = data.fecha;
+            document.getElementById('det-estado').innerText = data.estado;
+            document.getElementById('det-estado').style.color = data.colorEstado;
+            document.getElementById('det-costo').innerText = data.costo;
+            document.getElementById('det-total').innerText = data.costo;
+            const listaServicios = data.servicios.map(s => `• ${s}`).join('<br>');
+            document.getElementById('det-lista-servicios').innerHTML = listaServicios;
+            const estadoMatEl = document.getElementById('det-estado-materiales');
+            estadoMatEl.innerText = data.estadoMateriales;
+            estadoMatEl.style.color = data.colorMateriales;
+            const listaMatEl = document.getElementById('det-lista-materiales');
+            if(data.materiales.length > 0) {
+                listaMatEl.style.display = 'block';
+                listaMatEl.innerHTML = data.materiales.map(m => `<li>${m}</li>`).join('');
+            } else {
+                listaMatEl.style.display = 'none';
+            }
+            document.getElementById('overlay-detalle').classList.add('active');
+            document.getElementById('sheet-detalle').classList.add('active');
+        }
+
+        function cerrarDetalle() {
+            document.getElementById('sheet-detalle').classList.remove('active');
+            document.getElementById('overlay-detalle').classList.remove('active');
+        }
+
+        function abrirModalCancelacion(id) { 
+            tarjetaACancelar = id;
+            document.getElementById('overlay').style.display = 'flex'; 
+        }
+        
+        function cerrarModal() { 
+            document.getElementById('overlay').style.display = 'none'; 
+            tarjetaACancelar = null;
+        }
+
+        function confirmarCancelacionGeneral() {
+            if(!tarjetaACancelar) return;
+            const card = document.getElementById(`card-${tarjetaACancelar}`);
+            const badge = document.getElementById(`badge-${tarjetaACancelar}`);
+            const group = document.getElementById(`group-${tarjetaACancelar}`);
+            const msg = document.getElementById(`msg-${tarjetaACancelar}`);
+            cerrarModal();
+            if(card) {
+                card.classList.add('cancelled');
+                card.classList.remove('confirmed', 'pending');
+                if(badge) badge.innerText = 'Cancelado';
+                if(msg) msg.style.display = 'none';
+                if(group) {
+                    group.innerHTML = `<div class="btn btn-cancelled-info"><i class="fa-solid fa-ban"></i> Turno Cancelado</div>`;
+                }
+            }
+            tarjetaACancelar = null;
+        }
+    </script>
+
+    <!-- Firebase v12.12.1 + Lógica de Memoria Local (LocalStorage) -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/12.12.1/firebase-app.js";
+        import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/12.12.1/firebase-auth.js";
+        import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/12.12.1/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyCLq0tqrQIk2gyTzwvTm5PjagUnsInf67M",
+            authDomain: "cuida-go.firebaseapp.com",
+            projectId: "cuida-go",
+            storageBucket: "cuida-go.firebasestorage.app",
+            messagingSenderId: "375139093568",
+            appId: "1:375139093568:web:d78abb7e1ba9f0a74123a5",
+            measurementId: "G-KWETH246FF"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        // Referencias al DOM para carga dinámica
+        const headerGreeting = document.getElementById('header-greeting');
+        const headerSubtext = document.getElementById('header-subtext');
+        const headerProfileBtn = document.getElementById('header-profile-btn');
+        const sidebarName = document.getElementById('sidebar-name');
+        const sidebarImg = document.getElementById('sidebar-img');
+
+        // Función para cargar datos desde el teléfono (sin esperar a Internet)
+        function cargarDesdeMemoriaLocal() {
+            const cache = localStorage.getItem('user_data_cache');
+            if (cache) {
+                const data = JSON.parse(cache);
+                actualizarInterfazUI(data);
+            }
+        }
+
+        // Función para actualizar los elementos visuales
+        function actualizarInterfazUI(data) {
+            const nombreCompleto = data.nombre || 'Paciente';
+            const primerNombre = nombreCompleto.split(' ')[0];
+            const foto = data.foto || 'https://randomuser.me/api/portraits/men/46.jpg';
+            const localidad = data.localidad || 'Buenos Aires';
+
+            if(headerGreeting) headerGreeting.innerText = `¡Hola, ${primerNombre}!`;
+            if(headerSubtext) headerSubtext.innerText = localidad;
+            if(headerProfileBtn) headerProfileBtn.style.backgroundImage = `url('${foto}')`;
+            if(sidebarName) sidebarName.innerText = nombreCompleto;
+            if(sidebarImg) sidebarImg.src = foto;
+        }
+
+        // Ejecutar carga instantánea desde memoria
+        cargarDesdeMemoriaLocal();
+
+        onAuthStateChanged(auth, async (user) => {
+            if (!user) {
+                window.location.href = 'index.html';
+                return;
+            }
+
+            try {
+                // Buscamos en la base de datos para ver si hay cambios
+                const docRef = doc(db, "pacientes", user.uid);
+                const docSnap = await getDoc(docRef);
+
+                if (docSnap.exists()) {
+                    const firestoreData = docSnap.data();
+                    const infoParaCache = {
+                        nombre: firestoreData.nombre,
+                        foto: user.photoURL || 'https://randomuser.me/api/portraits/men/46.jpg',
+                        localidad: firestoreData.localidad || 'Buenos Aires'
+                    };
+
+                    // Guardar en memoria para la próxima vez
+                    localStorage.setItem('user_data_cache', JSON.stringify(infoParaCache));
+                    
+                    // Actualizar la pantalla con los datos reales finales
+                    actualizarInterfazUI(infoParaCache);
+                }
+            } catch (error) {
+                console.error("Error sincronizando turnos:", error);
+            }
+        });
+
+        // Botón de Cerrar Sesión
+        const btnCerrarSesion = document.getElementById('btn-cerrar-sesion');
+        if (btnCerrarSesion) {
+            btnCerrarSesion.addEventListener('click', (e) => {
+                e.preventDefault();
+                localStorage.removeItem('user_data_cache'); // Limpiar memoria al salir
+                signOut(auth).then(() => {
+                    window.location.href = 'index.html';
+                });
+            });
+        }
+    </script>
+</body>
+</html>

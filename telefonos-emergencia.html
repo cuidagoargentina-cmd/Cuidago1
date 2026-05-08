@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Cuida Go - Contactos de Emergencia</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        /* RESET TOTAL */
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --verde-logo: #1a535c; 
+            --rojo-logo: #b71c1c;  
+            --fondo: #f8fafc;
+            --blanco: #ffffff;
+            --verde-online: #10b981;
+            --texto: #0f172a;
+            --gris-texto: #64748b;
+            --borde: #e2e8f0;
+            --shadow-soft: 0 10px 25px -5px rgba(0, 0, 0, 0.04);
+        }
+
+        body, html { 
+            font-family: 'Plus Jakarta Sans', sans-serif; 
+            background-color: var(--fondo); 
+            color: var(--texto); 
+            height: 100%; width: 100%;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* --- MENÚ LATERAL (SIDEBAR) --- */
+        .sidebar-right { 
+            position: fixed; top: 0; right: -100%; width: 300px; height: 100%; 
+            background: var(--blanco); z-index: 3000; transition: 0.4s cubic-bezier(0.4, 0, 0.2, 1); 
+            box-shadow: -10px 0 30px rgba(0,0,0,0.1); padding: 30px 25px; 
+            display: flex; flex-direction: column;
+        }
+        .sidebar-right.active { right: 0; }
+        .overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.4); z-index: 2999; display: none; backdrop-filter: blur(2px); }
+        .overlay.active { display: block; }
+
+        .sidebar-header { display: flex; align-items: center; gap: 15px; margin-bottom: 25px; padding-bottom: 20px; border-bottom: 1px solid #f1f5f9; position: relative; }
+        .sidebar-avatar { width: 55px; height: 55px; border-radius: 16px; object-fit: cover; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+        .sidebar-user-info h3 { margin: 0; font-size: 1.1rem; font-weight: 800; }
+        .sidebar-user-info p { margin: 2px 0 0; font-size: 0.75rem; color: var(--verde-logo); font-weight: 700; }
+        .btn-close-sidebar { position: absolute; top: -5px; right: -5px; background: transparent; border: none; font-size: 1.2rem; color: #cbd5e1; cursor: pointer; }
+        
+        .side-section-title { font-size: 0.75rem; font-weight: 800; color: var(--gris-texto); text-transform: uppercase; margin-bottom: 5px; letter-spacing: 0.5px; margin-top: 25px; }
+        .side-menu-list { flex: 1; overflow-y: auto; }
+        .side-menu-item { padding: 14px 0; border-bottom: 1px solid #f8fafc; display: flex; align-items: center; justify-content: space-between; color: var(--texto); text-decoration: none; font-weight: 700; font-size: 0.95rem; }
+        .side-menu-item span { display: flex; align-items: center; gap: 12px; }
+
+        /* --- HEADER UNIFICADO --- */
+        .header-minimal { padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; background: var(--blanco); position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 10px rgba(0,0,0,0.02); }
+        .brand-group { display: flex; align-items: center; gap: 15px; }
+        .btn-back { background: #f1f5f9; border: none; width: 40px; height: 40px; border-radius: 12px; font-size: 1.1rem; color: var(--texto); cursor: pointer; transition: 0.2s; display: flex; justify-content: center; align-items: center; }
+        .btn-back:active { transform: scale(0.9); }
+        .page-title { margin: 0; font-size: 1.1rem; font-weight: 800; color: var(--texto); }
+        .user-info-group { display: flex; align-items: center; gap: 12px; cursor: pointer; }
+        .greeting-texts { text-align: right; }
+        .greeting-texts h1 { margin: 0; font-size: 1rem; font-weight: 800; color: var(--texto); }
+        .greeting-subtext { font-size: 0.7rem; color: var(--gris-texto); font-weight: 700; }
+        .profile-btn { width: 44px; height: 44px; border-radius: 14px; background: url('https://randomuser.me/api/portraits/men/46.jpg') center/cover; position: relative; border: 2px solid var(--blanco); box-shadow: var(--shadow-soft); }
+
+        /* --- CONTENIDO --- */
+        .content-scroll { padding: 20px 20px 120px 20px; }
+        
+        .emergency-desc {
+            background: #fee2e2; border-radius: 16px; padding: 18px;
+            display: flex; gap: 15px; margin-bottom: 25px; border: 1px solid #fecaca;
+        }
+        .emergency-desc i { color: var(--rojo-logo); font-size: 1.3rem; margin-top: 2px; }
+        .emergency-desc p { font-size: 0.85rem; color: #991b1b; font-weight: 700; line-height: 1.4; }
+
+        /* Lista de Contactos */
+        .contact-list { display: flex; flex-direction: column; gap: 15px; }
+        
+        .contact-card {
+            background: var(--blanco); border-radius: 20px; padding: 20px;
+            display: flex; align-items: center; justify-content: space-between;
+            box-shadow: var(--shadow-soft); border: 1px solid rgba(0,0,0,0.02);
+            animation: slideUp 0.4s ease-out;
+        }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .contact-info { display: flex; align-items: center; gap: 15px; flex: 1; overflow: hidden; }
+        .contact-avatar {
+            width: 50px; height: 50px; border-radius: 15px; background: #f1f5f9;
+            display: flex; justify-content: center; align-items: center;
+            font-size: 1.2rem; color: var(--verde-logo); font-weight: 800; flex-shrink: 0;
+        }
+
+        .contact-details { flex: 1; overflow: hidden; }
+        .contact-details h4 { font-size: 1rem; font-weight: 800; color: var(--texto); margin-bottom: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .contact-details p { font-size: 0.8rem; color: var(--gris-texto); font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+
+        .btn-call {
+            width: 45px; height: 45px; border-radius: 14px; background: #dcfce7;
+            color: #166534; border: none; display: flex; justify-content: center;
+            align-items: center; font-size: 1.1rem; cursor: pointer; transition: 0.2s; flex-shrink: 0; margin-left: 10px;
+        }
+        .btn-call:active { transform: scale(0.9); background: #bbf7d0; }
+
+        /* Botón Añadir */
+        .btn-add-contact {
+            margin-top: 25px; width: 100%; padding: 18px; background: var(--blanco);
+            border: 2px dashed #cbd5e1; border-radius: 20px; color: var(--gris-texto);
+            font-size: 0.95rem; font-weight: 800; cursor: pointer;
+            display: flex; justify-content: center; align-items: center; gap: 10px;
+            transition: 0.2s;
+        }
+        .btn-add-contact:active { background: #f1f5f9; transform: scale(0.98); }
+
+        /* --- MODAL AÑADIR CONTACTO --- */
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(15, 23, 42, 0.6); backdrop-filter: blur(2px); display: none; z-index: 2000; opacity: 0; transition: opacity 0.3s ease; }
+        .modal-overlay.active { display: block; opacity: 1; }
+        .bottom-sheet { position: fixed; bottom: 0; left: 0; right: 0; background: var(--blanco); border-radius: 30px 30px 0 0; padding: 25px 20px 40px 20px; z-index: 2001; transform: translateY(100%); transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1); max-height: 90vh; overflow-y: auto; }
+        .bottom-sheet.active { transform: translateY(0); }
+        .sheet-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .sheet-header h3 { font-size: 1.2rem; font-weight: 800; color: var(--texto); margin: 0; }
+        .btn-close-modal { background: #f1f5f9; border: none; width: 35px; height: 35px; border-radius: 50%; font-size: 1rem; color: var(--texto); cursor: pointer; }
+        
+        .form-group { margin-bottom: 15px; }
+        .form-label { display: block; font-size: 0.8rem; font-weight: 800; color: var(--texto); margin-bottom: 8px; }
+        .form-input { width: 100%; padding: 14px 16px; border: 2px solid var(--borde); border-radius: 14px; font-family: inherit; font-size: 0.95rem; font-weight: 600; color: var(--texto); outline: none; transition: 0.3s; }
+        .form-input:focus { border-color: var(--verde-logo); }
+        .btn-save-contact { width: 100%; padding: 18px; background: var(--verde-logo); color: white; border: none; border-radius: 16px; font-size: 1rem; font-weight: 800; cursor: pointer; margin-top: 10px; }
+
+        /* --- NAV INFERIOR --- */
+        .bottom-nav { position: fixed; bottom: 25px; left: 20px; right: 20px; background: var(--verde-logo); height: 75px; border-radius: 24px; display: flex; justify-content: space-around; align-items: center; box-shadow: 0 10px 30px rgba(0,0,0,0.2); z-index: 1000; }
+        .nav-item { color: rgba(255,255,255,0.5); text-decoration: none; display: flex; flex-direction: column; align-items: center; transition: 0.3s; width: 25%; }
+        .nav-item.active { color: white; }
+        .nav-item span { font-size: 0.6rem; font-weight: 700; margin-top: 5px; text-transform: uppercase; }
+        .nav-icon-wrapper { position: relative; display: inline-flex; font-size: 1.1rem; }
+        .nav-badge-icon { position: absolute; top: -6px; right: -8px; background-color: var(--rojo-logo); color: white; font-size: 0.6rem; font-weight: 800; width: 16px; height: 16px; border-radius: 50%; display: flex; justify-content: center; align-items: center; border: 2px solid var(--verde-logo); z-index: 2; }
+    </style>
+</head>
+<body>
+
+    <div class="overlay" id="overlay" onclick="toggleSidebar()"></div>
+
+    <nav class="sidebar-right" id="sidebar">
+        <div class="sidebar-header">
+            <img src="https://randomuser.me/api/portraits/men/46.jpg" alt="Perfil" class="sidebar-avatar" id="sidebar-img">
+            <div class="sidebar-user-info">
+                <h3 id="sidebar-name">Cargando...</h3>
+                <p><i class="fa-solid fa-circle-check"></i> Paciente Verificado</p>
+            </div>
+            <button class="btn-close-sidebar" onclick="toggleSidebar()"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="side-menu-list">
+            <a href="perfil-paciente.html" class="side-menu-item">
+                <span><i class="fa-solid fa-circle-user" style="color: var(--verde-logo);"></i> Mi Perfil</span>
+                <i class="fa-solid fa-chevron-right" style="font-size:0.7rem; color:#ccc;"></i>
+            </a>
+            <a href="ficha-medica-paciente.html" class="side-menu-item">
+                <span><i class="fa-solid fa-file-medical" style="color: var(--verde-logo);"></i> Mi Ficha Médica</span>
+                <i class="fa-solid fa-chevron-right" style="font-size:0.7rem; color:#ccc;"></i>
+            </a>
+            <a href="notificaciones-paciente.html" class="side-menu-item">
+                <span><i class="fa-solid fa-bell" style="color: var(--verde-logo);"></i> Notificaciones</span>
+                <i class="fa-solid fa-chevron-right" style="font-size:0.7rem; color:#ccc;"></i>
+            </a>
+            <div class="side-section-title" style="margin-top: 25px;">Soporte y Ayuda</div>
+            <a href="ayuda-paciente.html" class="side-menu-item">
+                <span><i class="fa-regular fa-circle-question" style="color: var(--verde-logo);"></i> Centro de Ayuda</span>
+                <i class="fa-solid fa-chevron-right" style="font-size:0.7rem; color:#ccc;"></i>
+            </a>
+            <a href="terminos-paciente.html" class="side-menu-item">
+                <span><i class="fa-solid fa-file-contract" style="color: var(--verde-logo);"></i> Términos y condiciones</span>
+                <i class="fa-solid fa-chevron-right" style="font-size:0.7rem; color:#ccc;"></i>
+            </a>
+            <a href="#" class="side-menu-item" id="btn-cerrar-sesion" style="margin-top: 30px; color: var(--rojo-logo);">
+                <span><i class="fa-solid fa-arrow-right-from-bracket"></i> Cerrar Sesión</span>
+            </a>
+        </div>
+    </nav>
+
+    <header class="header-minimal">
+        <div class="brand-group">
+            <button class="btn-back" onclick="window.history.back()"><i class="fa-solid fa-arrow-left"></i></button>
+            <h1 class="page-title">Contactos de Emergencia</h1>
+        </div>
+        
+        <div class="user-info-group" onclick="toggleSidebar()">
+            <div class="greeting-texts">
+                <h1 id="header-greeting">¡Hola!</h1>
+                <div class="greeting-subtext" id="header-location">Cargando...</div>
+            </div>
+            <div class="profile-btn" id="header-profile-btn"></div>
+            <i class="fa-solid fa-chevron-down arrow-trigger" style="font-size: 0.8rem; color: var(--gris-texto); margin-left: 5px;"></i>
+        </div>
+    </header>
+
+    <main class="content-scroll">
+        
+        <div class="emergency-desc">
+            <i class="fa-solid fa-triangle-exclamation"></i>
+            <p>En caso de urgencia, los profesionales o el equipo de soporte de Cuida Go contactarán a estas personas.</p>
+        </div>
+
+        <div class="contact-list" id="contenedor-contactos">
+            <!-- Cargando contactos -->
+            <div class="contact-card">
+                <div class="contact-info">
+                    <div class="contact-avatar"><i class="fa-solid fa-spinner fa-spin"></i></div>
+                    <div class="contact-details">
+                        <h4>Sincronizando...</h4>
+                        <p>Buscando contactos</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <button class="btn-add-contact" onclick="abrirModalContacto()">
+            <i class="fa-solid fa-plus"></i> Añadir nuevo contacto
+        </button>
+
+    </main>
+
+    <!-- MODAL AÑADIR CONTACTO -->
+    <div class="modal-overlay" id="modal-overlay-contacto" onclick="cerrarModalContacto()"></div>
+    <div class="bottom-sheet" id="sheet-contacto">
+        <div class="sheet-header">
+            <h3>Nuevo Contacto</h3>
+            <button class="btn-close-modal" onclick="cerrarModalContacto()"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="form-group">
+            <label class="form-label">Nombre Completo</label>
+            <input type="text" class="form-input" id="input-nombre-contacto" placeholder="Ej: Juan Pérez">
+        </div>
+        <div class="form-group">
+            <label class="form-label">Vínculo / Parentesco</label>
+            <input type="text" class="form-input" id="input-vinculo" placeholder="Ej: Hijo, Pareja, Vecino...">
+        </div>
+        <div class="form-group">
+            <label class="form-label">Teléfono Móvil</label>
+            <input type="tel" class="form-input" id="input-tel-contacto" placeholder="Ej: 11 2345 6789">
+        </div>
+        <button class="btn-save-contact" id="btn-guardar-contacto">Guardar Contacto</button>
+    </div>
+
+    <nav class="bottom-nav">
+        <a href="dashboard-paciente.html" class="nav-item">
+            <div class="nav-icon-wrapper"><i class="fa-solid fa-compass"></i></div>
+            <span>Explorar</span>
+        </a>
+        <a href="turnos-paciente.html" class="nav-item">
+            <div class="nav-icon-wrapper"><i class="fa-solid fa-calendar-day"></i></div>
+            <span>Turnos</span>
+        </a>
+        <a href="historial-paciente.html" class="nav-item">
+            <div class="nav-icon-wrapper"><i class="fa-solid fa-clock-rotate-left"></i></div>
+            <span>Historial</span>
+        </a>
+        <a href="chats-paciente.html" class="nav-item">
+            <div class="nav-icon-wrapper">
+                <i class="fa-solid fa-comments"></i>
+                <span class="nav-badge-icon">1</span>
+            </div>
+            <span>Mensajes</span>
+        </a>
+    </nav>
+
+    <script>
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('active');
+            document.getElementById('overlay').classList.toggle('active');
+        }
+
+        function abrirModalContacto() {
+            document.getElementById('modal-overlay-contacto').classList.add('active');
+            setTimeout(() => { document.getElementById('sheet-contacto').classList.add('active'); }, 10);
+        }
+
+        function cerrarModalContacto() {
+            document.getElementById('sheet-contacto').classList.remove('active');
+            setTimeout(() => { document.getElementById('modal-overlay-contacto').classList.remove('active'); }, 400); 
+        }
+    </script>
+
+    <!-- FIREBASE Y LÓGICA DE DATOS -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/12.12.1/firebase-app.js";
+        import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/12.12.1/firebase-auth.js";
+        import { getFirestore, doc, getDoc, updateDoc, arrayUnion } from "https://www.gstatic.com/firebasejs/12.12.1/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyCLq0tqrQIk2gyTzwvTm5PjagUnsInf67M",
+            authDomain: "cuida-go.firebaseapp.com",
+            projectId: "cuida-go",
+            storageBucket: "cuida-go.firebasestorage.app",
+            messagingSenderId: "375139093568",
+            appId: "1:375139093568:web:d78abb7e1ba9f0a74123a5",
+            measurementId: "G-KWETH246FF"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        let uidActual = null;
+
+        // --- CARGA DESDE MEMORIA (UX RAPIDEZ) ---
+        const cache = localStorage.getItem('user_data_cache');
+        if (cache) {
+            const d = JSON.parse(cache);
+            document.getElementById('header-greeting').innerText = `¡Hola, ${d.nombre.split(' ')[0]}!`;
+            document.getElementById('header-location').innerText = d.localidad || 'Buenos Aires';
+            document.getElementById('header-profile-btn').style.backgroundImage = `url('${d.foto}')`;
+            document.getElementById('sidebar-name').innerText = d.nombre;
+            document.getElementById('sidebar-img').src = d.foto;
+        }
+
+        onAuthStateChanged(auth, async (user) => {
+            if (!user) { window.location.href = 'index.html'; return; }
+            uidActual = user.uid;
+            
+            const docRef = doc(db, "pacientes", user.uid);
+            const docSnap = await getDoc(docRef);
+
+            if (docSnap.exists()) {
+                const data = docSnap.data();
+                // Actualizar Caché Perfil
+                const infoCache = { nombre: data.nombre, foto: user.photoURL || 'https://randomuser.me/api/portraits/men/46.jpg', localidad: data.localidad };
+                localStorage.setItem('user_data_cache', JSON.stringify(infoCache));
+                
+                document.getElementById('header-greeting').innerText = `¡Hola, ${data.nombre.split(' ')[0]}!`;
+                document.getElementById('header-location').innerText = data.localidad || 'Buenos Aires';
+                document.getElementById('header-profile-btn').style.backgroundImage = `url('${infoCache.foto}')`;
+                document.getElementById('sidebar-name').innerText = data.nombre;
+                document.getElementById('sidebar-img').src = infoCache.foto;
+
+                // --- LÓGICA DE CONTACTOS (Principal + Agregados) ---
+                const listaFinal = [];
+                
+                // 1. Tomar el contacto principal del registro/ficha médica si existe
+                if (data.contactoEmergencia) {
+                    listaFinal.push({
+                        nombre: data.contactoEmergencia,
+                        vinculo: "Principal / Ficha Médica",
+                        telefono: "" 
+                    });
+                }
+                
+                // 2. Sumar los contactos adicionales guardados en el array
+                if (data.contactosEmergencia) {
+                    listaFinal.push(...data.contactosEmergencia);
+                }
+
+                renderizarContactos(listaFinal);
+            }
+        });
+
+        function renderizarContactos(lista) {
+            const contenedor = document.getElementById('contenedor-contactos');
+            if (lista.length === 0) {
+                contenedor.innerHTML = '<p style="text-align:center; padding:30px; font-weight:700; color:var(--gris-texto);">No tenés contactos de emergencia. ¡Agregá uno!</p>';
+                return;
+            }
+            
+            contenedor.innerHTML = '';
+            lista.forEach((contacto) => {
+                // Sacar la inicial del nombre para el avatar
+                const inicial = contacto.nombre.charAt(0).toUpperCase();
+                // Si el teléfono existe en el objeto, prepararlo para el botón de llamar
+                const telLimpio = contacto.telefono ? contacto.telefono.replace(/\D/g, '') : '';
+                
+                // Buscar si hay números dentro del string "nombre" (para casos donde la ficha medica es "Maria - 112345")
+                const posibleNumero = contacto.nombre.replace(/\D/g, '');
+                const linkLlamada = telLimpio ? telLimpio : posibleNumero;
+
+                const card = `
+                    <div class="contact-card">
+                        <div class="contact-info">
+                            <div class="contact-avatar">${inicial}</div>
+                            <div class="contact-details">
+                                <h4>${contacto.nombre}</h4>
+                                <p>${contacto.vinculo} ${contacto.telefono ? '• ' + contacto.telefono : ''}</p>
+                            </div>
+                        </div>
+                        ${linkLlamada.length > 5 ? `<button class="btn-call" onclick="window.location.href='tel:${linkLlamada}'"><i class="fa-solid fa-phone"></i></button>` : ''}
+                    </div>`;
+                contenedor.insertAdjacentHTML('beforeend', card);
+            });
+        }
+
+        // --- FUNCION AGREGAR CONTACTO ---
+        document.getElementById('btn-guardar-contacto').onclick = async () => {
+            const btn = document.getElementById('btn-guardar-contacto');
+            const nuevoContacto = {
+                nombre: document.getElementById('input-nombre-contacto').value,
+                vinculo: document.getElementById('input-vinculo').value,
+                telefono: document.getElementById('input-tel-contacto').value
+            };
+
+            if(!nuevoContacto.nombre || !nuevoContacto.telefono) { 
+                alert("Completá el nombre y el teléfono"); 
+                return; 
+            }
+
+            btn.disabled = true;
+            btn.innerText = "Guardando...";
+
+            try {
+                const userRef = doc(db, "pacientes", uidActual);
+                await updateDoc(userRef, { contactosEmergencia: arrayUnion(nuevoContacto) });
+                cerrarModalContacto();
+                
+                // Limpiar campos
+                document.getElementById('input-nombre-contacto').value = '';
+                document.getElementById('input-vinculo').value = '';
+                document.getElementById('input-tel-contacto').value = '';
+                
+                // Recargar para ver los cambios
+                location.reload(); 
+            } catch (e) {
+                alert("Error al guardar en la base de datos");
+                btn.disabled = false;
+                btn.innerText = "Guardar Contacto";
+            }
+        };
+
+        document.getElementById('btn-cerrar-sesion').onclick = () => {
+            localStorage.removeItem('user_data_cache');
+            signOut(auth).then(() => { window.location.href = 'index.html'; });
+        };
+    </script>
+</body>
+</html>

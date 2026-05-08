@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Cuida Go - Mis Servicios Ofrecidos</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        :root { --verde-logo: #1a535c; --rojo-logo: #b71c1c; --fondo: #f8fafc; --blanco: #ffffff; --verde-online: #10b981; --texto: #0f172a; --gris-texto: #64748b; --shadow-soft: 0 10px 25px -5px rgba(0, 0, 0, 0.04); }
+        body, html { font-family: 'Plus Jakarta Sans', sans-serif; background-color: var(--fondo); color: var(--texto); height: 100%; width: 100%; overflow-x: hidden; }
+
+        /* --- SIDEBAR INTEGRADO --- */
+        .sidebar-right { position: fixed; top: 0; right: -100%; width: 300px; height: 100%; background: var(--blanco); z-index: 2000; transition: 0.4s cubic-bezier(0.4, 0, 0.2, 1); box-shadow: -10px 0 30px rgba(0,0,0,0.1); padding: 30px 25px; display: flex; flex-direction: column; }
+        .sidebar-right.active { right: 0; }
+        .overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.4); z-index: 1999; display: none; backdrop-filter: blur(2px); }
+        .overlay.active { display: block; }
+        .sidebar-header { display: flex; align-items: center; gap: 15px; margin-bottom: 25px; padding-bottom: 20px; border-bottom: 1px solid #f1f5f9; position: relative; }
+        .sidebar-avatar { width: 55px; height: 55px; border-radius: 16px; object-fit: cover; }
+        .sidebar-user-info h3 { margin: 0; font-size: 1.1rem; font-weight: 800; }
+        .sidebar-user-info p { margin: 2px 0 0; font-size: 0.75rem; color: var(--verde-logo); font-weight: 700; }
+        .btn-close-sidebar { position: absolute; top: -5px; right: -5px; background: transparent; border: none; font-size: 1.2rem; color: #cbd5e1; cursor: pointer; }
+        .side-section-title { font-size: 0.75rem; font-weight: 800; color: var(--gris-texto); text-transform: uppercase; margin-bottom: 5px; margin-top: 25px; }
+        .side-menu-list { flex: 1; overflow-y: auto; }
+        .side-menu-item { padding: 14px 0; border-bottom: 1px solid #f8fafc; display: flex; align-items: center; justify-content: space-between; color: var(--texto); text-decoration: none; font-weight: 700; font-size: 0.95rem; }
+        .side-menu-item span { display: flex; align-items: center; gap: 12px; }
+
+        /* --- HEADER --- */
+        .header-minimal { padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; background: var(--blanco); box-shadow: 0 2px 10px rgba(0,0,0,0.02); position: sticky; top: 0; z-index: 100; }
+        .brand-group { display: flex; align-items: center; gap: 10px; }
+        .btn-back { background: #f1f5f9; border: none; width: 38px; height: 38px; border-radius: 12px; font-size: 1rem; color: var(--texto); cursor: pointer; }
+        .page-title { margin: 0; font-size: 1.1rem; font-weight: 800; color: var(--texto); }
+        .user-info-group { display: flex; align-items: center; gap: 10px; cursor: pointer; padding: 5px; }
+        .greeting-texts { text-align: right; }
+        .greeting-texts h1 { margin: 0; font-size: 1rem; font-weight: 800; color: var(--texto); }
+        .status-toggle { font-size: 0.7rem; color: var(--verde-online); font-weight: 700; }
+        .profile-btn { width: 44px; height: 44px; border-radius: 14px; background: url('https://randomuser.me/api/portraits/men/32.jpg') center/cover; position: relative; border: 2px solid var(--blanco); box-shadow: var(--shadow-soft); }
+        .status-dot { position: absolute; bottom: -2px; right: -2px; width: 12px; height: 12px; background: var(--verde-online); border-radius: 50%; border: 2px solid var(--blanco); transition: 0.3s; }
+
+        /* --- CONTENIDO --- */
+        .content-scroll { padding: 20px 20px 120px 20px; }
+        .section-desc { font-size: 0.85rem; color: var(--gris-texto); margin-bottom: 20px; line-height: 1.5; }
+
+        .service-toggle-card { background: var(--blanco); border-radius: 20px; padding: 5px 15px; box-shadow: var(--shadow-soft); margin-bottom: 20px; }
+        .service-item { display: flex; align-items: center; justify-content: space-between; padding: 18px 5px; border-bottom: 1px solid #f1f5f9; }
+        .service-item:last-child { border-bottom: none; }
+        
+        .service-left { display: flex; gap: 15px; align-items: center; }
+        .service-icon { width: 40px; height: 40px; border-radius: 12px; background: #f0fdf4; display: flex; justify-content: center; align-items: center; color: #166534; font-size: 1.1rem; flex-shrink: 0; }
+        .service-text h4 { margin: 0; font-size: 0.95rem; font-weight: 700; color: var(--texto); line-height: 1.2; }
+        .service-text p { margin: 4px 0 0; font-size: 0.75rem; color: var(--gris-texto); }
+
+        /* ESTILO INTERRUPTOR */
+        .switch { position: relative; display: inline-block; width: 50px; height: 28px; flex-shrink: 0; }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #cbd5e1; transition: .4s; border-radius: 34px; }
+        .slider:before { position: absolute; content: ""; height: 20px; width: 20px; left: 4px; bottom: 4px; background-color: white; transition: .4s; border-radius: 50%; box-shadow: 0 2px 5px rgba(0,0,0,0.2); }
+        input:checked + .slider { background-color: var(--verde-online); }
+        input:checked + .slider:before { transform: translateX(22px); }
+
+        /* --- NAV INFERIOR --- */
+        .bottom-nav { position: fixed; bottom: 25px; left: 20px; right: 20px; background: var(--verde-logo); height: 75px; border-radius: 24px; display: flex; justify-content: space-around; align-items: center; box-shadow: 0 10px 30px rgba(0,0,0,0.2); z-index: 1000; }
+        .nav-item { color: rgba(255,255,255,0.5); text-decoration: none; display: flex; flex-direction: column; align-items: center; }
+        .nav-item.active { color: white; transform: translateY(-3px); transition: 0.3s;}
+        .nav-item span { font-size: 0.6rem; font-weight: 700; margin-top: 5px; text-transform: uppercase; }
+        .nav-icon-wrapper { position: relative; display: inline-flex; }
+        .nav-badge { position: absolute; top: -6px; right: -8px; background-color: var(--rojo-logo); color: white; font-size: 0.6rem; font-weight: 800; width: 16px; height: 16px; border-radius: 50%; display: flex; justify-content: center; align-items: center; border: 2px solid var(--verde-logo); }
+    </style>
+</head>
+<body>
+
+    <div class="overlay" id="overlay" onclick="toggleMenu()"></div>
+    <nav class="sidebar-right" id="sidebar">
+        <div class="sidebar-header">
+            <img src="https://randomuser.me/api/portraits/men/32.jpg" alt="Perfil" class="sidebar-avatar" id="sidebar-img">
+            <div class="sidebar-user-info">
+                <h3 id="sidebar-name">Cargando...</h3>
+                <p><i class="fa-solid fa-certificate"></i> Enfermero Profesional</p>
+            </div>
+            <button class="btn-close-sidebar" onclick="toggleMenu()"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="side-menu-list">
+            <a href="perfil-enfermero.html" class="side-menu-item"><span><i class="fa-solid fa-circle-user" style="color: var(--verde-logo);"></i> Mi Perfil</span><i class="fa-solid fa-chevron-right" style="font-size:0.7rem; color:#ccc;"></i></a>
+            <a href="#" class="side-menu-item" onclick="switchEstado()"><span><i id="side-toggle-icon" class="fa-solid fa-toggle-on" style="color: var(--verde-online);"></i> Cambiar Estado</span><div id="side-status-text" style="font-size: 0.75rem; color: var(--verde-online);">Online</div></a>
+            <a href="notificaciones-enfermero.html" class="side-menu-item"><span><i class="fa-solid fa-bell" style="color: var(--verde-logo);"></i> Notificaciones</span><i class="fa-solid fa-chevron-right" style="font-size:0.7rem; color:#ccc;"></i></a>
+            <div class="side-section-title">Soporte y Ayuda</div>
+            <a href="ayuda-enfermero.html" class="side-menu-item"><span><i class="fa-regular fa-circle-question" style="color: var(--verde-logo);"></i> Centro de Ayuda</span><i class="fa-solid fa-chevron-right" style="font-size:0.7rem; color:#ccc;"></i></a>
+            <a href="terminos-enfermero.html" class="side-menu-item"><span><i class="fa-solid fa-file-contract" style="color: var(--verde-logo);"></i> Términos y condiciones</span><i class="fa-solid fa-chevron-right" style="font-size:0.7rem; color:#ccc;"></i></a>
+            <a href="#" class="side-menu-item" style="margin-top: 30px; color: var(--rojo-logo);" id="btn-cerrar-sesion"><span><i class="fa-solid fa-arrow-right-from-bracket"></i> Cerrar Sesión</span></a>
+        </div>
+    </nav>
+
+    <header class="header-minimal">
+        <div class="brand-group">
+            <button class="btn-back" onclick="window.location.href='perfil-enfermero.html'"><i class="fa-solid fa-arrow-left"></i></button>
+            <h1 class="page-title">Servicios</h1>
+        </div>
+        <div class="user-info-group" onclick="toggleMenu()">
+            <div class="greeting-texts">
+                <h1 id="header-greeting">¡Hola!</h1>
+                <div class="status-toggle" id="status-text">Online</div>
+            </div>
+            <div class="profile-btn" id="header-profile-btn"><div class="status-dot" id="status-dot"></div></div>
+            <i class="fa-solid fa-chevron-down arrow-trigger" style="font-size: 0.8rem; color: var(--gris-texto); margin-left: 5px;"></i>
+        </div>
+    </header>
+
+    <main class="content-scroll">
+        <p class="section-desc">Activa o desactiva los servicios que estás dispuesto a realizar a domicilio. Solo recibirás solicitudes de los servicios activos.</p>
+
+        <div class="service-toggle-card">
+            
+            <div class="service-item">
+                <div class="service-left">
+                    <div class="service-icon"><i class="fa-solid fa-syringe"></i></div>
+                    <div class="service-text">
+                        <h4>Administración de Medicamentos</h4>
+                        <p>Vía oral, inyectables, intravenosa.</p>
+                    </div>
+                </div>
+                <label class="switch">
+                    <input type="checkbox" checked>
+                    <span class="slider"></span>
+                </label>
+            </div>
+
+            <div class="service-item">
+                <div class="service-left">
+                    <div class="service-icon"><i class="fa-solid fa-band-aid"></i></div>
+                    <div class="service-text">
+                        <h4>Curaciones</h4>
+                        <p>Heridas simples, complejas, ostomías.</p>
+                    </div>
+                </div>
+                <label class="switch">
+                    <input type="checkbox" checked>
+                    <span class="slider"></span>
+                </label>
+            </div>
+
+            <div class="service-item">
+                <div class="service-left">
+                    <div class="service-icon"><i class="fa-solid fa-heart-pulse"></i></div>
+                    <div class="service-text">
+                        <h4>Control y Monitoreo</h4>
+                        <p>Signos vitales, glucemia capilar.</p>
+                    </div>
+                </div>
+                <label class="switch">
+                    <input type="checkbox" checked>
+                    <span class="slider"></span>
+                </label>
+            </div>
+
+            <div class="service-item">
+                <div class="service-left">
+                    <div class="service-icon"><i class="fa-solid fa-bed"></i></div>
+                    <div class="service-text">
+                        <h4>Higiene y Confort</h4>
+                        <p>Baño en cama, cambios posturales.</p>
+                    </div>
+                </div>
+                <label class="switch">
+                    <input type="checkbox" checked>
+                    <span class="slider"></span>
+                </label>
+            </div>
+
+            <div class="service-item">
+                <div class="service-left">
+                    <div class="service-icon"><i class="fa-solid fa-flask-vial"></i></div>
+                    <div class="service-text">
+                        <h4>Procedimientos Técnicos Invasivos</h4>
+                        <p>Sondas, vías periféricas, aspiración.</p>
+                    </div>
+                </div>
+                <label class="switch">
+                    <input type="checkbox" checked>
+                    <span class="slider"></span>
+                </label>
+            </div>
+
+            <div class="service-item">
+                <div class="service-left">
+                    <div class="service-icon"><i class="fa-solid fa-stethoscope"></i></div>
+                    <div class="service-text">
+                        <h4>Procedimientos Técnicos No Invasivos</h4>
+                        <p>Procedimientos generales de control.</p>
+                    </div>
+                </div>
+                <label class="switch">
+                    <input type="checkbox" checked>
+                    <span class="slider"></span>
+                </label>
+            </div>
+
+            <div class="service-item">
+                <div class="service-left">
+                    <div class="service-icon"><i class="fa-solid fa-lungs"></i></div>
+                    <div class="service-text">
+                        <h4>Cuidados Respiratorios</h4>
+                        <p>Oxígeno, nebulizaciones, CPAP/BiPAP.</p>
+                    </div>
+                </div>
+                <label class="switch">
+                    <input type="checkbox" checked>
+                    <span class="slider"></span>
+                </label>
+            </div>
+
+            <div class="service-item">
+                <div class="service-left">
+                    <div class="service-icon"><i class="fa-solid fa-utensils"></i></div>
+                    <div class="service-text">
+                        <h4>Alimentación y Cuidados Especiales</h4>
+                        <p>Nutrición asistida, enteral, bombas.</p>
+                    </div>
+                </div>
+                <label class="switch">
+                    <input type="checkbox" checked>
+                    <span class="slider"></span>
+                </label>
+            </div>
+
+            <div class="service-item">
+                <div class="service-left">
+                    <div class="service-icon"><i class="fa-solid fa-clock"></i></div>
+                    <div class="service-text">
+                        <h4>Cuidados y Acompañamientos</h4>
+                        <p>Servicios por hora y jornadas largas.</p>
+                    </div>
+                </div>
+                <label class="switch">
+                    <input type="checkbox" checked>
+                    <span class="slider"></span>
+                </label>
+            </div>
+
+            <div class="service-item">
+                <div class="service-left">
+                    <div class="service-icon"><i class="fa-solid fa-book-medical"></i></div>
+                    <div class="service-text">
+                        <h4>Educación y Asistencia a la Familia</h4>
+                        <p>Prevención de complicaciones, educación.</p>
+                    </div>
+                </div>
+                <label class="switch">
+                    <input type="checkbox" checked>
+                    <span class="slider"></span>
+                </label>
+            </div>
+
+            <div class="service-item">
+                <div class="service-left">
+                    <div class="service-icon"><i class="fa-solid fa-truck-medical"></i></div>
+                    <div class="service-text">
+                        <h4>Atención en Urgencias</h4>
+                        <p>Manejo inicial y sistemas de emergencia.</p>
+                    </div>
+                </div>
+                <label class="switch">
+                    <input type="checkbox" checked>
+                    <span class="slider"></span>
+                </label>
+            </div>
+
+        </div>
+    </main>
+
+    <nav class="bottom-nav">
+        <a href="dashboard-enfermero.html" class="nav-item"><div class="nav-icon-wrapper"><i class="fa-solid fa-house"></i><span class="nav-badge">1</span></div><span>Inicio</span></a>
+        <a href="servicios-enfermero.html" class="nav-item active"><i class="fa-solid fa-bell"></i><span>Servicios</span></a>
+        <a href="agenda-enfermero.html" class="nav-item"><div class="nav-icon-wrapper"><i class="fa-solid fa-calendar-day"></i><span class="nav-badge">2</span></div><span>Agenda</span></a>
+        <a href="ingresos-enfermero.html" class="nav-item"><i class="fa-solid fa-wallet"></i><span>Ingresos</span></a>
+    </nav>
+
+    <script>
+        function toggleMenu() { document.getElementById('sidebar').classList.toggle('active'); document.getElementById('overlay').classList.toggle('active'); }
+        
+        let estaOnline = true;
+        function switchEstado() {
+            estaOnline = !estaOnline;
+            
+            const dot = document.getElementById('status-dot');
+            const text = document.getElementById('status-text');
+            const sideIcon = document.getElementById('side-toggle-icon');
+            const sideText = document.getElementById('side-status-text');
+
+            if (estaOnline) {
+                if(dot) dot.style.background = "var(--verde-online)";
+                if(text) { text.innerText = "Online"; text.style.color = "var(--verde-online)"; }
+                if(sideIcon) { sideIcon.className = "fa-solid fa-toggle-on"; sideIcon.style.color = "var(--verde-online)"; }
+                if(sideText) { sideText.innerText = "Online"; sideText.style.color = "var(--verde-online)"; }
+            } else {
+                if(dot) dot.style.background = "var(--rojo-logo)";
+                if(text) { text.innerText = "Offline"; text.style.color = "var(--rojo-logo)"; }
+                if(sideIcon) { sideIcon.className = "fa-solid fa-toggle-off"; sideIcon.style.color = "var(--rojo-logo)"; }
+                if(sideText) { sideText.innerText = "Offline"; sideText.style.color = "var(--rojo-logo)"; }
+            }
+        }
+    </script>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/12.12.1/firebase-app.js";
+        import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/12.12.1/firebase-auth.js";
+        import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/12.12.1/firebase-firestore.js";
+
+        function aplicarSupervelocidad() {
+            const cachedData = localStorage.getItem('cuidaGo_enfermeroData');
+            if (cachedData) {
+                const data = JSON.parse(cachedData);
+                
+                const primerNombre = data.nombre ? data.nombre.split(' ')[0] : 'Enfermero';
+                if(document.getElementById('header-greeting')) document.getElementById('header-greeting').innerText = `¡Hola, ${primerNombre}!`;
+                if(document.getElementById('sidebar-name')) document.getElementById('sidebar-name').innerText = data.nombre || 'Enfermero';
+                if(document.getElementById('sidebar-img') && data.photoUrl) document.getElementById('sidebar-img').src = data.photoUrl;
+                if(document.getElementById('header-profile-btn') && data.photoUrl) document.getElementById('header-profile-btn').style.backgroundImage = `url('${data.photoUrl}')`;
+            }
+        }
+        
+        aplicarSupervelocidad();
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyCLq0tqrQIk2gyTzwvTm5PjagUnsInf67M",
+            authDomain: "cuida-go.firebaseapp.com",
+            projectId: "cuida-go",
+            storageBucket: "cuida-go.firebasestorage.app",
+            messagingSenderId: "375139093568",
+            appId: "1:375139093568:web:d78abb7e1ba9f0a74123a5",
+            measurementId: "G-KWETH246FF"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        onAuthStateChanged(auth, async (user) => {
+            if (!user) {
+                window.location.href = 'index.html'; 
+                return;
+            }
+            
+            try {
+                const docRef = doc(db, "enfermeros", user.uid);
+                const docSnap = await getDoc(docRef);
+
+                if (docSnap.exists()) {
+                    const data = docSnap.data();
+                    data.photoUrl = user.photoURL || 'https://randomuser.me/api/portraits/men/32.jpg';
+                    localStorage.setItem('cuidaGo_enfermeroData', JSON.stringify(data));
+                    aplicarSupervelocidad();
+                }
+            } catch (error) {
+                console.error("Error obteniendo datos del usuario:", error);
+            }
+        });
+
+        document.getElementById('btn-cerrar-sesion').addEventListener('click', () => {
+            signOut(auth).then(() => {
+                localStorage.removeItem('cuidaGo_enfermeroData'); 
+                window.location.href = 'index.html';
+            }).catch((error) => {
+                alert("Error al cerrar sesión: " + error.message);
+            });
+        });
+    </script>
+</body>
+</html>

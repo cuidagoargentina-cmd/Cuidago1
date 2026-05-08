@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Cuida Go - Confirmar Presupuesto</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        :root {
+            --verde-logo: #1a535c; 
+            --rojo-logo: #b71c1c;
+            --fondo: #f8fafc;
+            --blanco: #ffffff;
+            --texto: #0f172a;
+            --gris-texto: #64748b;
+            --verde-exito: #10b981;
+            --borde: #e2e8f0;
+            --shadow-soft: 0 10px 25px -5px rgba(0, 0, 0, 0.04);
+        }
+        body, html { font-family: 'Plus Jakarta Sans', sans-serif; background-color: var(--fondo); color: var(--texto); height: 100%; width: 100%; overflow-x: hidden; -webkit-tap-highlight-color: transparent;}
+
+        /* --- SIDEBAR DEL PACIENTE --- */
+        .sidebar-right { 
+            position: fixed; top: 0; right: -100%; width: 300px; height: 100%; 
+            background: var(--blanco); z-index: 3000; transition: 0.4s cubic-bezier(0.4, 0, 0.2, 1); 
+            box-shadow: -10px 0 30px rgba(0,0,0,0.1); padding: 30px 25px; 
+            display: flex; flex-direction: column;
+        }
+        .sidebar-right.active { right: 0; }
+        .overlay-sidebar { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.4); z-index: 2999; display: none; backdrop-filter: blur(2px); }
+        .overlay-sidebar.active { display: block; }
+
+        .sidebar-header { display: flex; align-items: center; gap: 15px; margin-bottom: 25px; padding-bottom: 20px; border-bottom: 1px solid #f1f5f9; position: relative; }
+        .sidebar-avatar { width: 55px; height: 55px; border-radius: 16px; object-fit: cover; }
+        .btn-close-sidebar { position: absolute; top: -5px; right: -5px; background: transparent; border: none; font-size: 1.2rem; color: #cbd5e1; cursor: pointer; }
+
+        .side-section-title { font-size: 0.75rem; font-weight: 800; color: var(--gris-texto); text-transform: uppercase; margin-bottom: 5px; letter-spacing: 0.5px; margin-top: 25px; }
+        .side-menu-item { padding: 14px 0; border-bottom: 1px solid #f8fafc; display: flex; align-items: center; justify-content: space-between; color: var(--texto); text-decoration: none; font-weight: 700; font-size: 0.95rem; }
+        .side-menu-item span { display: flex; align-items: center; gap: 12px; }
+
+        /* --- HEADER --- */
+        .header-minimal { 
+            padding: 15px 20px 10px; display: flex; justify-content: space-between; align-items: center; 
+            background: var(--blanco); box-shadow: 0 2px 10px rgba(0,0,0,0.02); position: sticky; top: 0; z-index: 100;
+        }
+        .header-left { display: flex; align-items: center; gap: 15px; }
+        .page-title { font-size: 1.1rem; font-weight: 800; color: var(--texto); margin: 0; }
+        .btn-back { background: #f1f5f9; border: none; width: 40px; height: 40px; border-radius: 14px; display: flex; justify-content: center; align-items: center; color: var(--texto); cursor: pointer; transition: 0.2s;}
+        .btn-back:active { transform: scale(0.95); }
+        
+        .user-info-group { display: flex; align-items: center; gap: 12px; cursor: pointer; }
+        .greeting-texts { text-align: right; }
+        .greeting-texts h1 { margin: 0; font-size: 1rem; font-weight: 800; color: var(--texto); }
+        .greeting-subtext { font-size: 0.7rem; color: var(--gris-texto); font-weight: 700; }
+        .profile-btn { width: 40px; height: 40px; border-radius: 12px; background: url('https://randomuser.me/api/portraits/men/46.jpg') center/cover; position: relative; border: 2px solid var(--blanco); box-shadow: var(--shadow-soft); }
+
+        .content-scroll { padding: 20px 20px 140px 20px; }
+
+        /* Cronómetro */
+        .timer-alert {
+            background: #fffeb3; color: #b45309; padding: 14px; border-radius: 16px;
+            display: flex; align-items: center; justify-content: center; gap: 10px;
+            font-weight: 800; font-size: 0.95rem; margin-bottom: 25px; border: 1px solid #fde68a;
+            animation: pulse-border 2s infinite;
+        }
+        @keyframes pulse-border { 0% { box-shadow: 0 0 0 0 rgba(253, 230, 138, 0.7); } 70% { box-shadow: 0 0 0 10px rgba(253, 230, 138, 0); } 100% { box-shadow: 0 0 0 0 rgba(253, 230, 138, 0); } }
+
+        .section-title { font-size: 0.85rem; font-weight: 800; color: var(--gris-texto); text-transform: uppercase; margin-bottom: 12px; letter-spacing: 0.5px; }
+
+        /* Card del Profesional */
+        .pro-card {
+            background: var(--blanco); border-radius: 20px; padding: 20px;
+            display: flex; align-items: center; gap: 15px; margin-bottom: 25px; box-shadow: var(--shadow-soft);
+            border-left: 5px solid var(--verde-logo); 
+        }
+        .pro-avatar { width: 60px; height: 60px; border-radius: 16px; object-fit: cover; box-shadow: 0 4px 10px rgba(0,0,0,0.1);}
+        .pro-info { flex: 1; }
+        .pro-info h3 { font-size: 1.15rem; font-weight: 800; margin: 0 0 4px 0; }
+        .pro-info p { font-size: 0.85rem; color: var(--gris-texto); font-weight: 600; margin: 0; }
+        
+        .btn-resenas-mini { 
+            margin-top: 8px; padding: 6px 10px; background: #fffbeb; color: #b45309; 
+            border: 1px solid #fde68a; border-radius: 10px; font-size: 0.75rem; font-weight: 800; 
+            cursor: pointer; display: inline-flex; align-items: center; gap: 4px; transition: 0.2s; 
+        }
+        .btn-resenas-mini:active { transform: scale(0.95); background: #fef3c7; }
+
+        /* Resumen de Servicios */
+        .details-card { background: var(--blanco); border-radius: 24px; padding: 22px; margin-bottom: 25px; box-shadow: var(--shadow-soft); }
+        .service-item { display: flex; align-items: flex-start; gap: 12px; padding: 12px 0; border-bottom: 1px solid #f1f5f9; }
+        .service-item:last-child { border-bottom: none; padding-bottom: 0; }
+        .service-icon { width: 32px; height: 32px; background: #f8fafc; color: var(--verde-logo); border-radius: 10px; display: flex; justify-content: center; align-items: center; font-size: 0.9rem; flex-shrink: 0; border: 1px solid #e2e8f0;}
+        .service-text { font-size: 0.95rem; font-weight: 700; color: var(--texto); line-height: 1.4; margin-top: 5px;}
+
+        /* Desglose de Pago */
+        .billing-card { background: var(--blanco); border-radius: 24px; padding: 22px; margin-bottom: 25px; box-shadow: var(--shadow-soft); }
+        .billing-row { display: flex; justify-content: space-between; margin-bottom: 14px; font-size: 0.95rem; font-weight: 600; }
+        .billing-label { color: var(--gris-texto); }
+        .billing-row.highlight { color: #0284c7; background: #f0f9ff; padding: 8px 12px; border-radius: 8px; margin: 5px -12px 15px; }
+        
+        .billing-total { 
+            margin-top: 15px; padding-top: 20px; border-top: 2px dashed var(--borde);
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .total-price { font-size: 1.8rem; font-weight: 800; color: var(--verde-logo); }
+
+        /* Método de Pago Principal */
+        .payment-method { 
+            background: var(--blanco); border-radius: 20px; padding: 18px; 
+            display: flex; align-items: center; justify-content: space-between; 
+            border: 2px solid var(--borde); margin-bottom: 20px; transition: 0.2s; cursor: pointer;
+        }
+        .payment-method:active { background: #f1f5f9; border-color: var(--verde-logo); }
+        .payment-info { display: flex; align-items: center; gap: 15px; }
+        .payment-icon { width: 50px; height: 32px; background: #fff; border: 1px solid #eee; border-radius: 6px; display: flex; justify-content: center; align-items: center; padding: 4px;}
+        .payment-icon img { max-width: 100%; max-height: 100%; object-fit: contain; }
+
+        /* Botón de Confirmación - BOTÓN FLOTANTE */
+        .bottom-action { 
+            position: fixed; bottom: 0; left: 0; right: 0; background: transparent; 
+            padding: 20px 20px calc(20px + env(safe-area-inset-bottom)); 
+            z-index: 2000; 
+            pointer-events: none; /* Permite clickear cosas por debajo si es necesario */
+        }
+        .btn-confirm {
+            pointer-events: auto; /* Reactiva los clicks en el botón */
+            width: 100%; padding: 18px; background: var(--verde-logo); color: white;
+            border: none; border-radius: 20px; font-size: 1.05rem; font-weight: 800; cursor: pointer;
+            box-shadow: 0 10px 25px rgba(26, 83, 92, 0.4); text-transform: uppercase; transition: 0.3s;
+            display: flex; justify-content: center; align-items: center; gap: 10px;
+        }
+        .btn-confirm:active { transform: translateY(2px); box-shadow: 0 5px 15px rgba(26, 83, 92, 0.4); }
+
+        /* Modales de Procesamiento */
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(15, 23, 42, 0.85); backdrop-filter: blur(8px); display: none; justify-content: center; align-items: center; z-index: 4000; }
+        .modal-card { background: white; width: 85%; max-width: 320px; border-radius: 32px; padding: 40px 25px; text-align: center; color: var(--texto); animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); box-shadow: 0 20px 40px rgba(0,0,0,0.2); }
+        @keyframes popIn { from { transform: scale(0.8); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+        .loader-ring { width: 60px; height: 60px; border: 5px solid #f1f5f9; border-top: 5px solid var(--verde-exito); border-radius: 50%; margin: 0 auto 25px; animation: spin 1s cubic-bezier(0.4, 0, 0.2, 1) infinite; }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+
+        /* MODAL DE RESEÑAS */
+        .overlay-resenas { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(15, 23, 42, 0.4); z-index: 3999; opacity: 0; pointer-events: none; transition: 0.3s; backdrop-filter: blur(4px); }
+        .overlay-resenas.active { opacity: 1; pointer-events: auto; }
+        .modal-resenas { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%) scale(0.95); background: var(--blanco); width: 85%; max-width: 350px; border-radius: 24px; padding: 25px; z-index: 4000; opacity: 0; pointer-events: none; transition: 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); box-shadow: 0 20px 40px rgba(0,0,0,0.2); }
+        .modal-resenas.active { opacity: 1; pointer-events: auto; transform: translate(-50%, -50%) scale(1); }
+        .resena-item { border-bottom: 1px solid #f1f5f9; padding: 15px 0; }
+        .resena-item:last-child { border-bottom: none; padding-bottom: 0;}
+        .resena-user { font-size: 0.85rem; font-weight: 800; color: var(--texto); display:flex; justify-content:space-between; align-items: flex-start;}
+        .resena-date { font-size: 0.65rem; color: var(--gris-texto); font-weight: 600;}
+        .resena-text { font-size: 0.8rem; color: var(--gris-texto); margin-top: 8px; font-style: italic; line-height: 1.4;}
+
+        /* --- SELECTOR DE PAGOS (BOTTOM SHEET) --- */
+        .overlay-pagos { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(15, 23, 42, 0.4); z-index: 2999; opacity: 0; pointer-events: none; transition: 0.3s; backdrop-filter: blur(2px); }
+        .overlay-pagos.active { opacity: 1; pointer-events: auto; }
+        .sheet-pagos { position: fixed; bottom: 0; left: 0; right: 0; background: var(--blanco); border-radius: 30px 30px 0 0; padding: 25px 20px 40px; z-index: 3000; transform: translateY(100%); transition: 0.4s cubic-bezier(0.2, 0.8, 0.2, 1); box-shadow: 0 -10px 40px rgba(0,0,0,0.1); }
+        .sheet-pagos.active { transform: translateY(0); }
+
+        .payment-option { display: flex; align-items: center; gap: 15px; padding: 15px; border: 2px solid transparent; border-radius: 16px; margin-bottom: 10px; cursor: pointer; transition: 0.2s; background: #f8fafc;}
+        .payment-option.active { border-color: var(--verde-logo); background: #f0f7f8; }
+        .payment-option:active { transform: scale(0.98); }
+        .payment-details-sheet { flex: 1; }
+        .payment-details-sheet h4 { font-size: 0.95rem; font-weight: 800; color: var(--texto); margin: 0 0 2px 0; }
+        .payment-details-sheet p { font-size: 0.8rem; color: var(--gris-texto); font-weight: 600; margin: 0; }
+        .check-icon { font-size: 1.2rem; color: var(--verde-logo); }
+        
+        .btn-add-payment-sheet { width: 100%; padding: 15px; background: var(--blanco); border: 2px dashed #cbd5e1; border-radius: 16px; color: var(--gris-texto); font-size: 0.9rem; font-weight: 800; cursor: pointer; display: flex; justify-content: center; align-items: center; gap: 10px; transition: 0.2s; margin-top: 10px;}
+        .btn-add-payment-sheet:active { background: #f1f5f9; }
+
+    </style>
+</head>
+<body>
+
+    <div class="overlay-sidebar" id="overlay-sidebar" onclick="toggleSidebar()"></div>
+    <nav class="sidebar-right" id="sidebar">
+        <div class="sidebar-header">
+            <img src="https://randomuser.me/api/portraits/men/46.jpg" class="sidebar-avatar">
+            <div class="sidebar-user-info">
+                <h3 style="margin:0; font-size:1.1rem;">Alejo</h3>
+                <p style="margin:2px 0; font-size:0.7rem; color:var(--verde-logo); font-weight:700;">Paciente Verificado</p>
+            </div>
+            <button class="btn-close-sidebar" onclick="toggleSidebar()"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="side-menu-list">
+            <a href="perfil-paciente.html" class="side-menu-item"><span><i class="fa-solid fa-circle-user" style="color: var(--verde-logo);"></i> Mi Perfil</span><i class="fa-solid fa-chevron-right"></i></a>
+            <a href="ficha-medica-paciente.html" class="side-menu-item"><span><i class="fa-solid fa-file-medical" style="color: var(--verde-logo);"></i> Mi Ficha Médica</span><i class="fa-solid fa-chevron-right"></i></a>
+            <a href="notificaciones-paciente.html" class="side-menu-item"><span><i class="fa-solid fa-bell" style="color: var(--verde-logo);"></i> Centro de Notificaciones</span><i class="fa-solid fa-chevron-right"></i></a>
+            <div class="side-section-title">Soporte y Ayuda</div>
+            <a href="ayuda-paciente.html" class="side-menu-item"><span><i class="fa-regular fa-circle-question" style="color: var(--verde-logo);"></i> Centro de Ayuda</span><i class="fa-solid fa-chevron-right"></i></a>
+            <a href="terminos-paciente.html" class="side-menu-item"><span><i class="fa-solid fa-file-contract" style="color: var(--verde-logo);"></i> Términos y Condiciones</span><i class="fa-solid fa-chevron-right"></i></a>
+            <a href="#" class="side-menu-item" style="margin-top: 30px; color: var(--rojo-logo); border:none;"><span><i class="fa-solid fa-arrow-right-from-bracket"></i> Cerrar Sesión</span></a>
+        </div>
+    </nav>
+
+    <header class="header-minimal">
+        <div class="header-left">
+            <button class="btn-back" onclick="window.history.back()"><i class="fa-solid fa-arrow-left"></i></button>
+            <h1 class="page-title">Revisar Oferta</h1>
+        </div>
+        
+        <div class="user-info-group" onclick="toggleSidebar()">
+            <div class="greeting-texts">
+                <h1>¡Hola, Alejo!</h1>
+                <div class="greeting-subtext">Buenos Aires</div>
+            </div>
+            <div class="profile-btn"></div>
+            <i class="fa-solid fa-chevron-down" style="font-size: 0.8rem; color: var(--gris-texto); margin-left: 5px;"></i>
+        </div>
+    </header>
+
+    <main class="content-scroll">
+        <div class="timer-alert">
+            <i class="fa-solid fa-stopwatch" style="font-size: 1.2rem;"></i> La oferta expira en <span id="timer">04:59</span>
+        </div>
+
+        <div class="section-title">Profesional Asignado</div>
+        <div class="pro-card">
+            <img src="https://randomuser.me/api/portraits/men/32.jpg" class="pro-avatar" alt="Alejo">
+            <div class="pro-info">
+                <h3>Alejo</h3>
+                <p>Enfermero Profesional</p>
+                <button class="btn-resenas-mini" onclick="abrirResenas()">
+                    <i class="fa-solid fa-star"></i> 4.9 (142 reseñas)
+                </button>
+            </div>
+        </div>
+
+        <div class="section-title">Detalle de la Solicitud</div>
+        <div class="details-card">
+            <div class="service-item">
+                <div class="service-icon"><i class="fa-solid fa-house-medical"></i></div>
+                <div class="service-text">Visita Base Profesional</div>
+            </div>
+            <div class="service-item">
+                <div class="service-icon"><i class="fa-solid fa-band-aid"></i></div>
+                <div class="service-text">Curación compleja</div>
+            </div>
+            <div class="service-item">
+                <div class="service-icon"><i class="fa-solid fa-syringe"></i></div>
+                <div class="service-text">Vía intravenosa</div>
+            </div>
+            <div class="service-item">
+                <div class="service-icon"><i class="fa-solid fa-bed"></i></div>
+                <div class="service-text">Baño en cama</div>
+            </div>
+        </div>
+
+        <div class="section-title">Resumen de Pago</div>
+        <div class="billing-card">
+            <div class="billing-row">
+                <span class="billing-label">Servicios Médicos</span>
+                <span>$95.000</span>
+            </div>
+            <div class="billing-row highlight">
+                <span class="billing-label" style="color: #0369a1; font-weight: 800;"><i class="fa-solid fa-box-open"></i> Materiales (Agregado por profesional)</span>
+                <span style="font-weight: 800;">$10.000</span>
+            </div>
+            <div class="billing-row">
+                <span class="billing-label">Tarifa de servicio Cuida Go</span>
+                <span>Incluida</span>
+            </div>
+            <div class="billing-total">
+                <span style="font-weight: 800; font-size: 0.9rem; text-transform: uppercase; color: var(--gris-texto);">Total a Pagar</span>
+                <span class="total-price">$105.000</span>
+            </div>
+        </div>
+
+        <div class="section-title">Método de Pago</div>
+        <div class="payment-method" onclick="abrirSelectorPagos()">
+            <div class="payment-info">
+                <div class="payment-icon">
+                    <img id="selected-payment-img" src="https://upload.wikimedia.org/wikipedia/commons/d/d6/Visa_2021.svg" alt="Icon">
+                </div>
+                <div>
+                    <span id="selected-payment-name" style="display: block; font-weight: 800; font-size: 0.95rem;">Visa Débito</span>
+                    <span id="selected-payment-desc" style="display: block; font-weight: 600; font-size: 0.8rem; color: var(--gris-texto);">•••• 4242</span>
+                </div>
+            </div>
+            <i class="fa-solid fa-chevron-right" style="color: var(--gris-texto); font-size: 1rem;"></i>
+        </div>
+    </main>
+
+    <div class="bottom-action">
+        <button class="btn-confirm" onclick="procesarPago()">
+            Aceptar y Pagar <i class="fa-solid fa-lock" style="font-size: 0.9rem; opacity: 0.8;"></i>
+        </button>
+    </div>
+
+    <div class="overlay-pagos" id="overlay-pagos" onclick="cerrarSelectorPagos()"></div>
+    <div class="sheet-pagos" id="sheet-pagos">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 20px;">
+            <h3 style="margin:0; font-size: 1.15rem; font-weight: 800; color:var(--texto);">Elegir medio de pago</h3>
+            <button onclick="cerrarSelectorPagos()" style="background:none; border:none; font-size:1.2rem; color:var(--gris-texto); cursor:pointer;"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        
+        <div>
+            <div class="payment-option active" onclick="seleccionarPago('Visa Débito', '•••• 4242', 'https://upload.wikimedia.org/wikipedia/commons/d/d6/Visa_2021.svg', this)">
+                <div class="payment-icon"><img src="https://upload.wikimedia.org/wikipedia/commons/d/d6/Visa_2021.svg" alt="Visa"></div>
+                <div class="payment-details-sheet">
+                    <h4>Visa Débito</h4>
+                    <p>•••• 4242</p>
+                </div>
+                <i class="fa-solid fa-circle-check check-icon"></i>
+            </div>
+
+            <div class="payment-option" onclick="seleccionarPago('Mastercard Crédito', '•••• 1234', 'https://upload.wikimedia.org/wikipedia/commons/2/2a/Mastercard-logo.svg', this)">
+                <div class="payment-icon"><img src="https://upload.wikimedia.org/wikipedia/commons/2/2a/Mastercard-logo.svg" alt="Mastercard"></div>
+                <div class="payment-details-sheet">
+                    <h4>Mastercard Crédito</h4>
+                    <p>•••• 1234</p>
+                </div>
+                <i class="fa-solid fa-circle-check check-icon" style="display: none;"></i>
+            </div>
+
+            <div class="payment-option" onclick="seleccionarPago('Mercado Pago', 'alejo@email.com', 'https://upload.wikimedia.org/wikipedia/commons/b/b1/Mercado_Pago_logo.svg', this)">
+                <div class="payment-icon" style="background:#009ee3; border:none;"><img src="https://upload.wikimedia.org/wikipedia/commons/b/b1/Mercado_Pago_logo.svg" style="filter: brightness(0) invert(1);"></div>
+                <div class="payment-details-sheet">
+                    <h4>Mercado Pago</h4>
+                    <p>alejo@email.com</p>
+                </div>
+                <i class="fa-solid fa-circle-check check-icon" style="display: none;"></i>
+            </div>
+        </div>
+
+        <button class="btn-add-payment-sheet" onclick="window.location.href='medios-pago.html'">
+            <i class="fa-solid fa-plus"></i> Agregar nueva tarjeta
+        </button>
+    </div>
+
+    <div class="overlay-resenas" id="overlay-resenas" onclick="cerrarResenas()"></div>
+    <div class="modal-resenas" id="modal-resenas">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 15px;">
+            <h3 style="margin:0; font-size: 1.1rem; font-weight: 800; color:var(--verde-logo);">Últimas Reseñas</h3>
+            <button onclick="cerrarResenas()" style="background:none; border:none; font-size:1.2rem; color:var(--gris-texto); cursor:pointer;"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div id="resenas-container">
+            <div class="resena-item">
+                <div class="resena-user">
+                    <div>
+                        <span style="display:block; margin-bottom: 2px;">María L.</span>
+                        <div>
+                            <i class="fa-solid fa-star" style="color:#fbbf24; font-size:0.65rem;"></i>
+                            <i class="fa-solid fa-star" style="color:#fbbf24; font-size:0.65rem;"></i>
+                            <i class="fa-solid fa-star" style="color:#fbbf24; font-size:0.65rem;"></i>
+                            <i class="fa-solid fa-star" style="color:#fbbf24; font-size:0.65rem;"></i>
+                            <i class="fa-solid fa-star" style="color:#fbbf24; font-size:0.65rem;"></i>
+                        </div>
+                    </div>
+                    <span class="resena-date">Hace 2 días</span>
+                </div>
+                <div class="resena-text">"Excelente trato. Me explicó todo con paciencia, super cuidadoso."</div>
+            </div>
+            <div class="resena-item">
+                <div class="resena-user">
+                    <div>
+                        <span style="display:block; margin-bottom: 2px;">Juan P.</span>
+                        <div>
+                            <i class="fa-solid fa-star" style="color:#fbbf24; font-size:0.65rem;"></i>
+                            <i class="fa-solid fa-star" style="color:#fbbf24; font-size:0.65rem;"></i>
+                            <i class="fa-solid fa-star" style="color:#fbbf24; font-size:0.65rem;"></i>
+                            <i class="fa-solid fa-star" style="color:#fbbf24; font-size:0.65rem;"></i>
+                            <i class="fa-regular fa-star" style="color:#cbd5e1; font-size:0.65rem;"></i>
+                        </div>
+                    </div>
+                    <span class="resena-date">Hace 1 semana</span>
+                </div>
+                <div class="resena-text">"Muy puntual y profesional."</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="modal-pago">
+        <div class="modal-card">
+            <div id="pago-loading">
+                <div class="loader-ring"></div>
+                <h3 style="margin-bottom: 10px; font-weight: 800;">Procesando pago...</h3>
+                <p style="color: var(--gris-texto); font-size: 0.9rem; line-height: 1.4;">Aguardá un momento, no cierres la aplicación.</p>
+            </div>
+            <div id="pago-success" style="display: none;">
+                <i class="fa-solid fa-circle-check" style="color: var(--verde-exito); font-size: 4.5rem; margin-bottom: 20px;"></i>
+                <h3 style="font-weight: 800; margin-bottom: 10px;">¡Turno Confirmado!</h3>
+                <p style="color: var(--gris-texto); font-size: 0.9rem; margin-bottom: 25px;">El pago fue exitoso y el profesional ya tiene tu dirección.</p>
+                <button onclick="irAlMapa()" style="background:var(--verde-logo); color:white; border:none; padding:18px; border-radius:18px; width:100%; font-weight:800; font-size:1rem; cursor:pointer;">VER SEGUIMIENTO GPS</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Función para abrir/cerrar sidebar
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('active');
+            document.getElementById('overlay-sidebar').classList.toggle('active');
+        }
+
+        // FUNCIONES DEL SELECTOR DE PAGOS
+        function abrirSelectorPagos() {
+            document.getElementById('overlay-pagos').classList.add('active');
+            document.getElementById('sheet-pagos').classList.add('active');
+        }
+
+        function cerrarSelectorPagos() {
+            document.getElementById('sheet-pagos').classList.remove('active');
+            setTimeout(() => { document.getElementById('overlay-pagos').classList.remove('active'); }, 300);
+        }
+
+        function seleccionarPago(nombre, detalle, imgUrl, elemento) {
+            // 1. Actualizar la tarjeta principal en la pantalla
+            document.getElementById('selected-payment-name').innerText = nombre;
+            document.getElementById('selected-payment-desc').innerText = detalle;
+            document.getElementById('selected-payment-img').src = imgUrl;
+
+            // Arreglo especial para Mercado Pago (fondo azul e imagen blanca)
+            const iconContainer = document.getElementById('selected-payment-img').parentElement;
+            if (nombre === 'Mercado Pago') {
+                iconContainer.style.background = '#009ee3';
+                iconContainer.style.border = 'none';
+                document.getElementById('selected-payment-img').style.filter = 'brightness(0) invert(1)';
+            } else {
+                iconContainer.style.background = '#fff';
+                iconContainer.style.border = '1px solid #eee';
+                document.getElementById('selected-payment-img').style.filter = 'none';
+            }
+
+            // 2. Cambiar clases visuales en la lista desplegable
+            const opciones = document.querySelectorAll('.payment-option');
+            opciones.forEach(op => {
+                op.classList.remove('active');
+                op.querySelector('.check-icon').style.display = 'none';
+            });
+            
+            elemento.classList.add('active');
+            elemento.querySelector('.check-icon').style.display = 'block';
+
+            // 3. Cerrar el menú
+            cerrarSelectorPagos();
+        }
+
+        // Función para abrir/cerrar reseñas
+        function abrirResenas() {
+            document.getElementById('modal-resenas').classList.add('active');
+            document.getElementById('overlay-resenas').classList.add('active');
+        }
+
+        function cerrarResenas() {
+            document.getElementById('modal-resenas').classList.remove('active');
+            document.getElementById('overlay-resenas').classList.remove('active');
+        }
+
+        // Cronómetro
+        let timeLeft = 300;
+        const timerElement = document.getElementById('timer');
+        
+        const timerInterval = setInterval(() => {
+            if(timeLeft <= 0) {
+                clearInterval(timerInterval);
+                alert("La oferta ha expirado.");
+                window.location.href = "dashboard-paciente.html";
+                return;
+            }
+            timeLeft--;
+            let mins = Math.floor(timeLeft / 60);
+            let secs = timeLeft % 60;
+            timerElement.innerText = `0${mins}:${secs < 10 ? '0'+secs : secs}`;
+        }, 1000);
+
+        function procesarPago() {
+            const modal = document.getElementById('modal-pago');
+            const loading = document.getElementById('pago-loading');
+            const success = document.getElementById('pago-success');
+            
+            modal.style.display = 'flex';
+            loading.style.display = 'block';
+            success.style.display = 'none';
+
+            // Simulamos la pasarela de pago y validación en backend
+            setTimeout(() => {
+                loading.style.display = 'none';
+                success.style.display = 'block';
+            }, 2500);
+        }
+
+        function irAlMapa() {
+            window.location.href = "mapa-seguimiento.html";
+        }
+    </script>
+    
+    <!-- Inicialización de Firebase -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/12.12.1/firebase-app.js";
+        import { getAnalytics } from "https://www.gstatic.com/firebasejs/12.12.1/firebase-analytics.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyCLq0tqrQIk2gyTzwvTm5PjagUnsInf67M",
+            authDomain: "cuida-go.firebaseapp.com",
+            projectId: "cuida-go",
+            storageBucket: "cuida-go.firebasestorage.app",
+            messagingSenderId: "375139093568",
+            appId: "1:375139093568:web:d78abb7e1ba9f0a74123a5",
+            measurementId: "G-KWETH246FF"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const analytics = getAnalytics(app);
+    </script>
+
+</body>
+</html>

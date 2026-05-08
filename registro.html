@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cuida Go - Elegir Perfil</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --verde-logo: #1a535c; 
+            --rojo-logo: #b71c1c;  
+            --fondo-gris: #f4f7f6;
+            --blanco: #ffffff;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--fondo-gris);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .contenedor-opciones {
+            text-align: center;
+            max-width: 600px;
+            width: 100%;
+        }
+
+        .contenedor-opciones h2 {
+            color: var(--verde-logo);
+            margin-bottom: 30px;
+            font-size: 2rem;
+        }
+
+        .tarjetas-roles {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .tarjeta-rol {
+            background: var(--blanco);
+            padding: 30px 20px;
+            border-radius: 15px;
+            border-bottom: 5px solid var(--verde-logo);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            text-decoration: none;
+            transition: 0.3s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+
+        .tarjeta-rol:hover {
+            transform: translateY(-5px);
+            border-bottom-color: var(--rojo-logo);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+
+        .tarjeta-rol i {
+            font-size: 3rem;
+            color: var(--rojo-logo);
+            margin-bottom: 15px;
+        }
+
+        .tarjeta-rol h3 {
+            margin: 0;
+            color: var(--verde-logo);
+            font-size: 1.5rem;
+        }
+
+        .tarjeta-rol p {
+            color: #666;
+            margin-top: 10px;
+            font-size: 1rem;
+            line-height: 1.5;
+            max-width: 90%;
+        }
+
+        .btn-volver {
+            display: inline-block;
+            margin-top: 30px;
+            color: var(--verde-logo);
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .btn-volver:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="contenedor-opciones">
+        <h2>¿Cómo queres usar Cuida Go?</h2>
+        
+        <div class="tarjetas-roles">
+            <a href="registro-paciente.html" class="tarjeta-rol">
+                <i class="fa-solid fa-house-chimney-medical"></i>
+                <h3>Soy Usuario</h3>
+                <p>Busco profesionales de enfermería cerca de mi ubicación para atención a domicilio.</p>
+            </a>
+
+            <a href="registro-enfermero.html" class="tarjeta-rol">
+                <i class="fa-solid fa-user-nurse"></i>
+                <h3>Soy Enfermero/a</h3>
+                <p>Quiero ofrecer mis servicios profesionales y recibir solicitudes de pacientes cercanos.</p>
+            </a>
+        </div>
+
+        <a href="index.html" class="btn-volver"><i class="fa-solid fa-arrow-left"></i> Volver al Inicio de Sesión</a>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/12.12.1/firebase-app.js";
+        import { getAnalytics } from "https://www.gstatic.com/firebasejs/12.12.1/firebase-analytics.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyCLq0tqrQIk2gyTzwvTm5PjagUnsInf67M",
+            authDomain: "cuida-go.firebaseapp.com",
+            projectId: "cuida-go",
+            storageBucket: "cuida-go.firebasestorage.app",
+            messagingSenderId: "375139093568",
+            appId: "1:375139093568:web:d78abb7e1ba9f0a74123a5",
+            measurementId: "G-KWETH246FF"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const analytics = getAnalytics(app);
+        
+        console.log("Firebase conectado exitosamente en Cuida Go");
+    </script>
+
+</body>
+</html>

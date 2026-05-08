@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cuida Go - Registro de Profesional</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --verde-logo: #1a535c; 
+            --rojo-logo: #b71c1c;  
+            --fondo-gris: #f4f7f6;
+            --blanco: #ffffff;
+            --gris-texto: #64748b;
+            --texto: #0f172a;
+            --borde: #e2e8f0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--fondo-gris);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 40px 20px;
+            box-sizing: border-box;
+        }
+
+        .registro-card {
+            background: var(--blanco);
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            border-bottom: 5px solid var(--verde-logo);
+            width: 100%;
+            max-width: 800px;
+        }
+
+        .encabezado-registro { text-align: center; margin-bottom: 30px; }
+        .encabezado-registro i { font-size: 3rem; color: var(--rojo-logo); margin-bottom: 10px; }
+        .encabezado-registro h2 { color: var(--verde-logo); margin: 0; font-weight: 700; }
+        .encabezado-registro p { color: #666; font-size: 0.9rem; margin-top: 5px; }
+
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px 20px; }
+        .full-width { grid-column: 1 / -1; }
+
+        .section-title {
+            color: var(--verde-logo); font-size: 1.1rem; border-bottom: 2px solid var(--fondo-gris);
+            padding-bottom: 5px; margin-top: 25px; margin-bottom: 10px; grid-column: 1 / -1;
+        }
+
+        .input-group label.text-label {
+            display: block; margin-bottom: 5px; font-weight: bold;
+            color: var(--verde-logo); font-size: 0.85rem;
+        }
+
+        .input-group input, 
+        .input-group select, 
+        .input-group textarea {
+            width: 100%; padding: 10px; border: 1px solid #ccc;
+            border-radius: 8px; box-sizing: border-box; font-family: 'Inter', sans-serif;
+            font-size: 0.9rem; background-color: var(--blanco);
+        }
+
+        .input-group textarea { resize: vertical; min-height: 80px; }
+        .input-group input:focus, .input-group select:focus, .input-group textarea:focus { outline: none; border-color: var(--rojo-logo); }
+
+        /* --- ACORDEONES DE ESPECIALIDADES --- */
+        .especialidades-container {
+            background: var(--blanco); border: 1px solid var(--borde); 
+            padding: 20px; border-radius: 12px; margin-top: 5px;
+        }
+
+        .seleccionadas-area {
+            display: flex; flex-wrap: wrap; gap: 8px; min-height: 40px; 
+            padding: 10px; background: #f8fafc; border-radius: 8px; 
+            border: 1px dashed #cbd5e1; margin-bottom: 15px; align-items: center;
+        }
+        .seleccionadas-area:empty::before {
+            content: "Aún no has seleccionado ninguna...";
+            color: #94a3b8; font-size: 0.8rem; font-style: italic;
+        }
+
+        .accordion-item { background: var(--blanco); border-radius: 10px; margin-bottom: 8px; border: 1px solid var(--borde); overflow: hidden; transition: 0.3s; }
+        .accordion-header { padding: 12px 15px; display: flex; align-items: center; justify-content: space-between; cursor: pointer; background: #f8fafc; }
+        
+        .accordion-header h4 { margin: 0; font-size: 0.85rem; font-weight: 700; color: var(--texto); display: flex; align-items: center; gap: 10px; }
+        .accordion-header h4 i { color: var(--verde-logo); font-size: 1.1rem; }
+        .accordion-header > i { color: var(--verde-logo); transition: 0.3s; font-size: 0.9rem; }
+        
+        .accordion-content { display: none; padding: 15px; border-top: 1px solid var(--borde); }
+        .accordion-item.active .accordion-content { display: block; }
+        .accordion-item.active .accordion-header > i { transform: rotate(180deg); }
+
+        .especialidades-grid { display: flex; flex-wrap: wrap; gap: 8px; }
+        
+        .spec-tag {
+            padding: 8px 14px; border: 2px solid #e2e8f0; border-radius: 20px;
+            font-size: 0.8rem; font-weight: 600; color: var(--texto);
+            cursor: pointer; transition: 0.2s; background: var(--blanco);
+            user-select: none; display: flex; align-items: center; gap: 6px;
+        }
+        
+        .spec-tag.selected { background: var(--verde-logo); color: white; border-color: var(--verde-logo); }
+        .spec-tag:hover:not(.selected) { border-color: #cbd5e1; }
+
+        .caja-destacada {
+            display: none; background: #f0fdf4; padding: 15px; 
+            border-radius: 12px; border: 1px solid #bbf7d0; margin-top: 10px;
+            animation: fadeIn 0.3s ease-in-out;
+        }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* ESTILOS PARA LA SUBIDA DE ARCHIVOS */
+        .file-upload-wrapper {
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            border: 2px dashed #ccc; border-radius: 8px; padding: 20px;
+            background-color: #fafafa; cursor: pointer; transition: all 0.3s ease;
+            text-align: center; margin-top: 5px;
+        }
+        .file-upload-wrapper:hover { border-color: var(--verde-logo); background-color: #f0f5f4; }
+        .file-upload-wrapper i { font-size: 2rem; color: var(--verde-logo); margin-bottom: 8px; }
+        .file-upload-wrapper input[type="file"] { display: none; }
+        .file-upload-text { font-size: 0.85rem; color: #666; font-weight: bold; }
+        .file-upload-subtext { font-size: 0.75rem; color: #999; margin-top: 4px; word-break: break-all; }
+
+        .btn-registrar {
+            background: var(--rojo-logo); color: white; border: none; padding: 15px; width: 100%;
+            border-radius: 8px; font-size: 1.1rem; font-weight: bold; cursor: pointer;
+            transition: 0.3s; margin-top: 25px;
+        }
+        .btn-registrar:hover { background-color: #8e1616; transform: translateY(-2px); }
+
+        .links-extra { text-align: center; margin-top: 20px; font-size: 0.85rem; }
+        .links-extra a { color: var(--verde-logo); text-decoration: none; font-weight: bold; }
+
+        .info-text { display: block; font-size: 0.75rem; color: var(--gris-texto); margin-top: 4px; }
+
+        .password-wrapper { position: relative; display: flex; align-items: center; }
+        .password-wrapper input { padding-right: 40px; }
+        .toggle-password { position: absolute; right: 15px; cursor: pointer; color: var(--verde-logo); font-size: 1.1rem; }
+
+        @media (max-width: 600px) { .form-grid { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+
+    <div class="registro-card">
+        <div class="encabezado-registro">
+            <i class="fa-solid fa-user-nurse"></i>
+            <h2>Registro de Profesional</h2>
+            <p>Completa tu perfil y sube tu documentación para validar tu identidad.</p>
+        </div>
+
+        <form id="formRegistroEnfermero">
+            <div class="form-grid">
+                
+                <h3 class="section-title"><i class="fa-solid fa-id-card"></i> 1. Datos Personales</h3>
+                
+                <div class="input-group full-width">
+                    <label class="text-label">Nombre y Apellido Completo</label>
+                    <input type="text" id="regNombre" placeholder="Tal como figura en tu DNI" required>
+                </div>
+
+                <div class="input-group">
+                    <label class="text-label">DNI / Documento</label>
+                    <input type="text" id="regDni" placeholder="Número de documento sin puntos" required>
+                </div>
+
+                <div class="input-group">
+                    <label class="text-label">Fecha de Nacimiento</label>
+                    <input type="date" id="regNacimiento" required>
+                </div>
+
+                <h3 class="section-title"><i class="fa-solid fa-address-book"></i> 2. Datos de Contacto</h3>
+
+                <div class="input-group">
+                    <label class="text-label">Correo Electrónico</label>
+                    <input type="email" id="regEmail" placeholder="nombre@ejemplo.com" required>
+                </div>
+
+                <div class="input-group">
+                    <label class="text-label">Teléfono Móvil (WhatsApp)</label>
+                    <input type="tel" id="regTelefono" placeholder="Ej: +54 9 11 1234-5678" required>
+                </div>
+
+                <h3 class="section-title"><i class="fa-solid fa-location-dot"></i> 3. Ubicación y Domicilio</h3>
+
+                <div class="input-group">
+                    <label class="text-label">País</label>
+                    <select id="regPais" required>
+                        <option value="Argentina" selected>Argentina</option>
+                        <option value="Uruguay">Uruguay</option>
+                        <option value="Chile">Chile</option>
+                    </select>
+                </div>
+
+                <div class="input-group">
+                    <label class="text-label">Provincia / Estado</label>
+                    <input type="text" id="regProvincia" placeholder="Ej: Buenos Aires" required>
+                </div>
+
+                <div class="input-group full-width">
+                    <label class="text-label">Dirección Exacta</label>
+                    <input type="text" id="regDireccion" placeholder="Calle, Número, Piso, Depto" required>
+                </div>
+
+                <h3 class="section-title"><i class="fa-solid fa-camera"></i> 4. Verificación de Identidad</h3>
+
+                <div class="input-group">
+                    <label class="text-label">Foto del DNI (Frente)</label>
+                    <label class="file-upload-wrapper">
+                        <input type="file" accept="image/*" required>
+                        <i class="fa-regular fa-id-card"></i>
+                        <span class="file-upload-text">Tomar Foto</span>
+                        <span class="file-upload-subtext">Frente del documento</span>
+                    </label>
+                </div>
+
+                <div class="input-group">
+                    <label class="text-label">Foto del DNI (Dorso)</label>
+                    <label class="file-upload-wrapper">
+                        <input type="file" accept="image/*" required>
+                        <i class="fa-solid fa-barcode"></i>
+                        <span class="file-upload-text">Tomar Foto</span>
+                        <span class="file-upload-subtext">Dorso del documento</span>
+                    </label>
+                </div>
+
+                <h3 class="section-title"><i class="fa-solid fa-user-doctor"></i> 5. Perfil y Documentación</h3>
+
+                <div class="input-group">
+                    <label class="text-label">Número de Matrícula</label>
+                    <input type="text" id="regMatricula" placeholder="Ej: MN 12345" required>
+                </div>
+
+                <div class="input-group">
+                    <label class="text-label">Años de Experiencia</label>
+                    <input type="number" id="regExperiencia" min="0" placeholder="Ej: 5" required>
+                </div>
+
+                <div class="input-group full-width especialidades-container">
+                    <label class="text-label" style="font-size: 1rem;">Áreas de Especialidad (Elige hasta 3)</label>
+                    <p style="font-size: 0.8rem; color: var(--gris-texto); margin-top: 0; margin-bottom: 10px;">Despliega las categorías para elegir tus áreas.</p>
+                    
+                    <div class="seleccionadas-area" id="area-seleccionadas"></div>
+
+                    <div class="accordion-item">
+                        <div class="accordion-header" onclick="toggleAccordion(this.parentElement)">
+                            <h4><i class="fa-solid fa-bed-pulse"></i> Cuidados Generales y Adultos</h4>
+                            <i class="fa-solid fa-chevron-down"></i>
+                        </div>
+                        <div class="accordion-content">
+                            <div class="especialidades-grid">
+                                <div class="spec-tag" data-val="Clínica Médica">Clínica Médica</div>
+                                <div class="spec-tag" data-val="Geriatría">Geriatría</div>
+                                <div class="spec-tag" data-val="Cuidados Paliativos">Cuidados Paliativos</div>
+                                <div class="spec-tag" data-val="Rehabilitación y Fisiatría">Rehabilitación y Fisiatría</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="accordion-item">
+                        <div class="accordion-header" onclick="toggleAccordion(this.parentElement)">
+                            <h4><i class="fa-solid fa-baby"></i> Materno-Infantil</h4>
+                            <i class="fa-solid fa-chevron-down"></i>
+                        </div>
+                        <div class="accordion-content">
+                            <div class="especialidades-grid">
+                                <div class="spec-tag" data-val="Pediatría">Pediatría</div>
+                                <div class="spec-tag" data-val="Neonatología">Neonatología</div>
+                                <div class="spec-tag" data-val="Obstetricia">Obstetricia</div>
+                                <div class="spec-tag" data-val="Lactancia Materna">Lactancia Materna</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="accordion-item">
+                        <div class="accordion-header" onclick="toggleAccordion(this.parentElement)">
+                            <h4><i class="fa-solid fa-heart-pulse"></i> Cuidados Críticos y Emergencias</h4>
+                            <i class="fa-solid fa-chevron-down"></i>
+                        </div>
+                        <div class="accordion-content">
+                            <div class="especialidades-grid">
+                                <div class="spec-tag" data-val="Terapia Intensiva (UTI)">Terapia Intensiva (UTI)</div>
+                                <div class="spec-tag" data-val="Emergentología">Emergentología</div>
+                                <div class="spec-tag" data-val="Unidad Coronaria">Unidad Coronaria</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="accordion-item">
+                        <div class="accordion-header" onclick="toggleAccordion(this.parentElement)">
+                            <h4><i class="fa-solid fa-syringe"></i> Especialidades Técnicas</h4>
+                            <i class="fa-solid fa-chevron-down"></i>
+                        </div>
+                        <div class="accordion-content">
+                            <div class="especialidades-grid">
+                                <div class="spec-tag" data-val="Oncología">Oncología</div>
+                                <div class="spec-tag" data-val="Nefrología y Diálisis">Nefrología y Diálisis</div>
+                                <div class="spec-tag" data-val="Quirófano / Instrumentación">Quirófano / Instrumentación</div>
+                                <div class="spec-tag" data-val="Salud Mental">Salud Mental</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="accordion-item">
+                        <div class="accordion-header" onclick="toggleAccordion(this.parentElement)">
+                            <h4><i class="fa-solid fa-stethoscope"></i> Atención Primaria y Otros</h4>
+                            <i class="fa-solid fa-chevron-down"></i>
+                        </div>
+                        <div class="accordion-content">
+                            <div class="especialidades-grid">
+                                <div class="spec-tag" data-val="Enfermería Comunitaria">Enfermería Comunitaria</div>
+                                <div class="spec-tag" data-val="Gestión y Auditoría">Gestión y Auditoría</div>
+                                <div class="spec-tag" data-val="Docencia e Investigación">Docencia e Investigación</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="input-group full-width caja-destacada" id="contenedor-destacada">
+                    <label class="text-label" style="color: #166534;">
+                        <i class="fa-solid fa-star"></i> Especialidad Destacada
+                    </label>
+                    <p style="font-size: 0.75rem; color: #166534; margin-top: -3px; margin-bottom: 10px;">
+                        ¿Cuál de las áreas seleccionadas es tu punto más fuerte? Será la etiqueta principal en tu perfil.
+                    </p>
+                    <select id="select-destacada" required>
+                        <option value="">Selecciona tu especialidad principal...</option>
+                    </select>
+                </div>
+                
+                <div class="input-group full-width">
+                    <label class="text-label">Breve Biografía Profesional</label>
+                    <textarea id="regBio" placeholder="Ej: Profesional con amplia trayectoria en geriatría y atención domiciliaria." required maxlength="120"></textarea>
+                    <span class="info-text"><i class="fa-solid fa-circle-info"></i> Esta descripción será visible para los pacientes en tu perfil. (Máximo 120 caracteres).</span>
+                </div>
+
+                <div class="input-group">
+                    <label class="text-label">Archivo del Título Profesional</label>
+                    <label class="file-upload-wrapper">
+                        <input type="file" accept=".pdf, image/*" required>
+                        <i class="fa-solid fa-user-graduate"></i>
+                        <span class="file-upload-text">Subir Título</span>
+                        <span class="file-upload-subtext">Formato PDF, JPG o PNG</span>
+                    </label>
+                </div>
+
+                <div class="input-group">
+                    <label class="text-label">Constancia de Matrícula (Opcional)</label>
+                    <label class="file-upload-wrapper">
+                        <input type="file" accept=".pdf, image/*">
+                        <i class="fa-solid fa-file-medical"></i>
+                        <span class="file-upload-text">Subir Constancia</span>
+                        <span class="file-upload-subtext">Ayuda a acelerar la validación</span>
+                    </label>
+                </div>
+
+                <h3 class="section-title" id="titulo-seguridad"><i class="fa-solid fa-lock"></i> 6. Seguridad de la cuenta</h3>
+
+                <div class="input-group pass-group">
+                    <label class="text-label">Crea tu Contraseña</label>
+                    <div class="password-wrapper">
+                        <input type="password" id="regPass" placeholder="Mínimo 8 caracteres" required>
+                        <i class="fa-regular fa-eye toggle-password" id="togglePass"></i>
+                    </div>
+                </div>
+
+                <div class="input-group pass-group">
+                    <label class="text-label">Confirma tu Contraseña</label>
+                    <div class="password-wrapper">
+                        <input type="password" id="regConfPass" placeholder="Repite tu contraseña" required>
+                        <i class="fa-regular fa-eye toggle-password" id="toggleConfPass"></i>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-registrar full-width">ENVIAR SOLICITUD DE PROFESIONAL</button>
+
+            </div>
+        </form>
+
+        <div class="links-extra">
+            <a href="registro.html"><i class="fa-solid fa-arrow-left"></i> Volver a elegir perfil</a>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.11.0/firebase-app.js";
+        import { getAuth, createUserWithEmailAndPassword, sendEmailVerification } from "https://www.gstatic.com/firebasejs/10.11.0/firebase-auth.js";
+        import { getFirestore, doc, setDoc } from "https://www.gstatic.com/firebasejs/10.11.0/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyCLq0tqrQIk2gyTzwvTm5PjagUnsInf67M",
+            authDomain: "cuida-go.firebaseapp.com",
+            projectId: "cuida-go",
+            storageBucket: "cuida-go.firebasestorage.app",
+            messagingSenderId: "375139093568",
+            appId: "1:375139093568:web:d78abb7e1ba9f0a74123a5"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        // --- LÓGICA GOOGLE AUTOCOMPLETAR ---
+        window.addEventListener('load', () => {
+            const nG = sessionStorage.getItem('googleNombre');
+            const mG = sessionStorage.getItem('googleEmail');
+            if (nG) {
+                document.getElementById('regNombre').value = nG;
+                document.getElementById('regNombre').readOnly = true;
+                document.getElementById('regNombre').style.backgroundColor = "#e9ecef";
+            }
+            if (mG) {
+                document.getElementById('regEmail').value = mG;
+                document.getElementById('regEmail').readOnly = true;
+                document.getElementById('regEmail').style.backgroundColor = "#e9ecef";
+                
+                document.getElementById('titulo-seguridad').style.display = 'none';
+                document.querySelectorAll('.pass-group').forEach(el => el.style.display = 'none');
+                document.getElementById('regPass').removeAttribute('required');
+                document.getElementById('regConfPass').removeAttribute('required');
+            }
+        });
+
+        // --- LÓGICA DE ARCHIVOS (TEXTO VERDE AL SUBIR) ---
+        const fileInputs = document.querySelectorAll('.file-upload-wrapper input[type="file"]');
+        fileInputs.forEach(input => {
+            input.addEventListener('change', function(e) {
+                if (e.target.files.length > 0) {
+                    const fileName = e.target.files[0].name;
+                    const textSpan = this.parentElement.querySelector('.file-upload-text');
+                    const subtextSpan = this.parentElement.querySelector('.file-upload-subtext');
+                    
+                    textSpan.textContent = '¡Archivo cargado!';
+                    textSpan.style.color = '#1a535c'; 
+                    
+                    if(subtextSpan) {
+                         subtextSpan.textContent = fileName;
+                         subtextSpan.style.color = '#1a535c';
+                    }
+                }
+            });
+        });
+
+        // --- LÓGICA OJITOS DE CONTRASEÑA ---
+        function setupEye(iconId, inputId) {
+            const icon = document.getElementById(iconId);
+            const input = document.getElementById(inputId);
+            if(icon) icon.addEventListener('click', () => {
+                const type = input.type === 'password' ? 'text' : 'password';
+                input.type = type;
+                icon.classList.toggle('fa-eye'); icon.classList.toggle('fa-eye-slash');
+            });
+        }
+        setupEye('togglePass', 'regPass'); setupEye('toggleConfPass', 'regConfPass');
+
+        // --- LÓGICA DE ACORDEONES Y ESPECIALIDADES ---
+        window.toggleAccordion = function(el) {
+            const isActive = el.classList.contains('active');
+            document.querySelectorAll('.accordion-item').forEach(item => item.classList.remove('active'));
+            if (!isActive) { el.classList.add('active'); }
+        };
+
+        const specTags = document.querySelectorAll('.spec-tag');
+        const selectDestacada = document.getElementById('select-destacada');
+        const contenedorDestacada = document.getElementById('contenedor-destacada');
+        const areaSeleccionadas = document.getElementById('area-seleccionadas');
+        let especialidadesSeleccionadas = [];
+
+        specTags.forEach(tag => {
+            tag.addEventListener('click', function() {
+                const val = this.getAttribute('data-val');
+                
+                if (this.classList.contains('selected')) {
+                    this.classList.remove('selected');
+                    especialidadesSeleccionadas = especialidadesSeleccionadas.filter(item => item !== val);
+                } else {
+                    if (especialidadesSeleccionadas.length >= 3) {
+                        alert("Solo puedes seleccionar un máximo de 3 áreas de especialidad.");
+                        return;
+                    }
+                    this.classList.add('selected');
+                    especialidadesSeleccionadas.push(val);
+                }
+
+                actualizarUI();
+            });
+        });
+
+        function actualizarUI() {
+            areaSeleccionadas.innerHTML = '';
+            especialidadesSeleccionadas.forEach(spec => {
+                const tagVisual = document.createElement('span');
+                tagVisual.className = 'spec-tag selected';
+                tagVisual.innerHTML = `${spec} <i class="fa-solid fa-check" style="margin-left: 5px; font-size: 0.7rem;"></i>`;
+                areaSeleccionadas.appendChild(tagVisual);
+            });
+
+            selectDestacada.innerHTML = '<option value="">Selecciona tu especialidad principal...</option>';
+            if (especialidadesSeleccionadas.length > 0) {
+                contenedorDestacada.style.display = 'block';
+                especialidadesSeleccionadas.forEach(spec => {
+                    const option = document.createElement('option');
+                    option.value = spec;
+                    option.textContent = spec;
+                    selectDestacada.appendChild(option);
+                });
+            } else {
+                contenedorDestacada.style.display = 'none';
+            }
+        }
+
+        // --- GUARDADO FINAL ---
+        document.getElementById('formRegistroEnfermero').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            if(especialidadesSeleccionadas.length === 0) {
+                alert("Por favor, selecciona al menos un área de especialidad.");
+                return;
+            }
+
+            if(selectDestacada.value === "") {
+                alert("Por favor, selecciona tu Especialidad Destacada en el recuadro verde.");
+                return;
+            }
+
+            try {
+                const requierePass = document.getElementById('titulo-seguridad').style.display !== 'none';
+                let user = auth.currentUser;
+
+                if (requierePass) {
+                    const pass = document.getElementById('regPass').value;
+                    const confPass = document.getElementById('regConfPass').value;
+                    const email = document.getElementById('regEmail').value;
+
+                    if (pass !== confPass) {
+                        alert("Las contraseñas no coinciden. Por favor, verificalas.");
+                        return;
+                    }
+
+                    const userCredential = await createUserWithEmailAndPassword(auth, email, pass);
+                    user = userCredential.user;
+                    
+                    const actionCodeSettings = { url: 'https://appcuidago.netlify.app/index.html', handleCodeInApp: false };
+                    await sendEmailVerification(user, actionCodeSettings);
+                } else {
+                    if (!user) {
+                        alert("Estamos validando tu sesión segura, intentá guardar nuevamente en un segundo.");
+                        return;
+                    }
+                }
+
+                // Guardamos con etiquetas estandarizadas
+                await setDoc(doc(db, "enfermeros", user.uid), {
+                    nombre: document.getElementById('regNombre').value,
+                    dni: document.getElementById('regDni').value,
+                    nacimiento: document.getElementById('regNacimiento').value,
+                    email: document.getElementById('regEmail').value,
+                    telefono: document.getElementById('regTelefono').value,
+                    pais: document.getElementById('regPais').value,
+                    localidad: document.getElementById('regProvincia').value,
+                    direccionRegistro: document.getElementById('regDireccion').value,
+                    matricula: document.getElementById('regMatricula').value,
+                    experienciaAnios: document.getElementById('regExperiencia').value,
+                    especialidades: especialidadesSeleccionadas,
+                    especialidadDestacada: selectDestacada.value,
+                    biografia: document.getElementById('regBio').value,
+                    perfil: "enfermero",
+                    estado: "pendiente_validacion",
+                    fechaDeRegistro: new Date().toISOString()
+                });
+
+                sessionStorage.clear();
+
+                // REDIRECCIÓN INTELIGENTE AL DASHBOARD CORRECTO
+                if (requierePass) {
+                    window.location.href = 'verificacion.html';
+                } else {
+                    window.location.href = 'dashboard-enfermero.html';
+                }
+
+            } catch (error) {
+                console.error(error);
+                if (error.code === 'auth/email-already-in-use') {
+                    alert('Este correo ya está registrado en el sistema. Probá iniciar sesión directamente.');
+                } else {
+                    alert('Hubo un error al guardar los datos. Intentá nuevamente.');
+                }
+            }
+        });
+    </script>
+</body>
+</html>

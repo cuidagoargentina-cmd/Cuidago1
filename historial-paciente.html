@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Cuida Go - Historial de Visitas</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --verde-logo: #1a535c; 
+            --rojo-logo: #b71c1c;  
+            --fondo: #f8fafc;
+            --blanco: #ffffff;
+            --verde-online: #10b981;
+            --amarillo-alerta: #f59e0b;
+            --gris-texto: #64748b;
+            --texto: #0f172a;
+            --shadow-soft: 0 10px 25px -5px rgba(0, 0, 0, 0.04);
+        }
+
+        body, html {
+            margin: 0; padding: 0;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--fondo);
+            color: var(--texto);
+            height: 100%;
+            overflow: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* --- SIDEBAR --- */
+        .sidebar-right { 
+            position: fixed; top: 0; right: -100%; width: 300px; height: 100%; 
+            background: var(--blanco); z-index: 3000; transition: 0.4s cubic-bezier(0.4, 0, 0.2, 1); 
+            box-shadow: -10px 0 30px rgba(0,0,0,0.1); padding: 30px 25px; 
+            display: flex; flex-direction: column;
+        }
+        .sidebar-right.active { right: 0; }
+        .overlay-sidebar { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.4); z-index: 2999; display: none; backdrop-filter: blur(2px); }
+        .overlay-sidebar.active { display: block; }
+
+        .sidebar-header { display: flex; align-items: center; gap: 15px; margin-bottom: 25px; padding-bottom: 20px; border-bottom: 1px solid #f1f5f9; position: relative; }
+        .sidebar-avatar { width: 55px; height: 55px; border-radius: 16px; object-fit: cover; }
+        .btn-close-sidebar { position: absolute; top: -5px; right: -5px; background: transparent; border: none; font-size: 1.2rem; color: #cbd5e1; cursor: pointer; }
+
+        .side-section-title { font-size: 0.75rem; font-weight: 800; color: var(--gris-texto); text-transform: uppercase; margin-bottom: 5px; letter-spacing: 0.5px; margin-top: 25px; }
+
+        .side-menu-item { padding: 14px 0; border-bottom: 1px solid #f8fafc; display: flex; align-items: center; justify-content: space-between; color: var(--texto); text-decoration: none; font-weight: 700; font-size: 0.95rem; }
+        .side-menu-item span { display: flex; align-items: center; gap: 12px; }
+
+        /* --- HEADER SUPERIOR --- */
+        .header-minimal { 
+            padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; width: 100%;
+            background: var(--blanco); box-shadow: 0 2px 10px rgba(0,0,0,0.02); position: sticky; top: 0; z-index: 100;
+        }
+        .brand-group { display: flex; align-items: center; gap: 12px; }
+        .btn-back { background: #f1f5f9; border: none; width: 40px; height: 40px; border-radius: 14px; font-size: 1rem; color: var(--texto); cursor: pointer; display: flex; justify-content: center; align-items: center; text-decoration: none; transition: 0.2s; }
+        .btn-back:active { transform: scale(0.9); }
+        .page-title { font-size: 1.1rem; font-weight: 800; color: var(--texto); margin: 0; }
+        
+        .user-info-group { display: flex; align-items: center; gap: 8px; cursor: pointer; padding: 5px; border-radius: 12px; }
+        .profile-btn { width: 44px; height: 44px; border-radius: 14px; background: url('https://randomuser.me/api/portraits/men/46.jpg') center/cover; position: relative; border: 2px solid var(--blanco); box-shadow: var(--shadow-soft); }
+        .greeting-texts { text-align: right; }
+        .greeting-texts h1 { margin: 0; font-size: 1rem; font-weight: 800; }
+        .greeting-subtext { font-size: 0.7rem; color: var(--gris-texto); font-weight: 700; }
+
+        /* --- CONTENIDO --- */
+        .content-scroll { 
+            padding: 20px 20px 120px 20px; 
+            height: calc(100vh - 85px); 
+            overflow-y: auto; 
+            scroll-behavior: smooth; 
+        }
+        
+        .filters-container { display: flex; gap: 10px; margin-bottom: 20px; overflow-x: auto; scrollbar-width: none; padding-bottom: 5px; }
+        .filters-container::-webkit-scrollbar { display: none; }
+        .filter-pill { background: var(--blanco); padding: 10px 18px; border-radius: 50px; display: flex; align-items: center; gap: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.04); white-space: nowrap; cursor: pointer; border: 1px solid rgba(0,0,0,0.05); font-size: 0.85rem; font-weight: 700; color: var(--gris-texto); transition: 0.2s; }
+        .filter-pill.active { background: var(--verde-logo); color: white; border-color: var(--verde-logo); }
+
+        .history-card {
+            background: var(--blanco); border-radius: 22px; padding: 15px; margin-bottom: 12px;
+            box-shadow: var(--shadow-soft); border: 1px solid rgba(0,0,0,0.02); transition: 0.3s;
+        }
+        
+        .history-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; border-bottom: 1px solid #f1f5f9; padding-bottom: 10px; }
+        .history-date { font-size: 0.8rem; font-weight: 800; color: var(--texto); display: flex; align-items: center; gap: 8px; }
+        .history-date i { color: var(--gris-texto); }
+        
+        .status-badge { font-size: 0.7rem; padding: 4px 10px; border-radius: 8px; font-weight: 800; text-transform: uppercase; }
+        .completed .status-badge { background: #dcfce7; color: #15803d; }
+        .cancelled .status-badge { background: #fee2e2; color: #b71c1c; }
+
+        .pro-info { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 10px; }
+        .pro-info img { width: 50px; height: 50px; border-radius: 14px; object-fit: cover; }
+        .pro-details { flex: 1; }
+        .pro-details h4 { margin: 0 0 2px 0; font-size: 1rem; font-weight: 700; color: var(--texto); }
+        .pro-details .motivo { font-size: 0.85rem; color: var(--gris-texto); font-weight: 600; display: flex; align-items: center; gap: 5px; margin-bottom: 4px; }
+        
+        .rating-stars { color: #fbbf24; font-size: 0.75rem; }
+        .service-price { text-align: right; font-weight: 800; color: var(--texto); font-size: 1.1rem; }
+
+        .history-actions { display: flex; gap: 10px; margin-top: 15px; }
+        .btn-action { flex: 1; padding: 12px; border-radius: 12px; border: none; font-weight: 700; font-size: 0.85rem; cursor: pointer; transition: 0.2s; display: flex; justify-content: center; align-items: center; gap: 8px; }
+        .btn-reorder { background: #f1f5f9; color: var(--verde-logo); }
+        .btn-reorder:active { background: var(--verde-logo); color: white; }
+        .btn-receipt { background: transparent; color: var(--gris-texto); border: 1px solid #e2e8f0; }
+
+        .history-card.cancelled { opacity: 0.8; }
+        .history-card.cancelled img { filter: grayscale(1); }
+        .history-card.cancelled .service-price { color: var(--gris-texto); text-decoration: line-through; }
+
+        /* --- NAV INFERIOR --- */
+        .bottom-nav { position: fixed; bottom: 25px; left: 20px; right: 20px; background: var(--verde-logo); height: 75px; border-radius: 24px; display: flex; justify-content: space-around; align-items: center; z-index: 1000; box-shadow: 0 10px 30px rgba(0,0,0,0.2); }
+        .nav-item { color: rgba(255,255,255,0.5); text-decoration: none; display: flex; flex-direction: column; align-items: center; transition: 0.3s;}
+        .nav-item.active { color: white; }
+        .nav-item span { font-size: 0.6rem; font-weight: 700; margin-top: 5px; text-transform: uppercase; }
+        
+        .nav-icon-wrapper { position: relative; display: inline-flex; justify-content: center; align-items: center; }
+        .nav-badge-icon { position: absolute; top: -6px; right: -8px; background-color: var(--rojo-logo); color: white; font-size: 0.6rem; font-weight: 800; width: 16px; height: 16px; border-radius: 50%; display: flex; justify-content: center; align-items: border: 2px solid var(--verde-logo); box-shadow: 0 2px 4px rgba(0,0,0,0.2); z-index: 2; }
+    </style>
+</head>
+<body>
+
+    <div class="overlay-sidebar" id="overlay-sidebar" onclick="toggleSidebar()"></div>
+    <nav class="sidebar-right" id="sidebar">
+        <div class="sidebar-header">
+            <img src="https://randomuser.me/api/portraits/men/46.jpg" class="sidebar-avatar" id="sidebar-img">
+            <div class="sidebar-user-info">
+                <h3 style="margin:0; font-size:1.1rem;" id="sidebar-name">Cargando...</h3>
+                <p style="margin:2px 0; font-size:0.7rem; color:var(--verde-logo); font-weight:700;">Paciente Verificado</p>
+            </div>
+            <button class="btn-close-sidebar" onclick="toggleSidebar()"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="side-menu-list">
+            <a href="perfil-paciente.html" class="side-menu-item"><span><i class="fa-solid fa-circle-user" style="color: var(--verde-logo);"></i> Mi Perfil</span><i class="fa-solid fa-chevron-right"></i></a>
+            <a href="ficha-medica-paciente.html" class="side-menu-item"><span><i class="fa-solid fa-file-medical" style="color: var(--verde-logo);"></i> Mi Ficha Médica</span><i class="fa-solid fa-chevron-right"></i></a>
+            <a href="notificaciones-paciente.html" class="side-menu-item"><span><i class="fa-solid fa-bell" style="color: var(--verde-logo);"></i> Centro de Notificaciones</span><i class="fa-solid fa-chevron-right"></i></a>
+            
+            <div class="side-section-title">Soporte y Ayuda</div>
+            
+            <a href="ayuda-paciente.html" class="side-menu-item"><span><i class="fa-regular fa-circle-question" style="color: var(--verde-logo);"></i> Centro de Ayuda</span><i class="fa-solid fa-chevron-right"></i></a>
+            <a href="terminos-paciente.html" class="side-menu-item"><span><i class="fa-solid fa-file-contract" style="color: var(--verde-logo);"></i> Términos y Condiciones</span><i class="fa-solid fa-chevron-right"></i></a>
+            <a href="#" class="side-menu-item" style="margin-top: 30px; color: var(--rojo-logo); border:none;" id="btn-cerrar-sesion"><span><i class="fa-solid fa-arrow-right-from-bracket"></i> Cerrar Sesión</span></a>
+        </div>
+    </nav>
+
+    <header class="header-minimal">
+        <div class="brand-group">
+            <a href="dashboard-paciente.html" class="btn-back"><i class="fa-solid fa-arrow-left"></i></a>
+            <h1 class="page-title">Historial</h1>
+        </div>
+        
+        <div class="user-info-group" onclick="toggleSidebar()">
+            <div class="greeting-texts">
+                <h1 id="header-greeting">¡Hola!</h1>
+                <div class="greeting-subtext" id="header-subtext">Cargando...</div>
+            </div>
+            <div class="profile-btn" id="header-profile-btn"></div>
+            <i class="fa-solid fa-chevron-down arrow-trigger" style="font-size: 0.8rem; color: var(--gris-texto); margin-left: 5px;"></i>
+        </div>
+    </header>
+
+    <main class="content-scroll">
+        
+        <div class="filters-container">
+            <div class="filter-pill active">Todos</div>
+            <div class="filter-pill">Completados</div>
+            <div class="filter-pill">Cancelados</div>
+        </div>
+
+        <div class="history-card completed">
+            <div class="history-header">
+                <div class="history-date"><i class="fa-solid fa-calendar-day"></i> 12 Abril, 2026 - 15:30 hs</div>
+                <span class="status-badge">Completado</span>
+            </div>
+            <div class="pro-info">
+                <img src="https://randomuser.me/api/portraits/women/44.jpg" alt="Enfermera">
+                <div class="pro-details">
+                    <h4>Ana Martínez</h4>
+                    <span class="motivo"><i class="fa-solid fa-band-aid" style="color: var(--verde-logo);"></i> Curación compleja</span>
+                    <div class="rating-stars">
+                        <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
+                    </div>
+                </div>
+                <div class="service-price">$8.500</div>
+            </div>
+            <div class="history-actions">
+                <button class="btn-action btn-receipt" onclick="alert('Descargando recibo...')"><i class="fa-solid fa-file-invoice"></i> Recibo</button>
+                <button class="btn-action btn-reorder" onclick="window.location.href='contratar-servicio.html'"><i class="fa-solid fa-rotate-right"></i> Volver a pedir</button>
+            </div>
+        </div>
+
+        <div class="history-card completed">
+            <div class="history-header">
+                <div class="history-date"><i class="fa-solid fa-calendar-day"></i> 05 Abril, 2026 - 09:00 hs</div>
+                <span class="status-badge">Completado</span>
+            </div>
+            <div class="pro-info">
+                <img src="https://randomuser.me/api/portraits/men/22.jpg" alt="Kinesiólogo">
+                <div class="pro-details">
+                    <h4>Diego Fernández</h4>
+                    <span class="motivo"><i class="fa-solid fa-person-walking" style="color: var(--verde-logo);"></i> Kinesiología Motora</span>
+                    <div class="rating-stars">
+                        <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-regular fa-star-half-stroke"></i>
+                    </div>
+                </div>
+                <div class="service-price">$12.000</div>
+            </div>
+            <div class="history-actions">
+                <button class="btn-action btn-receipt" onclick="alert('Descargando recibo...')"><i class="fa-solid fa-file-invoice"></i> Recibo</button>
+                <button class="btn-action btn-reorder" onclick="window.location.href='contratar-servicio.html'"><i class="fa-solid fa-rotate-right"></i> Volver a pedir</button>
+            </div>
+        </div>
+
+        <div class="history-card cancelled">
+            <div class="history-header">
+                <div class="history-date"><i class="fa-solid fa-calendar-day"></i> 28 Marzo, 2026 - 11:15 hs</div>
+                <span class="status-badge">Cancelado</span>
+            </div>
+            <div class="pro-info">
+                <img src="https://randomuser.me/api/portraits/women/12.jpg" alt="Enfermera">
+                <div class="pro-details">
+                    <h4>Lucía Fernández</h4>
+                    <span class="motivo"><i class="fa-solid fa-syringe" style="color: var(--gris-texto);"></i> Inyección Intramuscular</span>
+                    <div style="font-size: 0.75rem; color: var(--rojo-logo); font-weight: 700; margin-top: 4px;">Cancelado por el paciente</div>
+                </div>
+                <div class="service-price">$4.500</div>
+            </div>
+        </div>
+
+    </main>
+
+    <nav class="bottom-nav">
+        <a href="dashboard-paciente.html" class="nav-item">
+            <div class="nav-icon-wrapper">
+                <i class="fa-solid fa-compass"></i>
+            </div>
+            <span>Explorar</span>
+        </a>
+        
+        <a href="turnos-paciente.html" class="nav-item">
+            <div class="nav-icon-wrapper">
+                <i class="fa-solid fa-calendar-day"></i>
+            </div>
+            <span>Turnos</span>
+        </a>
+
+        <a href="historial-paciente.html" class="nav-item active">
+            <div class="nav-icon-wrapper">
+                <i class="fa-solid fa-clock-rotate-left"></i>
+            </div>
+            <span>Historial</span>
+        </a>
+
+        <a href="chats-paciente.html" class="nav-item">
+            <div class="nav-icon-wrapper">
+                <i class="fa-solid fa-comments"></i>
+                <span class="nav-badge-icon">1</span>
+            </div>
+            <span>Mensajes</span>
+        </a>
+    </nav>
+
+    <script>
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('active');
+            document.getElementById('overlay-sidebar').classList.toggle('active');
+        }
+
+        document.querySelectorAll('.filter-pill').forEach(pill => {
+            pill.addEventListener('click', function() {
+                document.querySelectorAll('.filter-pill').forEach(p => p.classList.remove('active'));
+                this.classList.add('active');
+
+                const filtro = this.textContent.trim().toLowerCase();
+                const tarjetas = document.querySelectorAll('.history-card');
+
+                tarjetas.forEach(tarjeta => {
+                    if (filtro === 'todos') {
+                        tarjeta.style.display = 'block';
+                    } else if (filtro === 'completados' && tarjeta.classList.contains('completed')) {
+                        tarjeta.style.display = 'block';
+                    } else if (filtro === 'cancelados' && tarjeta.classList.contains('cancelled')) {
+                        tarjeta.style.display = 'block';
+                    } else {
+                        tarjeta.style.display = 'none'; 
+                    }
+                });
+            });
+        });
+    </script>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/12.12.1/firebase-app.js";
+        import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/12.12.1/firebase-auth.js";
+        import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/12.12.1/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyCLq0tqrQIk2gyTzwvTm5PjagUnsInf67M",
+            authDomain: "cuida-go.firebaseapp.com",
+            projectId: "cuida-go",
+            storageBucket: "cuida-go.firebasestorage.app",
+            messagingSenderId: "375139093568",
+            appId: "1:375139093568:web:d78abb7e1ba9f0a74123a5",
+            measurementId: "G-KWETH246FF"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        // Referencias al DOM para carga dinámica
+        const headerGreeting = document.getElementById('header-greeting');
+        const headerSubtext = document.getElementById('header-subtext');
+        const headerProfileBtn = document.getElementById('header-profile-btn');
+        const sidebarName = document.getElementById('sidebar-name');
+        const sidebarImg = document.getElementById('sidebar-img');
+
+        // Función para cargar datos desde el teléfono (sin esperar a Internet)
+        function cargarDesdeMemoriaLocal() {
+            const cache = localStorage.getItem('user_data_cache');
+            if (cache) {
+                const data = JSON.parse(cache);
+                actualizarInterfazUI(data);
+            }
+        }
+
+        // Función para actualizar los elementos visuales
+        function actualizarInterfazUI(data) {
+            const nombreCompleto = data.nombre || 'Paciente';
+            const primerNombre = nombreCompleto.split(' ')[0];
+            const foto = data.foto || 'https://randomuser.me/api/portraits/men/46.jpg';
+            const localidad = data.localidad || 'Buenos Aires';
+
+            if(headerGreeting) headerGreeting.innerText = `¡Hola, ${primerNombre}!`;
+            if(headerSubtext) headerSubtext.innerText = localidad;
+            if(headerProfileBtn) headerProfileBtn.style.backgroundImage = `url('${foto}')`;
+            if(sidebarName) sidebarName.innerText = nombreCompleto;
+            if(sidebarImg) sidebarImg.src = foto;
+        }
+
+        // Ejecutar carga instantánea desde memoria
+        cargarDesdeMemoriaLocal();
+
+        onAuthStateChanged(auth, async (user) => {
+            if (!user) {
+                window.location.href = 'index.html';
+                return;
+            }
+
+            try {
+                // Buscamos en la base de datos para ver si hay cambios
+                const docRef = doc(db, "pacientes", user.uid);
+                const docSnap = await getDoc(docRef);
+
+                if (docSnap.exists()) {
+                    const firestoreData = docSnap.data();
+                    const infoParaCache = {
+                        nombre: firestoreData.nombre,
+                        foto: user.photoURL || 'https://randomuser.me/api/portraits/men/46.jpg',
+                        localidad: firestoreData.localidad || 'Buenos Aires'
+                    };
+
+                    // Guardar en memoria para la próxima vez
+                    localStorage.setItem('user_data_cache', JSON.stringify(infoParaCache));
+                    
+                    // Actualizar la pantalla con los datos reales finales
+                    actualizarInterfazUI(infoParaCache);
+                }
+            } catch (error) {
+                console.error("Error sincronizando perfil:", error);
+            }
+        });
+
+        // Botón de Cerrar Sesión
+        const btnCerrarSesion = document.getElementById('btn-cerrar-sesion');
+        if (btnCerrarSesion) {
+            btnCerrarSesion.addEventListener('click', (e) => {
+                e.preventDefault();
+                localStorage.removeItem('user_data_cache'); // Limpiar memoria al salir
+                signOut(auth).then(() => {
+                    window.location.href = 'index.html';
+                });
+            });
+        }
+    </script>
+</body>
+</html>
